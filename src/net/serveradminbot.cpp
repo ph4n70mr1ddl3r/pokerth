@@ -378,7 +378,12 @@ ServerAdminBot::NotifyLoop(const boost::system::error_code& ec)
 	} else {
 		boost::mutex::scoped_lock lock(m_notifyMutex);
 
-		if (m_notifyTimeoutMinutes && m_notifyTimer.elapsed().total_seconds() >= static_cast<long long>(m_notifyCounter) * m_notifyIntervalMinutes * 60) {
+		if (m_notifyTimeoutMinutes && m_notifyTimer.elapsed().total_seconds() >= static_cast<long long>(m_notifyTimeoutMinutes) * 60) {
+			GetLobbyThread().SendGlobalChat("The server will be restarted NOW.");
+			GetLobbyThread().SendGlobalMsgBox("The server will be restarted NOW.");
+			m_notifyTimeoutMinutes = m_notifyCounter = m_notifyIntervalMinutes = 0;
+			m_notifyTimer.reset();
+		} else if (m_notifyTimeoutMinutes && m_notifyTimer.elapsed().total_seconds() >= static_cast<long long>(m_notifyCounter) * m_notifyIntervalMinutes * 60) {
 			int remainingMinutes = static_cast<int>(m_notifyTimeoutMinutes - static_cast<long long>(m_notifyCounter) * m_notifyIntervalMinutes);
 			++m_notifyCounter;
 			if (remainingMinutes > 1) {
@@ -413,11 +418,6 @@ ServerAdminBot::NotifyLoop(const boost::system::error_code& ec)
 				notifyStream.str("");
 				notifyStream << "El servidor se reiniciará en " << remainingMinutes << " minuto.";
 				GetLobbyThread().SendGlobalChat(notifyStream.str());
-			} else if (remainingMinutes <= 0 && m_notifyTimer.elapsed().total_seconds() >= static_cast<long long>(m_notifyTimeoutMinutes) * 60) {
-				GetLobbyThread().SendGlobalChat("The server will be restarted NOW.");
-				GetLobbyThread().SendGlobalMsgBox("The server will be restarted NOW.");
-				m_notifyTimeoutMinutes = m_notifyCounter = m_notifyIntervalMinutes = 0;
-				m_notifyTimer.reset();
 			}
 		}
 	}
