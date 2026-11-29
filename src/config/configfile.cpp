@@ -79,8 +79,15 @@ static bool atomicWriteFile(const std::string &filePath, const QString &data)
 	}
 	tempFile.close();
 
-	// On POSIX, QFile::rename() atomically replaces the target if it exists.
-	// Avoid explicit remove() which creates a window where no config file exists.
+	// QFile::rename() refuses to overwrite an existing destination on every
+	// platform (unlike the POSIX ::rename() syscall), so the old file must be
+	// removed first. This is safe because the replacement has already been
+	// fully written and verified above.
+	if (QFile::exists(qPath) && !QFile::remove(qPath)) {
+		qWarning("Failed to remove old config file: %s", qPath.toUtf8().constData());
+		QFile::remove(tempPath);
+		return false;
+	}
 
 	if (!QFile::rename(tempPath, qPath)) {
 		qWarning("Failed to rename temp file to: %s", qPath.toUtf8().constData());
