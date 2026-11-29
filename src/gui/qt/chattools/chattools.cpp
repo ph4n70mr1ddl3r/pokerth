@@ -267,11 +267,11 @@ void ChatTools::nickAutoCompletition()
 			}
 		}
 
-		// Store matches immediately so first Tab press works
-		if(!matchStringList.isEmpty()) {
-			lastChatString = myChatStringList.join(" ");
-			lastMatchStringList = matchStringList;
+		if(matchStringList.isEmpty()) {
+			return;
 		}
+		lastChatString = myChatStringList.join(" ");
+		lastMatchStringList = matchStringList;
 	}
 
 	if(!lastMatchStringList.isEmpty() && nickAutoCompletitionCounter < static_cast<int>(lastMatchStringList.size())) {
@@ -281,7 +281,6 @@ void ChatTools::nickAutoCompletition()
 		if(nickAutoCompletitionCounter == 0) {
 			//first one
 			lastChatString = myChatStringList.join(" ");
-			lastMatchStringList = matchStringList;
 		}
 
 		if(lastChatString == "") {
