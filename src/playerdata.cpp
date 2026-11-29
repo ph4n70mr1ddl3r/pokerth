@@ -295,7 +295,7 @@ PlayerData::IsPlayerAllowedToJoinCreateLimitRank(const std::string &num, const s
 
 	// Count recent games on a copy to avoid mutating m_last_games in a const method.
 	int count = static_cast<int>(std::count_if(m_last_games.begin(), m_last_games.end(),
-		[then](long ts) { return static_cast<long>(ts) > then; }));
+		[then](long long ts) { return ts > then; }));
 
 	if(count < maxGames)
 		retVal = true;
