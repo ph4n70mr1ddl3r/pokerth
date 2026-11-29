@@ -163,21 +163,19 @@ AvatarManager::OpenAvatarFileForChunkRead(const std::string &fileName, unsigned 
 				return retVal;
 			}
 			std::streamoff posDiff(endPos - startPos);
-			if (posDiff < 0) {
-				LOG_ERROR("Negative avatar file size");
+			if (posDiff < MIN_AVATAR_FILE_SIZE || posDiff > MAX_AVATAR_FILE_SIZE) {
+				LOG_ERROR("Invalid avatar file size");
 				return retVal;
 			}
 			outFileSize = static_cast<unsigned>(posDiff);
-			if (outFileSize >= MIN_AVATAR_FILE_SIZE && outFileSize <= MAX_AVATAR_FILE_SIZE) {
-				// Validate type of file by verifying image header.
-				unsigned char fileHeader[MAX_HEADER_SIZE];
-				fileState->inputStream.read(reinterpret_cast<char*>(fileHeader), sizeof(fileHeader));
-				std::streamsize bytesRead = fileState->inputStream.gcount();
-				fileState->inputStream.seekg(0, ios_base::beg);
+			// Validate type of file by verifying image header.
+			unsigned char fileHeader[MAX_HEADER_SIZE];
+			fileState->inputStream.read(reinterpret_cast<char*>(fileHeader), sizeof(fileHeader));
+			std::streamsize bytesRead = fileState->inputStream.gcount();
+			fileState->inputStream.seekg(0, ios_base::beg);
 
-				if (bytesRead > 0 && IsValidAvatarFileType(outFileType, fileHeader, static_cast<size_t>(bytesRead)))
-					retVal = fileState;
-			}
+			if (bytesRead > 0 && IsValidAvatarFileType(outFileType, fileHeader, static_cast<size_t>(bytesRead)))
+				retVal = fileState;
 		}
 	} catch (const std::exception& e) {
 		LOG_ERROR("Exception caught when trying to open avatar: " << e.what());
