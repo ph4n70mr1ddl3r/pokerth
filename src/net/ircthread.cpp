@@ -376,6 +376,9 @@ IrcThread::Init(const std::string &serverAddress, unsigned serverPort, bool ipv6
 	if (IsRunning()) {
 		throw PokerTHException(__FILE__, __LINE__, ERR_SOCK_INTERNAL, 0);
 	}
+	if (serverPort == 0 || serverPort > 65535) {
+		throw PokerTHException(__FILE__, __LINE__, ERR_SOCK_INVALID_PORT, 0);
+	}
 	if (serverAddress.empty() || nick.empty() || channel.empty()) {
 		throw PokerTHException(__FILE__, __LINE__, ERR_SOCK_INVALID_STATE, 0);
 	}
