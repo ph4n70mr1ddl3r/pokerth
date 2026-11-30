@@ -122,19 +122,22 @@ void irc_auto_rename_nick(irc_session_t *session)
 			// This didn't work out. Append a number or increment it.
 			// Make room for the suffix when the nick is already at the maximum
 			// length, otherwise the rename is a no-op and the same colliding
-			// nick is sent again until the bot gives up.
+			// nick is sent again until the bot gives up. Drop characters from
+			// the FRONT of the nick: cutting the end would damage the trailing
+			// "|Lobby" marker, so the next collision would take the first
+			// branch again instead of incrementing the numeric suffix.
 			string::reverse_iterator end = context->nick.rbegin();
 			if (!context->nick.empty() && isdigit(*end)) {
 				if (*end != '9')
 					*end = (*end) + 1;
 				else {
 					if (context->nick.length() >= IRC_MAX_NICK_LEN)
-						context->nick = context->nick.substr(0, IRC_MAX_NICK_LEN - 1);
+						context->nick = context->nick.substr(context->nick.length() - (IRC_MAX_NICK_LEN - 1));
 					context->nick = context->nick + "0";
 				}
 			} else {
 				if (context->nick.length() >= IRC_MAX_NICK_LEN)
-					context->nick = context->nick.substr(0, IRC_MAX_NICK_LEN - 1);
+					context->nick = context->nick.substr(context->nick.length() - (IRC_MAX_NICK_LEN - 1));
 				context->nick = context->nick + "1";
 			}
 		}
