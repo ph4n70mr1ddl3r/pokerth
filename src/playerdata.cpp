@@ -276,6 +276,24 @@ PlayerData::GetPlayerLastGames() const
 	return m_last_games;
 }
 
+namespace
+{
+
+bool parseIntStrict(const std::string &value, int &out)
+{
+	if (value.empty())
+		return false;
+	size_t pos = 0;
+	try {
+		out = stoi(value, &pos);
+	} catch (const std::exception&) {
+		return false;
+	}
+	return pos == value.size();
+}
+
+}
+
 bool
 PlayerData::IsPlayerAllowedToJoinCreateLimitRank(const std::string &num, const std::string &period) const
 {
@@ -284,12 +302,12 @@ PlayerData::IsPlayerAllowedToJoinCreateLimitRank(const std::string &num, const s
 
 	int periodMinutes = 0;
 	int maxGames = 0;
-	try {
-		periodMinutes = stoi(period);
-		maxGames = stoi(num);
-	} catch (const std::exception&) {
+	if (!parseIntStrict(period, periodMinutes) || !parseIntStrict(num, maxGames))
 		return false;
-	}
+	// A non-positive period would push "then" into the future, making every
+	// stored timestamp look old so that the limit is silently bypassed.
+	if (periodMinutes <= 0 || maxGames < 0)
+		return false;
 
 	long long then = static_cast<long long>(time(nullptr)) - static_cast<long long>(periodMinutes) * 60LL;
 
