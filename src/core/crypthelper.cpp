@@ -193,10 +193,6 @@ CryptHelper::MD5Sum(const std::string &fileName, MD5Buf &buf)
 	if (fileName.empty() || fileName.find("..") != std::string::npos) {
 		return false;
 	}
-	if (fileName[0] == '/' || fileName[0] == '\\') {
-		LOG_ERROR("MD5Sum: Absolute paths not allowed: " << fileName);
-		return false;
-	}
 	std::error_code ec;
 	std::filesystem::path p(fileName);
 	if (std::filesystem::is_symlink(p, ec) && !ec) {
