@@ -57,6 +57,16 @@ using namespace std::chrono;
 using namespace boost::chrono;
 #endif
 
+static string getStreamRemainder(istringstream &msgStream)
+{
+	while (msgStream.peek() == ' ')
+		msgStream.get();
+	const streampos pos = msgStream.tellg();
+	if (pos < streampos(0))
+		return string();
+	return msgStream.str().substr(static_cast<size_t>(pos));
+}
+
 ServerAdminBot::ServerAdminBot(boost::shared_ptr<boost::asio::io_context> ioService)
 	: m_notifyTimeoutMinutes(0), m_notifyIntervalMinutes(0), m_notifyCounter(0),
 	  m_notifyTimer(boost::posix_time::time_duration(0, 0, 0), boost::timers::portable::second_timer::manual_start),
@@ -101,9 +111,7 @@ ServerAdminBot::SignalIrcChatMsg(const std::string &nickName, const std::string 
 				string command;
 				msgStream >> command;
 				if (command == "kick") {
-					while (msgStream.peek() == ' ')
-						msgStream.get();
-					string playerName(msgStream.str().substr(static_cast<size_t>(std::max(std::streampos(0), msgStream.tellg()))));
+					string playerName(getStreamRemainder(msgStream));
 					if (!playerName.empty()) {
 						if (GetLobbyThread().KickPlayerByName(playerName))
 							m_ircAdminThread->SendChatMessage(nickName + ": Successfully kicked player \"" + playerName + "\" from the server.");
@@ -111,9 +119,7 @@ ServerAdminBot::SignalIrcChatMsg(const std::string &nickName, const std::string 
 							m_ircAdminThread->SendChatMessage(nickName + ": Player \"" + playerName + "\" was not found on the server.");
 					}
 				} else if (command == "removegame") {
-					while (msgStream.peek() == ' ')
-						msgStream.get();
-					string playerName(msgStream.str().substr(static_cast<size_t>(std::max(std::streampos(0), msgStream.tellg()))));
+					string playerName(getStreamRemainder(msgStream));
 					if (!playerName.empty()) {
 						if (GetLobbyThread().RemoveGameByPlayerName(playerName))
 							m_ircAdminThread->SendChatMessage(nickName + ": Successfully removed game of player \"" + playerName + "\".");
@@ -124,9 +130,7 @@ ServerAdminBot::SignalIrcChatMsg(const std::string &nickName, const std::string 
 					GetLobbyThread().ReconnectChatBot();
 					m_ircAdminThread->SendChatMessage(nickName + ": Cleaner bot reconnect initiated.");
 				} else if (command == "showip") {
-					while (msgStream.peek() == ' ')
-						msgStream.get();
-					string playerName(msgStream.str().substr(static_cast<size_t>(std::max(std::streampos(0), msgStream.tellg()))));
+					string playerName(getStreamRemainder(msgStream));
 					if (!playerName.empty()) {
 						string ipAddress(GetLobbyThread().GetPlayerIPAddress(playerName));
 						if (!ipAddress.empty())
@@ -135,9 +139,7 @@ ServerAdminBot::SignalIrcChatMsg(const std::string &nickName, const std::string 
 							m_ircAdminThread->SendChatMessage(nickName + ": The IP address of player \"" + playerName + "\" is unknown.");
 					}
 				} else if (command == "bannick") {
-					while (msgStream.peek() == ' ')
-						msgStream.get();
-					string playerRegex(msgStream.str().substr(static_cast<size_t>(std::max(std::streampos(0), msgStream.tellg()))));
+					string playerRegex(getStreamRemainder(msgStream));
 					if (!playerRegex.empty()) {
 						GetLobbyThread().GetBanManager().BanPlayerRegex(playerRegex);
 						m_ircAdminThread->SendChatMessage(nickName + ": The regex \"" + playerRegex + "\" was added to the player ban list.");
@@ -226,18 +228,14 @@ ServerAdminBot::SignalIrcChatMsg(const std::string &nickName, const std::string 
 						m_ircAdminThread->SendChatMessage(statStream.str());
 					}
 				} else if (command == "chat") {
-					while (msgStream.peek() == ' ')
-						msgStream.get();
-					string chat(msgStream.str().substr(static_cast<size_t>(std::max(std::streampos(0), msgStream.tellg()))));
+					string chat(getStreamRemainder(msgStream));
 					if (!chat.empty() && chat.size() <= MAX_CHAT_TEXT_SIZE) {
 						GetLobbyThread().SendGlobalChat(chat);
 						m_ircAdminThread->SendChatMessage(nickName + ": Global chat message sent.");
 					} else
 						m_ircAdminThread->SendChatMessage(nickName + ": Invalid message.");
 				} else if (command == "msg") {
-					while (msgStream.peek() == ' ')
-						msgStream.get();
-					string message(msgStream.str().substr(static_cast<size_t>(std::max(std::streampos(0), msgStream.tellg()))));
+					string message(getStreamRemainder(msgStream));
 					if (!message.empty() && message.size() <= MAX_CHAT_TEXT_SIZE) {
 						GetLobbyThread().SendGlobalMsgBox(message);
 						m_ircAdminThread->SendChatMessage(nickName + ": Global message box sent.");
