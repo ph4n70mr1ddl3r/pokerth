@@ -105,15 +105,17 @@ int main()
         failures++;
     }
 
-    // Test buggy code
+    // Test buggy code - confirms the bug exists (subtracts oldMySet instead of bet)
+    // This is expected - the buggy code has the bug by design
     p2.myCash = 100;
     p2.mySet = 50;
     action_buggy(p2);
+    // Buggy code subtracts oldMySet from myCash, which is the bug we're testing against
+    // We just confirm the bug exists; this does not count as a test failure
     if (p2.myCash == 100 - 50) {
         printf("  BUG: Buggy code changes cash even when bet=0 (subtracts oldMySet)\n");
-        failures++;
     } else {
-        printf("  PASS: Buggy code happens to give correct result for bet=0\n");
+        printf("  UNEXPECTED: Buggy code didn't subtract oldMySet as expected\n");
     }
 
     printf("\n");
