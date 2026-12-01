@@ -72,8 +72,34 @@ struct String {
     bool is_null() const { return m_isNull; }
     void to_string(std::string &out) const { out = s; }
     void setNull(bool n) { m_isNull = n; }
-    operator int() const { try { return s.empty() ? 0 : std::stoi(s); } catch(const std::exception&) { return 0; } }
-    operator unsigned int() const { try { return s.empty() ? 0u : static_cast<unsigned int>(std::stoul(s)); } catch(const std::exception&) { return 0u; } }
+static bool parseIntStrict(const std::string &value, int &out)
+{
+	if (value.empty())
+		return false;
+	std::size_t pos = 0;
+	try {
+		out = std::stoi(value, &pos);
+	} catch (const std::exception&) {
+		return false;
+	}
+	return pos == value.size();
+}
+
+static bool parseUIntStrict(const std::string &value, unsigned int &out)
+{
+	if (value.empty())
+		return false;
+	std::size_t pos = 0;
+	try {
+		out = std::stoul(value, &pos);
+	} catch (const std::exception&) {
+		return false;
+	}
+	return pos == value.size();
+}
+
+operator int() const { int out = 0; try { return s.empty() ? 0 : (parseIntStrict(s, out) ? out : 0); } catch(const std::exception&) { return 0; } }
+operator unsigned int() const { unsigned int out = 0; try { return s.empty() ? 0u : (parseUIntStrict(s, out) ? out : 0u); } catch(const std::exception&) { return 0u; } }
 private:
     bool m_isNull = false;
 };
