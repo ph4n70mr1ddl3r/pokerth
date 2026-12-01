@@ -1121,6 +1121,16 @@ int LocalPlayer::checkMyAction(int targetAction, int targetBet, int highestSet, 
 	}
 	break;
 	case PLAYER_ACTION_RAISE: {
+		// Handle mySet >= highestSet: player has already put in enough chips
+		if(getMySet() >= highestSet) {
+			// Player has sufficient chips - raise is valid if targetBet >= minimumRaise
+			// (cash check is relaxed since set chips cover it)
+			if(targetBet >= minimumRaise) {
+				return 0;
+			}
+			return 1;
+		}
+		// Original logic for mySet < highestSet
 		if(highestSet > 0 && targetBet >= minimumRaise && targetBet <= getMyCash()) {
 			return 0;
 		}
