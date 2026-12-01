@@ -831,15 +831,27 @@ void guiLog::exportLogPdbToTxt(QString fileStringPdb, QString exportFileString)
 
 }
 
+static bool parseIntStrict(const std::string &value, int &out)
+{
+	if (value.empty())
+		return false;
+	std::size_t pos = 0;
+	try {
+		out = std::stoi(value, &pos);
+	} catch (const std::exception&) {
+		return false;
+	}
+	return pos == value.size();
+}
+
 static int safeGetPlayerIndex(const char* str, int maxPlayers) {
 	if (!str || !*str) return -1;
-	try {
-		int idx = std::stoi(str);
-		if (idx < 1 || idx > maxPlayers) return -1;
-		return idx - 1;
-	} catch (const std::exception&) {
+	std::string strVal(str);
+	int idx = 0;
+	if (!parseIntStrict(strVal, idx))
 		return -1;
-	}
+	if (idx < 1 || idx > maxPlayers) return -1;
+	return idx - 1;
 }
 
 // Validate that a string from the database is a valid non-negative integer.
