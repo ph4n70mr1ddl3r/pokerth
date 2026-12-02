@@ -1097,7 +1097,7 @@ int LocalPlayer::checkMyAction(int targetAction, int targetBet, int highestSet, 
 		}
 		else if(getMyCash() > 0 && targetBet <= getMyCash()) {
 			// not all in
-			if(getMyCash() + getMySet() >= highestSet && targetBet == highestSet - getMySet()) {
+			if(getMyCash() + getMySet() >= highestSet && targetBet >= highestSet - getMySet()) {
 				return 0;
 			}
 			// all in
