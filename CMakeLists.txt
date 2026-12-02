@@ -392,6 +392,11 @@ add_executable(pokerth_test_badgamename_regex_match_bug test_badgamename_regex_m
 target_compile_options(pokerth_test_badgamename_regex_match_bug PRIVATE -Wall -Wextra)
 add_test(NAME badgamename_regex_match_bug COMMAND pokerth_test_badgamename_regex_match_bug)
 
+# Test: LocalPlayer::action() PLAYER_ACTION_RAISE when mySet >= highestSet
+add_executable(pokerth_test_raise_mySet_greater_bug test_raise_mySet_greater_bug.cpp)
+target_compile_options(pokerth_test_raise_mySet_greater_bug PRIVATE -Wall -Wextra)
+add_test(NAME raise_mySet_greater_bug COMMAND pokerth_test_raise_mySet_greater_bug)
+
 # Test: empty GameNameBadWordList entry must not reject every game name
 add_executable(pokerth_test_badgamename_empty_regex_bug test_badgamename_empty_regex_bug.cpp)
 target_compile_options(pokerth_test_badgamename_empty_regex_bug PRIVATE -Wall -Wextra)
