@@ -1537,16 +1537,23 @@ evaluation(bet, raise);
 	}
 	break;
 	case PLAYER_ACTION_RAISE: {
-		int toCall = currentHand->getCurrentBeRo()->getHighestSet() - mySet;
-		int totalBet = toCall + raise;
-		if(totalBet > 0) {
-			if(totalBet > myCash) {
-				// All-in: can't cover full bet
-				mySet = oldMySet + myCash;
-				myCash = 0;
-			} else {
-				myCash -= totalBet;
-				mySet = currentHand->getCurrentBeRo()->getHighestSet() + raise;
+		// Handle mySet >= highestSet: player has already put in enough chips
+		if(mySet >= currentHand->getCurrentBeRo()->getHighestSet()) {
+			// Player has sufficient chips - raise is valid,
+			// no cash deduction needed since set chips cover it
+			mySet = currentHand->getCurrentBeRo()->getHighestSet() + raise;
+		} else {
+			int toCall = currentHand->getCurrentBeRo()->getHighestSet() - mySet;
+			int totalBet = toCall + raise;
+			if(totalBet > 0) {
+				if(totalBet > myCash) {
+					// All-in: can't cover full bet
+					mySet = oldMySet + myCash;
+					myCash = 0;
+				} else {
+					myCash -= totalBet;
+					mySet = currentHand->getCurrentBeRo()->getHighestSet() + raise;
+				}
 			}
 		}
 	}
