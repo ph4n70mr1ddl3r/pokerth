@@ -1114,7 +1114,24 @@ int LocalPlayer::checkMyAction(int targetAction, int targetBet, int highestSet, 
 	}
 	break;
 	case PLAYER_ACTION_BET: {
-		if(highestSet == 0 && targetBet <= getMyCash() && (smallBlind == 0 || targetBet >= 2*smallBlind)) {
+		// Handle mySet >= highestSet: player has already put in enough chips
+		if(getMySet() >= highestSet) {
+			// Player has sufficient chips - bet is valid
+			// For highestSet == 0 (first bet of round), need sufficient cash
+			// For highestSet > 0, cash is relaxed since set chips cover it
+			if (highestSet == 0) {
+				if (targetBet <= getMyCash() && (smallBlind == 0 || targetBet >= 2 * smallBlind)) {
+					return 0;
+				}
+			} else {
+				if (targetBet > 0) {
+					return 0;
+				}
+			}
+			return 1;
+		}
+		// Original logic for mySet < highestSet
+		if (highestSet == 0 && targetBet <= getMyCash() && (smallBlind == 0 || targetBet >= 2 * smallBlind)) {
 			return 0;
 		}
 		return 1;
