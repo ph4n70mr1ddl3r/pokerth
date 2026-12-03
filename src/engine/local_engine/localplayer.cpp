@@ -1559,6 +1559,11 @@ evaluation(bet, raise);
 	}
 	break;
 	case PLAYER_ACTION_BET: {
+		// Ensure bet is initialized from mySet when not already set,
+		// mirroring the approach in flopEngine3/turnEngine3/riverEngine3
+		if (bet == 0 && mySet > 0) {
+			bet = mySet;
+		}
 		// Subtract bet amount from myCash and add to mySet
 		if (bet > 0) {
 			if(bet > myCash) {
