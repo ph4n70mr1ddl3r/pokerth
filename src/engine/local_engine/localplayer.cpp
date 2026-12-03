@@ -961,6 +961,7 @@ void LocalPlayer::action()
 	// 	int oldHighestSet = currentHand->getCurrentBeRo()->getHighestSet();
 	// 	int oldMinimumRaise = currentHand->getCurrentBeRo()->getMinimumRaise();
 	int oldMySet = mySet;
+	int bet = 0;
 
 	static const int BIG_BLIND_BUTTON = BUTTON_BIG_BLIND; // myButton value for big blind position
 
