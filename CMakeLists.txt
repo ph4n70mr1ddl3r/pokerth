@@ -436,6 +436,12 @@ add_executable(pokerth_test_turn_engine3_call_bug test_turn_engine3_call_double_
 target_compile_options(pokerth_test_turn_engine3_call_bug PRIVATE -Wall -Wextra)
 add_test(NAME turn_engine3_call_bug COMMAND pokerth_test_turn_engine3_call_bug)
 
+add_executable(pokerth_test_action_bet_initialization test_action_bet_initialization.cpp)
+target_compile_options(pokerth_test_action_bet_initialization PRIVATE -Wall -Wextra)
+add_test(NAME action_bet_initialization COMMAND pokerth_test_action_bet_initialization)
+target_compile_options(pokerth_test_turn_engine3_call_bug PRIVATE -Wall -Wextra)
+add_test(NAME turn_engine3_call_bug COMMAND pokerth_test_turn_engine3_call_bug)
+
 # Test: turnEngine3() non-all-in BET must use the freshly computed bet, not the stale entry value
 add_executable(pokerth_test_turn_engine3_dead_bet_assignment_bug test_turn_engine3_dead_bet_assignment_bug.cpp)
 target_compile_options(pokerth_test_turn_engine3_dead_bet_assignment_bug PRIVATE -Wall -Wextra)
