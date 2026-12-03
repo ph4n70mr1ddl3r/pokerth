@@ -91,11 +91,15 @@ static bool parseUIntStrict(const std::string &value, unsigned int &out)
 		return false;
 	std::size_t pos = 0;
 	try {
-		out = std::stoul(value, &pos);
+		unsigned long parsed = std::stoul(value, &pos);
+		if (pos != value.size() || value[0] == '-'
+				|| parsed > std::numeric_limits<unsigned int>::max())
+			return false;
+		out = static_cast<unsigned int>(parsed);
 	} catch (const std::exception&) {
 		return false;
 	}
-	return pos == value.size();
+	return true;
 }
 
 operator int() const { int out = 0; try { return s.empty() ? 0 : (parseIntStrict(s, out) ? out : 0); } catch(const std::exception&) { return 0; } }
