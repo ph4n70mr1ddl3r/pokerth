@@ -23,7 +23,7 @@ int main()
     // --- Scenario 1: Verify the fix is present in capfloodcheck.cpp ---
     printf("--- Scenario 1: Check fix present in capfloodcheck.cpp ---\n");
     {
-        std::ifstream file("/home/riddler/pokerth/src/chatcleaner/capsfloodcheck.cpp");
+        std::ifstream file("/home/riddler/gh_build/pokerth/src/chatcleaner/capsfloodcheck.cpp");
         if (!file.is_open()) {
             printf("  FAIL: Could not open capfloodcheck.cpp\n");
             allPassed = false;
@@ -50,7 +50,7 @@ int main()
     // --- Scenario 2: Verify the old buggy pattern is NOT present ---
     printf("\n--- Scenario 2: Verify old buggy pattern is gone ---\n");
     {
-        std::ifstream file2("/home/riddler/pokerth/src/chatcleaner/capsfloodcheck.cpp");
+        std::ifstream file2("/home/riddler/gh_build/pokerth/src/chatcleaner/capsfloodcheck.cpp");
         if (!file2.is_open()) {
             printf("  FAIL: Could not open capfloodcheck.cpp\n");
             allPassed = false;
