@@ -15,7 +15,7 @@
 // Mock protobuf RepeatedField interface for testing
 class RepeatedField {
 public:
-    virtual int size() const = 0;
+    virtual size_t size() const = 0;
     virtual uint32_t Get(int index) const = 0;
     virtual ~RepeatedField() = default;
 };
@@ -24,7 +24,7 @@ public:
 bool ValidateListIntRange(const RepeatedField &l, uint32_t minval, uint32_t maxval)
 {
 	bool retVal = true;
-	for (int i = 0; i < l.size(); ++i) {  // Fixed: use int instead of size_t
+	for (size_t i = 0; i < l.size(); i++) {
 		if (!((l.Get(i) >= minval && l.Get(i) <= maxval))) {
 			retVal = false;
 			break;
@@ -35,16 +35,16 @@ bool ValidateListIntRange(const RepeatedField &l, uint32_t minval, uint32_t maxv
 
 // Mock implementation for testing
 class MockRepeatedField : public RepeatedField {
-    int mySize;
+    size_t mySize;
     uint32_t* myValues;
 public:
-    MockRepeatedField(int size, uint32_t* values) : mySize(size), myValues(values) {}
-    int size() const override { return mySize; }
+    MockRepeatedField(size_t size, uint32_t* values) : mySize(size), myValues(values) {}
+    size_t size() const override { return mySize; }
     uint32_t Get(int index) const override { return myValues[index]; }
 };
 
 // Helper to create a mock field
-static MockRepeatedField makeField(int size, uint32_t* values) {
+static MockRepeatedField makeField(size_t size, uint32_t* values) {
     return MockRepeatedField(size, values);
 }
 
@@ -59,8 +59,8 @@ int main()
         uint32_t vals[] = {5, 10, 15, 20};
         MockRepeatedField field(4, vals);
         bool result = ValidateListIntRange(field, 1, 100);
-        printf("Test 1 (normal valid values): %s\n", result ? "PASS" : "FAIL");
-        if (!result) { failures++; }
+        printf("Test 1 (normal valid values): %s\n", (result == true) ? "PASS" : "FAIL");
+        if (result != true) { failures++; }
     }
 
     // Test 2: Values out of range
@@ -68,8 +68,8 @@ int main()
         uint32_t vals[] = {5, 200, 15, 20};
         MockRepeatedField field(4, vals);
         bool result = ValidateListIntRange(field, 1, 100);
-        printf("Test 2 (values out of range): %s\n", !result ? "PASS" : "FAIL");
-        if (result) { failures++; }
+        printf("Test 2 (values out of range): %s\n", (result == false) ? "PASS" : "FAIL");
+        if (result != false) { failures++; }
     }
 
     // Test 3: Empty field
@@ -77,8 +77,8 @@ int main()
         uint32_t vals[] = {};
         MockRepeatedField field(0, vals);
         bool result = ValidateListIntRange(field, 1, 100);
-        printf("Test 3 (empty field): %s\n", result ? "PASS" : "FAIL");
-        if (!result) { failures++; }
+        printf("Test 3 (empty field): %s\n", (result == true) ? "PASS" : "FAIL");
+        if (result != true) { failures++; }
     }
 
     // Test 4: Single value at boundary
@@ -86,8 +86,8 @@ int main()
         uint32_t vals[] = {1};
         MockRepeatedField field(1, vals);
         bool result = ValidateListIntRange(field, 1, 1);
-        printf("Test 4 (single value at boundary): %s\n", result ? "PASS" : "FAIL");
-        if (!result) { failures++; }
+        printf("Test 4 (single value at boundary): %s\n", (result == true) ? "PASS" : "FAIL");
+        if (result != true) { failures++; }
     }
 
     // Test 5: Single value above max
@@ -95,8 +95,8 @@ int main()
         uint32_t vals[] = {200};
         MockRepeatedField field(1, vals);
         bool result = ValidateListIntRange(field, 1, 100);
-        printf("Test 5 (single value above max): %s\n", !result ? "PASS" : "FAIL");
-        if (result) { failures++; }
+        printf("Test 5 (single value above max): %s\n", (result == false) ? "PASS" : "FAIL");
+        if (result != false) { failures++; }
     }
 
     // Test 6: Single value below min
@@ -104,8 +104,8 @@ int main()
         uint32_t vals[] = {0};
         MockRepeatedField field(1, vals);
         bool result = ValidateListIntRange(field, 1, 100);
-        printf("Test 6 (single value below min): %s\n", result ? "PASS" : "FAIL");
-        if (result) { failures++; }
+        printf("Test 6 (single value below min): %s\n", (result == false) ? "PASS" : "FAIL");
+        if (result != false) { failures++; }
     }
 
     printf("\n%d test(s) failed\n", failures);
