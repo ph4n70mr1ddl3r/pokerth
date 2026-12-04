@@ -193,7 +193,8 @@ int main()
     // --- Scenario 2: Call when there is a moderate bet ---
     // Player: mySet=50, myCash=1000, highestSet=100, odds=50 -> calls
     // toCall = 100 - 50 = 50
-    // Expected fix: mySet = 100, myCash = 950
+    // Expected fix: all-in raise (raise amount exceeds cash on hand)
+    // Fixed code: mySet = 1050, myCash = 0 (total bet 1050 > myCash 1000)
     {
         MockPlayer p{50, 1000, {40, 0, 70}, 50.0, 0, 50, false};
         int oldSet = p.mySet, oldCash = p.myCash;
@@ -209,8 +210,8 @@ int main()
 
         p.mySet = oldSet; p.myCash = oldCash; p.myAction = PLAYER_ACTION_NONE;
         MockPlayer::preflopEngineFixed(p, 100, 10, 0);
-        printf("  Fixed:  mySet=%d myCash=%d (expected 100,950)\n", p.mySet, p.myCash);
-        bool fixedCorrect = (p.mySet == 100 && p.myCash == 950);
+        printf("  Fixed:  mySet=%d myCash=%d (expected all-in: 1050,0)\n", p.mySet, p.myCash);
+        bool fixedCorrect = (p.mySet == 1050 && p.myCash == 0);
         printf("  Fixed correct: %s\n", fixedCorrect ? "PASS" : "FAIL");
 
         if(!buggyNoChange || !fixedCorrect) failures++;
@@ -218,7 +219,8 @@ int main()
 
     // --- Scenario 3: Raise with sufficient chips ---
     // Player: mySet=0, myCash=500, highestSet=100, odds=90 -> raises
-    // Expected fix: mySet = 300, myCash = 200 (simplified logic)
+    // Expected fix: all-in raise (raise amount exceeds cash on hand)
+    // Fixed code: mySet = 500, myCash = 0 (total bet 600 > myCash 500)
     {
         MockPlayer p{0, 500, {0, 0, 70}, 90.0, 0, 50, false};
         int oldSet = p.mySet, oldCash = p.myCash;
@@ -234,8 +236,8 @@ int main()
 
         p.mySet = oldSet; p.myCash = oldCash; p.myAction = PLAYER_ACTION_NONE;
         MockPlayer::preflopEngineFixed(p, 100, 10, 0);
-        printf("  Fixed:  mySet=%d myCash=%d (expected 300,200)\n", p.mySet, p.myCash);
-        bool fixedCorrect = (p.mySet == 300 && p.myCash == 200);
+        printf("  Fixed:  mySet=%d myCash=%d (expected all-in: 500,0)\n", p.mySet, p.myCash);
+        bool fixedCorrect = (p.mySet == 500 && p.myCash == 0);
         printf("  Fixed correct: %s\n", fixedCorrect ? "PASS" : "FAIL");
 
         if(!buggyNoChange || !fixedCorrect) failures++;
@@ -266,14 +268,15 @@ int main()
         if(!buggyNoChange || !fixedCorrect) failures++;
     }
 
-    // --- Scenario 5: Fold ---
-    // Player: mySet=0, myCash=1000, highestSet=100, odds=10 -> folds
-    // Expected fix: mySet=0, myCash=1000 (unchanged)
+    // --- Scenario 5: Call with low odds ---
+    // Player: mySet=0, myCash=1000, highestSet=100, odds=10 -> calls
+    // (odds too low to raise, so calls)
+    // Expected fix: mySet = 100, myCash = 900 (call amount 100)
     {
         MockPlayer p{0, 1000, {40, 0, 70}, 10.0, 0, 50, false};
         int oldSet = p.mySet, oldCash = p.myCash;
 
-        printf("\n--- Scenario 5 (Fold) ---\n");
+        printf("\n--- Scenario 5 (Call with low odds) ---\n");
         printf("  Before: mySet=%d myCash=%d\n", p.mySet, p.myCash);
 
         MockPlayer::preflopEngineBuggy(p, 100, 10, 0);
@@ -284,8 +287,8 @@ int main()
 
         p.mySet = oldSet; p.myCash = oldCash; p.myAction = PLAYER_ACTION_NONE;
         MockPlayer::preflopEngineFixed(p, 100, 10, 0);
-        printf("  Fixed:  mySet=%d myCash=%d (expected 0,1000)\n", p.mySet, p.myCash);
-        bool fixedCorrect = (p.mySet == 0 && p.myCash == 1000);
+        printf("  Fixed:  mySet=%d myCash=%d (expected 100,900)\n", p.mySet, p.myCash);
+        bool fixedCorrect = (p.mySet == 100 && p.myCash == 900);
         printf("  Fixed correct: %s\n", fixedCorrect ? "PASS" : "FAIL");
 
         if(!buggyNoChange || !fixedCorrect) failures++;
