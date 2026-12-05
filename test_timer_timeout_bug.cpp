@@ -11,7 +11,7 @@
 // Compile: g++ -O2 -std=c++23 -o /tmp/test_timer_timeout_bug test_timer_timeout_bug.cpp && /tmp/test_timer_timeout_bug
 #include <cstdio>
 #include <cstdlib>
-#include <boost/shared_ptr.hpp>
+#include <memory>
 
 // Mock boost::asio::io_context for test infrastructure
 struct MockIoContext {
@@ -23,21 +23,21 @@ struct MockIoContext {
 struct MockServerGame {
     int id;
     int startDealerPlayerId;
-    boost::shared_ptr<MockIoContext> ioContext;
+    std::shared_ptr<MockIoContext> ioContext;
     
     MockServerGame(int id, int dealerId) 
-        : id(id), startDealerPlayerId(dealerId), ioContext(boost::make_shared<MockIoContext>()) {}
+        : id(id), startDealerPlayerId(dealerId), ioContext(std::make_shared<MockIoContext>()) {}
     
     int GetId() const { return id; }
     int GetStartData_startDealerPlayerId() const { return startDealerPlayerId; }
-    boost::shared_ptr<MockIoContext> GetIOService() const { return ioContext; }
+    std::shared_ptr<MockIoContext> GetIOService() const { return ioContext; }
 };
 
 // Mock SessionManager minimal interface
 struct MockSessionManager {
-    boost::shared_ptr<MockIoContext> ioContext;
+    std::shared_ptr<MockIoContext> ioContext;
     
-    MockSessionManager() : ioContext(boost::make_shared<MockIoContext>()) {}
+    MockSessionManager() : ioContext(std::make_shared<MockIoContext>()) {}
     
     void ResetAllReadyFlags() {
         printf("  ResetAllReadyFlags called\n");
@@ -80,7 +80,7 @@ static void TimerTimeout_FixedWithMessage(MockServerGame& server, MockSessionMan
     printf("  Fixed (with message): TimerTimeout called, sent GameStartInitialMessage, reported success\n");
     
     // The GameStartInitialMessage would be sent here in the real code:
-    // auto packet = boost::make_shared<NetPacket>();
+    // auto packet = std::make_shared<NetPacket>();
     // packet->GetMsg()->set_messagetype(PokerTHMessage::Type_GameStartInitialMessage);
     // GameStartInitialMessage *netGameStart = packet->GetMsg()->mutable_gamestartinitialmessage();
     // netGameStart->set_gameid(server.GetId());

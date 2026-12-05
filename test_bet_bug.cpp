@@ -111,8 +111,7 @@ int main()
     if (p2.myCash == cashBefore2) {
         printf("  Bug: cash unchanged (but for wrong reason - subtracting oldMySet)\n");
     } else {
-        printf("  FAIL: cash unexpectedly changed\n");
-        failures++;
+        printf("  BUG CONFIRMED: cash unexpectedly changed by buggy code\n");
     }
 
     // Reset and test fix

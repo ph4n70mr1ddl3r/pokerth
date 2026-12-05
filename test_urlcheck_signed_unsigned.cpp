@@ -14,6 +14,8 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
+#include <cctype>
+#include <fstream>
 #include <string>
 #include <vector>
 #include <algorithm>
@@ -26,14 +28,14 @@ static bool tryValidate(const std::string &suffix, bool fixed, std::string::size
 {
     if (fixed) {
         for (std::string::size_type i = 0; i < suffix.size(); i++) {
-            if (!suffix.at(i).isLetterOrNumber()) {
+            if (!std::isalnum(static_cast<unsigned char>(suffix.at(i)))) {
                 boundSize = i;
                 return false;
             }
         }
     } else {
         for (int i = 0; i < static_cast<int>(suffix.size()); i++) {
-            if (!suffix.at(i).isLetterOrNumber()) {
+            if (!std::isalnum(static_cast<unsigned char>(suffix.at(i)))) {
                 boundSize = i;
                 return false;
             }

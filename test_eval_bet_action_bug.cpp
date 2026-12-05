@@ -24,6 +24,7 @@ struct MockLocalPlayer {
     int getOldMySet() const { return oldMySet; }
     int getHighestSet() const { return highestSet; }
     int getBet() const { return bet; }
+    void setMySet(int val) { myCash -= val; mySet = val; }
 };
 
 // Simulate the FIXED evaluation() PLAYER_ACTION_BET case

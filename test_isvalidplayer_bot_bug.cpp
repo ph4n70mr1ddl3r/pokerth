@@ -64,12 +64,12 @@ int main()
 
     static int failures = 0;
 
-    static void check(const char* label, bool ok)
+    auto check = [&](const char* label, bool ok)
     {
         std::printf("  %-64s %s\n", label, ok ? "PASS" : "FAIL");
         if (!ok)
             ++failures;
-    }
+    };
 
     // Humans should be valid in both buggy and fixed versions
     {
