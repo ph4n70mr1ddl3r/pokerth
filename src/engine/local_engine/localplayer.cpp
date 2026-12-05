@@ -4418,7 +4418,6 @@ void LocalPlayer::flopEngine3()
 				}
 				// sonst
 				else {
-					int bet = mySet;
 					if (bet > 0) {
 						myCash -= bet;
 						mySet = oldMySet + bet;
@@ -4618,7 +4617,6 @@ void LocalPlayer::turnEngine3()
 				}
 				// sonst
 				else {
-					int bet = mySet;
 					if (bet > 0) {
 						myCash -= bet;
 						mySet = oldMySet + bet;
@@ -4810,7 +4808,6 @@ void LocalPlayer::riverEngine3()
 				}
 				// sonst
 				else {
-					int bet = mySet;
 					if (bet > 0) {
 						myCash -= bet;
 						mySet = oldMySet + bet;
