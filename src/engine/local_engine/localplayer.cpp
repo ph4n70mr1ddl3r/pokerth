@@ -1042,6 +1042,11 @@ void LocalPlayer::action()
 	}
 	}
 
+	// Ensure bet is initialized from mySet when not already set,
+	// mirroring the approach in flopEngine3/turnEngine3/riverEngine3
+	if (bet == 0 && mySet > 0) {
+		bet = mySet;
+	}
 	//        cout << currentHand->getCurrentBeRo()->getMinimumRaise() << endl;
 
 	// 	cout << checkMyAction(myAction, mySet - myOldSet, myOldSet, myOldCash, oldHighestSet, oldMinimumRaise, currentHand->getSmallBlind()) << endl;
