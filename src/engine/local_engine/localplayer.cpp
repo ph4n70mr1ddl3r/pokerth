@@ -4299,7 +4299,7 @@ void LocalPlayer::flopEngine3()
 {
 	int oldMySet = mySet;
 
-	int bet = 0;
+	int bet = mySet;
 	// Prozent ausrechnen
 
 	int i, j, k ,l;
@@ -4501,7 +4501,7 @@ void LocalPlayer::turnEngine3()
 {
 
 	int oldMySet = mySet;
-	int bet = 0;
+	int bet = mySet;
 
 	// Prozent ausrechnen
 
@@ -4700,7 +4700,7 @@ void LocalPlayer::riverEngine3()
 {
 
 	int oldMySet = mySet;
-	int bet = 0;
+	int bet = mySet;
 
 	// Prozent ausrechnen
 
