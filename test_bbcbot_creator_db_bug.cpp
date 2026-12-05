@@ -14,6 +14,9 @@
 //
 #include <cstdio>
 #include <cstdlib>
+#include <string>
+#include <list>
+#include <memory>
 
 // Mock ServerDBCallback - minimal subset needed for ServerDBGeneric
 struct MockDBCallback {
@@ -39,12 +42,12 @@ struct MockDBCallback {
 
 // Mock ServerDBGeneric - minimal subset
 struct MockServerDBGeneric {
-    MockServerDBGeneric(class MockDBCallback& cb, class boost::shared_ptr<class boost::asio::io_context> ioService)
+    MockServerDBGeneric(class MockDBCallback& cb, std::shared_ptr<void> ioService)
         : m_callback(cb), m_ioService(ioService) {}
     virtual ~MockServerDBGeneric() {}
     
     class MockDBCallback& m_callback;
-    class boost::shared_ptr<class boost::asio::io_context> m_ioService;
+    std::shared_ptr<void> m_ioService;
 };
 
 // Mock ServerDBInterface
@@ -62,31 +65,31 @@ struct MockServerGame {
     GameType m_gameType;
     unsigned m_creatorPlayerDBId;
     
-    class boost::shared_ptr<MockServerDBInterface> GetDatabase() {
+    class std::shared_ptr<MockServerDBInterface> GetDatabase() {
         // Return mock database based on game type and creator
         if (m_gameType == GAME_TYPE_RANKING) {
-            return boost::make_shared<MockServerDBInterface>();
+            return std::make_shared<MockServerDBInterface>();
         }
         // Buggy behavior: always returns ServerDBNoAction
-        return boost::make_shared<MockServerDBInterface>();
+        return std::make_shared<MockServerDBInterface>();
     }
     
-    boost::shared_ptr<MockServerDBInterface> m_database;
+    std::shared_ptr<MockServerDBInterface> m_database;
 };
 
 // Old (buggy) database initialization: always ServerDBNoAction for non-ranking
-static boost::shared_ptr<MockServerDBInterface> initDatabaseBuggy(MockServerGame::GameType gameType, unsigned creatorPlayerDBId) {
+static std::shared_ptr<MockServerDBInterface> initDatabaseBuggy(MockServerGame::GameType gameType, unsigned creatorPlayerDBId) {
     if (gameType == MockServerGame::GAME_TYPE_RANKING) {
-        return boost::make_shared<MockServerDBInterface>(); // ranking uses lobby DB
+        return std::make_shared<MockServerDBInterface>(); // ranking uses lobby DB
     }
     // BUG: always ServerDBNoAction, even for bbcbot creator
-    return boost::make_shared<MockServerDBInterface>();
+    return std::make_shared<MockServerDBInterface>();
 }
 
 // New (fixed) database initialization: check for bbcbot creator
-static boost::shared_ptr<MockServerDBInterface> initDatabaseFixed(MockServerGame::GameType gameType, unsigned creatorPlayerDBId) {
+static std::shared_ptr<MockServerDBInterface> initDatabaseFixed(MockServerGame::GameType gameType, unsigned creatorPlayerDBId) {
     if (gameType == MockServerGame::GAME_TYPE_RANKING) {
-        return boost::make_shared<MockServerDBInterface>(); // ranking uses lobby DB
+        return std::make_shared<MockServerDBInterface>(); // ranking uses lobby DB
     }
     // FIX: use ServerDBGeneric if creator is bbcbot (creatorPlayerDBId != 0)
     if (creatorPlayerDBId != 0) {
@@ -112,13 +115,13 @@ static boost::shared_ptr<MockServerDBInterface> initDatabaseFixed(MockServerGame
             void BlockPlayerFailed(unsigned requestId, unsigned replyId) override {}
         };
         struct MockIOContext {}; // simplified
-        static boost::shared_ptr<MockIOContext> ioSvc = boost::make_shared<MockIOContext>();
+        static std::shared_ptr<MockIOContext> ioSvc = std::make_shared<MockIOContext>();
         MockServerDBGeneric dbGen(*new MockCallback(), ioSvc); // simplified
         (void)dbGen; // avoid unused warning
-        return boost::make_shared<MockServerDBInterface>();
+        return std::make_shared<MockServerDBInterface>();
     }
     // Non-ranking, non-bbcbot: use ServerDBNoAction
-    return boost::make_shared<MockServerDBInterface>();
+    return std::make_shared<MockServerDBInterface>();
 }
 
 int main() {
