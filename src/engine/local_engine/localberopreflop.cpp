@@ -154,7 +154,6 @@ void LocalBeRoPreflop::run()
 
 		// Preflop nicht dran, weil wir nicht mehr in erster PreflopRunde und alle Sets gleich sind
 		//also gehe in Flop
-		getMyHand()->setCurrentRound(GAME_STATE_FLOP);
 
 		//Action loeschen und ActionButtons refresh
 		for(it_c=getMyHand()->getRunningPlayerList()->begin(); it_c!=getMyHand()->getRunningPlayerList()->end(); ++it_c) {
@@ -172,7 +171,14 @@ void LocalBeRoPreflop::run()
 			getMyHand()->getGuiInterface()->refreshAction(i,PLAYER_ACTION_NONE);
 		}
 
+		// switchRounds uses current round's BeRo for all-in detection,
+		// so advance the round AFTER switchRounds to use the correct highestSet.
 		getMyHand()->switchRounds();
+		// Only advance the round if switchRounds() hasn't already set POST_RIVER
+		// (e.g. when all but one player folded, switchRounds sets POST_RIVER).
+		if (getMyHand()->getCurrentRound() < GAME_STATE_POST_RIVER) {
+			getMyHand()->setCurrentRound(GAME_STATE_FLOP);
+		}
 	} else {
 		// lastPlayersTurn -> PreflopFirstRound is over
 		if( getCurrentPlayersTurnId() == getFirstRoundLastPlayersTurnId() ) {
