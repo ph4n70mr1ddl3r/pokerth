@@ -29,6 +29,7 @@ struct ClientPlayer {
     }
     
     // FIXED: properly updates mySet and myCash, matching LocalPlayer::setMySet
+    // setMySet takes a DELTA (chips to add) and accumulates into mySet.
     void setMySet_fixed(int theValue) {
         if (theValue > myCash) theValue = myCash;
         if (theValue < 0) theValue = 0;

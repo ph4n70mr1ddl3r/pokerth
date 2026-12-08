@@ -1952,7 +1952,7 @@ void gameTableImpl::mySet()
 				currentHand->getCurrentBeRo()->setFullBetRule(true);
 			}
 		} else {
-			humanPlayer->setMySet(betValue);
+			humanPlayer->setMySet(betValue - humanPlayer->getMySet());
 		}
 
 		if(myActionIsRaise) {
