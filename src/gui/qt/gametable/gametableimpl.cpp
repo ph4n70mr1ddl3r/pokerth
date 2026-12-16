@@ -1885,13 +1885,13 @@ int gameTableImpl::getMyBetAmount() const
 	boost::shared_ptr<PlayerInterface> humanPlayer = currentHand->getSeatsList()->front();
 
 	int betValue = getBetRaisePushButtonValue();
-	int minimum = currentHand->getCurrentBeRo()->getHighestSet() - humanPlayer->getMySet() + currentHand->getCurrentBeRo()->getMinimumRaise();
+	const int minimum = currentHand->getCurrentBeRo()->getHighestSet() - humanPlayer->getMySet() + currentHand->getCurrentBeRo()->getMinimumRaise();
+	const int maxTotal = humanPlayer->getMyCash() + humanPlayer->getMySet();
 
 	if(betValue < minimum) {
-		return min(minimum,humanPlayer->getMyCash());
-	} else {
-		return betValue;
+		return min(minimum, maxTotal);
 	}
+	return min(betValue, maxTotal);
 }
 
 void gameTableImpl::myCall()
@@ -1907,7 +1907,6 @@ void gameTableImpl::myCall()
 	if (humanPlayer->getMyCash() + humanPlayer->getMySet() <= tempHighestSet) {
 
 		humanPlayer->setMySet(humanPlayer->getMyCash());
-		humanPlayer->setMyCash(0);
 		humanPlayer->setMyAction(PLAYER_ACTION_ALLIN,true);
 	} else {
 		humanPlayer->setMySet(tempHighestSet - humanPlayer->getMySet());
@@ -1941,10 +1940,9 @@ void gameTableImpl::mySet()
 		int tempCash = humanPlayer->getMyCash();
 		int betValue = getBetRaisePushButtonValue();
 
-		if (betValue >= tempCash ) {
+		if (betValue >= tempCash + humanPlayer->getMySet()) {
 
 			humanPlayer->setMySet(tempCash);
-			humanPlayer->setMyCash(0);
 			humanPlayer->setMyAction(PLAYER_ACTION_ALLIN,true);
 
 			// full bet rule
@@ -1955,6 +1953,8 @@ void gameTableImpl::mySet()
 			humanPlayer->setMySet(betValue - humanPlayer->getMySet());
 		}
 
+		int previousHighestSet = currentHand->getCurrentBeRo()->getHighestSet();
+
 		if(myActionIsRaise) {
 			//do not if allIn
 			if(humanPlayer->getMyAction() != 6) {
@@ -1962,7 +1962,12 @@ void gameTableImpl::mySet()
 			}
 			myActionIsRaise = 0;
 
-			currentHand->getCurrentBeRo()->setMinimumRaise(std::max(0, humanPlayer->getMySet() - currentHand->getCurrentBeRo()->getHighestSet()));
+			if(humanPlayer->getMySet() > previousHighestSet) {
+				const int raiseAmount = humanPlayer->getMySet() - previousHighestSet;
+				if(humanPlayer->getMyAction() != PLAYER_ACTION_ALLIN || raiseAmount >= currentHand->getCurrentBeRo()->getMinimumRaise()) {
+					currentHand->getCurrentBeRo()->setMinimumRaise(std::max(0, raiseAmount));
+				}
+			}
 		}
 
 		if(myActionIsBet) {
@@ -1972,12 +1977,17 @@ void gameTableImpl::mySet()
 			}
 			myActionIsBet = 0;
 
-			if(humanPlayer->getMySet() > 0) {
-				currentHand->getCurrentBeRo()->setMinimumRaise(humanPlayer->getMySet());
+			if(humanPlayer->getMySet() > previousHighestSet) {
+				const int betAmount = humanPlayer->getMySet() - previousHighestSet;
+				if(humanPlayer->getMyAction() != PLAYER_ACTION_ALLIN || betAmount >= currentHand->getCurrentBeRo()->getMinimumRaise()) {
+					currentHand->getCurrentBeRo()->setMinimumRaise(std::max(0, betAmount));
+				}
 			}
 		}
 
-		currentHand->getCurrentBeRo()->setHighestSet(humanPlayer->getMySet());
+		if(humanPlayer->getMySet() > previousHighestSet) {
+			currentHand->getCurrentBeRo()->setHighestSet(humanPlayer->getMySet());
+		}
 
 		humanPlayer->setMyTurn(0);
 
@@ -2008,7 +2018,6 @@ void gameTableImpl::myAllIn()
 		boost::shared_ptr<PlayerInterface> humanPlayer = currentHand->getSeatsList()->front();
 
 		humanPlayer->setMySet(humanPlayer->getMyCash());
-		humanPlayer->setMyCash(0);
 		humanPlayer->setMyAction(PLAYER_ACTION_ALLIN,true);
 
 		// full bet rule
