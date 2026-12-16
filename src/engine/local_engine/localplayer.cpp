@@ -3666,7 +3666,10 @@ void LocalPlayer::calcMyOdds()
 	break;
 	case 2: {
 
-		// Prozent ausrechnen
+		// Turn: enumerate opponent hole cards and river card to compute odds.
+		// The river card must be enumerated independently of the opponent cards
+		// (excluding i and j), otherwise only 1 of 3 river assignments per
+		// unknown-card triple is tested and the odds become biased.
 
 		int i = 0, j = 0, k = 0;
 		std::array<int, 5> tempBoardCardsArray;
@@ -3728,7 +3731,7 @@ void LocalPlayer::calcMyOdds()
 	break;
 	case 3: {
 
-		// Prozent ausrechnen
+		// River: enumerate opponent hole cards to compute odds.
 
 		int i = 0, j = 0;
 		std::array<int, 5> tempBoardCardsArray;
