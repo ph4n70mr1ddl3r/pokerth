@@ -4232,8 +4232,6 @@ void LocalPlayer::preflopEngine3()
 void LocalPlayer::flopEngine3()
 {
 	int oldMySet = mySet;
-
-	int bet = mySet;
 	// Prozent ausrechnen
 
 	int i, j, k ,l;
@@ -4342,8 +4340,8 @@ void LocalPlayer::flopEngine3()
 				}
 
 				// All In
-				if(mySet >= myCash) {
-					mySet = myCash;
+				if(mySet >= myCash + oldMySet) {
+					mySet = oldMySet + myCash;
 					myCash = 0;
 					myAction = PLAYER_ACTION_ALLIN;
 					if(mySet < 2 * currentHand->getSmallBlind()) {
@@ -4353,9 +4351,11 @@ void LocalPlayer::flopEngine3()
 				}
 				// sonst
 				else {
-					if (bet > 0) {
-						myCash -= bet;
-						mySet = oldMySet + bet;
+					int delta = mySet - oldMySet;
+					if (delta > 0) {
+						myCash -= delta;
+					} else {
+						mySet = oldMySet;
 					}
 					myAction = PLAYER_ACTION_BET;
 				}
@@ -4435,8 +4435,6 @@ void LocalPlayer::turnEngine3()
 {
 
 	int oldMySet = mySet;
-	int bet = mySet;
-
 	// Prozent ausrechnen
 
 	int i, j, k;
@@ -4542,8 +4540,8 @@ void LocalPlayer::turnEngine3()
 				}
 
 				// All In
-				if(mySet >= myCash) {
-					mySet = myCash;
+				if(mySet >= myCash + oldMySet) {
+					mySet = oldMySet + myCash;
 					myCash = 0;
 					myAction = PLAYER_ACTION_ALLIN;
 					if(mySet < 2 * currentHand->getSmallBlind()) {
@@ -4553,9 +4551,11 @@ void LocalPlayer::turnEngine3()
 				}
 				// sonst
 				else {
-					if (bet > 0) {
-						myCash -= bet;
-						mySet = oldMySet + bet;
+					int delta = mySet - oldMySet;
+					if (delta > 0) {
+						myCash -= delta;
+					} else {
+						mySet = oldMySet;
 					}
 					myAction = PLAYER_ACTION_BET;
 				}
@@ -4634,8 +4634,6 @@ void LocalPlayer::riverEngine3()
 {
 
 	int oldMySet = mySet;
-	int bet = mySet;
-
 	// Prozent ausrechnen
 
 	int i = 0, j = 0;
@@ -4734,8 +4732,8 @@ void LocalPlayer::riverEngine3()
 				}
 
 				// All In
-				if(mySet >= myCash) {
-					mySet = myCash;
+				if(mySet >= myCash + oldMySet) {
+					mySet = oldMySet + myCash;
 					myCash = 0;
 					myAction = PLAYER_ACTION_ALLIN;
 					if(mySet < 2 * currentHand->getSmallBlind()) {
@@ -4745,9 +4743,11 @@ void LocalPlayer::riverEngine3()
 				}
 				// sonst
 				else {
-					if (bet > 0) {
-						myCash -= bet;
-						mySet = oldMySet + bet;
+					int delta = mySet - oldMySet;
+					if (delta > 0) {
+						myCash -= delta;
+					} else {
+						mySet = oldMySet;
 					}
 					myAction = PLAYER_ACTION_BET;
 				}
