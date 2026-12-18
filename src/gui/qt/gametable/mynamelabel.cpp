@@ -70,7 +70,6 @@ void MyNameLabel::setText ( const QString &t, bool trans, bool computerplayer)
 	if(myW->getSession()) {
 
 		if(myW->getSession()->getGameType() == Session::GAME_TYPE_INTERNET && !computerplayer ) {
-//          for internet game show players name with links to their profile included
 			this->setTextFormat(Qt::RichText);
 			QString linkString;
 
@@ -102,8 +101,7 @@ void MyNameLabel::setText ( const QString &t, bool trans, bool computerplayer)
 			// truncate nicknames longer than 13 characters
 			QString t2 = t;
 			if(t2.size() > 13) {
-				int chop = static_cast<int>(t.size()) - 13 + 3;
-				t2.chop(chop);
+				t2.chop(t2.size() - 10);
 				t2.append("...");
 			}
 
