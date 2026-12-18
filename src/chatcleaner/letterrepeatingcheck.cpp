@@ -52,7 +52,6 @@ bool LetterRepeatingCheck::run(QString msg)
 			return false;
 		}
 	} else {
-//		qDebug() << "The current Letter Repeating RegExp is invalid" << endl;
 		return false;
 	}
 }

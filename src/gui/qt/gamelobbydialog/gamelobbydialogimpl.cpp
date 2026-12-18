@@ -1338,7 +1338,6 @@ void gameLobbyDialogImpl::kickPlayer()
 void gameLobbyDialogImpl::keyPressEvent ( QKeyEvent * event )
 {
 
-	//        qDebug() << event->key() << "\n";
 
 	if (event->key() == Qt::Key_Enter && lineEdit_ChatInput->hasFocus()) {
 		myChat->sendMessage();
@@ -1348,13 +1347,11 @@ void gameLobbyDialogImpl::keyPressEvent ( QKeyEvent * event )
 		if((keyUpCounter + 1) <= myChat->getChatLinesHistorySize()) {
 			keyUpCounter++;
 		}
-		// 		std::cout << "Up keyUpCounter: " << keyUpCounter << "\n";
 		myChat->showChatHistoryIndex(keyUpCounter);
 	} else if(event->key() == Qt::Key_Down && lineEdit_ChatInput->hasFocus()) {
 		if((keyUpCounter - 1) >= 0) {
 			keyUpCounter--;
 		}
-		// 		std::cout << "Down keyUpCounter: " << keyUpCounter << "\n";
 		myChat->showChatHistoryIndex(keyUpCounter);
 	} else {
 		keyUpCounter = 0;

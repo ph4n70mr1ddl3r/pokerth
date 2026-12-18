@@ -137,7 +137,9 @@ All source files must include the AGPL header:
 
 ### Logging
 - Use the `Log` class from `src/engine/log.h`
-- Check debug-only code paths - Check for debug-only code paths that are guarded by compile-time flags (e.g., `DEBUG_MODE`) which are disabled in production builds.
+- Use `LOG_ERROR` (from `src/core/loghelper.h`) for error reporting; do not use `cout`/`endl`
+- Use `qWarning()` for Qt error paths; `qDebug()` is for informational output only
+- Do not reintroduce debug-only code paths guarded by compile-time flags; use runtime logging instead
 
 ### Common Issues
 - **Avatar directory missing**: Ensure data symlink is created after build

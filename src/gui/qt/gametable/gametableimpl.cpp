@@ -861,12 +861,10 @@ void gameTableImpl::refreshPlayerAvatar()
 			}
 			break;
 			case SEAT_AUTOFOLD: {
-//				qDebug() << seatPlace << "AVATAR AUTOFOLD";
 				playerAvatarLabelArray[(*it_c)->getMyID()]->setPixmapAndCountry(avatarPic, countryString, seatPlace, true);
 			}
 			break;
 			case SEAT_STAYONTABLE: {
-//				qDebug() << seatPlace << "AVATAR STAYONTABLE";
 				playerAvatarLabelArray[(*it_c)->getMyID()]->setPixmapAndCountry(avatarPic, countryString, seatPlace, true);
 			}
 			break;
@@ -979,12 +977,10 @@ void gameTableImpl::refreshCash()
 		switch(getCurrentSeatState((*it_c))) {
 
 		case SEAT_ACTIVE: {
-//			qDebug() << (*it_c)->getMyID() << "CASH ACTIVE";
 			cashLabelArray[(*it_c)->getMyID()]->setText("$"+QString("%L1").arg((*it_c)->getMyCash()));
 		}
 		break;
 		case SEAT_AUTOFOLD: {
-//			qDebug() << (*it_c)->getMyID() << "CASH AUTOFOLD";
 			cashLabelArray[(*it_c)->getMyID()]->setText("$"+QString("%L1").arg((*it_c)->getMyCash()), transparent);
 		}
 		break;
@@ -2900,7 +2896,6 @@ void gameTableImpl::breakButtonClicked()
 void gameTableImpl::keyPressEvent ( QKeyEvent * event )
 {
 
-	// 	cout << event->key() << endl;
 
 	//bool ctrlPressed = false;
 

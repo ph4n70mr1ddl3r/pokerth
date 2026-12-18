@@ -360,7 +360,6 @@ ConfigFile::ConfigFile(char *argv0, bool readonly) : noWriteAccess(readonly)
 		configIndexMap[configList[i].name] = i;
 	}
 
-	// 	cout << configTempList[3].name << " " << configTempList[10].defaultValue << endl;
 
 	if (!noWriteAccess)
 	{
@@ -462,7 +461,6 @@ void ConfigFile::fillBuffer()
 				LOG_ERROR("Could not find config element: " << configList[i].name);
 			}
 
-			// cout << configBufferList[i].name << " " << configBufferList[i].defaultValue << endl;
 		}
 		file.close();
 	}

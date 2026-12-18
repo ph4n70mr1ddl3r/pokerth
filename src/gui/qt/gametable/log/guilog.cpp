@@ -289,7 +289,6 @@ guiLog::guiLog(gameTableImpl* w, ConfigFile *c) : myW(w), myConfig(c), myLogDir(
 
 			for(i=0; i<logFileList.count(); i++) {
 
-//                cout << logFileList.at(i).toStdString() << endl;
 
 				QString dateString = logFileList.at(i);
 				dateString.remove("pokerth-log-");
@@ -298,11 +297,9 @@ guiLog::guiLog(gameTableImpl* w, ConfigFile *c) : myW(w), myConfig(c), myLogDir(
 				QDate dateOfFile(QDate::fromString(dateString, Qt::ISODate));
 				QDate today(QDate::currentDate());
 
-//                cout << dateOfFile.daysTo(today) << endl;
 
 				if (dateOfFile.daysTo(today) > daysUntilWaste) {
 
-					//                cout << QString::QString(myLogDir->absolutePath()+"/"+logFileList.at(i)).toStdString() << endl;
 					QFile fileToDelete(myLogDir->absolutePath()+"/"+logFileList.at(i));
 					fileToDelete.remove();
 				}

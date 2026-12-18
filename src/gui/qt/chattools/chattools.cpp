@@ -226,7 +226,6 @@ void ChatTools::showChatHistoryIndex(int index)
 
 	if(index <= static_cast<int>(chatLinesHistory.size())) {
 
-		// 		cout << chatLinesHistory.size() << " : " <<  index << endl;
 		if(index > 0)
 			myLineEdit->setText(chatLinesHistory.at(chatLinesHistory.size()-(index)));
 		else

@@ -244,7 +244,6 @@ void MessageFilter::cleanKickCounterList()
 	while (it.hasNext()) {
 		it.next();
 		if(timer.elapsed().total_seconds() - it.value().lastKickTimestamp > forgetSeconds) {
-//            qDebug() << it.key() << "removed from kick counter list" << endl;
 			keysToRemove.append(it.key());
 		}
 	}

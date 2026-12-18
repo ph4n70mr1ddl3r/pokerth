@@ -107,13 +107,11 @@ void TextFloodCheck::cleanMsgTimesList()
 		} else {
 			++it;
 		}
-//		qDebug() << msgTimesList.count() << it.key() << ": " << it.value().floodLevel << it.value().timeStamp << endl;
 	}
 }
 
 void TextFloodCheck::removeNickFromList(unsigned playerId)
 {
 	QMutexLocker locker(&m_mutex);
-//	qDebug() << "id " << playerId << "removed from textfloodcheck list" << endl;
 	msgTimesList.remove(playerId);
 }
