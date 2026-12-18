@@ -41,7 +41,6 @@
 #include <core/openssl_wrapper.h>
 
 #include <fstream>
-#include <cstring>
 
 #define MAX_NUMBER_OF_FILES			NetHelper::GetMaxNumberOfAvatarFiles()
 #define MAX_AVATAR_CACHE_AGE		NetHelper::GetMaxAvatarCacheAgeSec()
