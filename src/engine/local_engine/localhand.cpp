@@ -160,7 +160,7 @@ void LocalHand::start()
 void LocalHand::assignButtons()
 {
 
-	size_t i;
+	size_t i = 0;
 	PlayerListIterator it;
 
 	// delete all buttons
@@ -184,7 +184,7 @@ void LocalHand::assignButtons()
 		throw LocalException(__FILE__, __LINE__, ERR_SEAT_NOT_FOUND);
 	}
 
-	for(i=0; i<static_cast<int>(seatsList->size()); i++) {
+	for(i=0; i<seatsList->size(); i++) {
 
 		++dealerPositionIt;
 		if(dealerPositionIt == seatsList->end()) dealerPositionIt = seatsList->begin();
@@ -227,8 +227,6 @@ void LocalHand::assignButtons()
 	if(!nextActivePlayerFound) {
 		throw LocalException(__FILE__, __LINE__, ERR_NEXT_ACTIVE_PLAYER_NOT_FOUND);
 	}
-
-//        cout << "lAP-Button: " << lastActionPlayer << endl;
 }
 
 void LocalHand::setBlinds()
