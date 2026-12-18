@@ -37,6 +37,11 @@ qrc_qmake_qmake_qm_files.cpp
 *.log
 *lldb*
 
+# Standalone test-harness binaries built at the repository root
+# (sources are tracked as test_*.cpp; the extensionless executables are not)
+/test_*
+!/test_*.cpp
+
 # Client runtime directories (created by run_client*.sh scripts)
 .pokerth_client1/
 .pokerth_client2/

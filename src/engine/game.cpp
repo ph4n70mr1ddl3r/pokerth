@@ -57,12 +57,6 @@ Game::Game(GuiInterface* gui, boost::shared_ptr<EngineFactory> factory,
 
 	dealerPosition = startData.startDealerPlayerId;
 
-	if(DEBUG_MODE) {
-		startSmallBlind = 10;
-		currentSmallBlind = startSmallBlind;
-		dealerPosition = 4;
-	}
-
 	// determine dealer position
 	PlayerDataList::const_iterator player_i = playerDataList.begin();
 	PlayerDataList::const_iterator player_end = playerDataList.end();

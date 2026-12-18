@@ -29,9 +29,13 @@
 //
 // The fix
 // -------
-// Restore `int bet = mySet;` in all three engines. This test verifies the
-// model behaviour for flop/turn/river scenarios and checks the real source
-// file so the regression cannot silently return.
+// Apply the computed amount in all three engines. The original fix restored
+// `int bet = mySet;`; the engines were later reworked to apply the computed
+// mySet directly as a delta (`int delta = mySet - oldMySet;` in each of
+// flopEngine3/turnEngine3/riverEngine3), which preserves the same invariant:
+// the wagered amount is the computed mySet, never a hardcoded 2*SB. This test
+// verifies the model behaviour for flop/turn/river scenarios and checks the
+// real source file so the regression cannot silently return.
 //
 // Compile:
 //   g++ -std=c++23 -Wall -Wextra -o /tmp/test_engine3_bet_amount_discarded_bug test_engine3_bet_amount_discarded_bug.cpp
@@ -195,14 +199,14 @@ int main()
     } else {
         std::ifstream f(path);
         const std::string src((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
-        const std::string good = "int bet = mySet;";
+        const std::string good = "int delta = mySet - oldMySet;";
         const std::string bad = "int bet = currentHand->getCurrentBeRo()->getSmallBlind() * 2;";
         const int goodCount = countOccurrences(src, good);
         const int badCount = countOccurrences(src, bad);
-        std::printf("\nSource check (%s): 'int bet = mySet;' x%d, hardcoded 2*SB x%d\n",
+        std::printf("\nSource check (%s): computed-mySet delta applied x%d, hardcoded 2*SB bet x%d\n",
                     path.c_str(), goodCount, badCount);
         if (goodCount != 3 || badCount != 0) {
-            std::printf("  FAIL: expected 3 computed bets and no hardcoded 2*SB bet\n");
+            std::printf("  FAIL: expected the computed mySet applied via delta in all 3 engines and no hardcoded 2*SB bet\n");
             ++failures;
         }
     }

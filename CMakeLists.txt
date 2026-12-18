@@ -286,8 +286,8 @@ add_executable(pokerth_test_checkmyaction_bet_smallblind_zero_bug test_checkmyac
 target_compile_options(pokerth_test_checkmyaction_bet_smallblind_zero_bug PRIVATE -Wall -Wextra)
 add_test(NAME checkmyaction_bet_smallblind_zero_bug COMMAND pokerth_test_checkmyaction_bet_smallblind_zero_bug)
 
-# Test: LocalPlayer::checkMyAction() PLAYER_ACTION_CALL missing return bug
-add_executable(pokerth_test_check_myaction_call_bug test_check_myaction_call_bug.cpp)
+# Test: LocalPlayer::checkMyAction() smallBlind fix regression
+add_executable(pokerth_test_checkmyaction_smallblind_fix test_checkmyaction_smallblind_fix.cpp)
 target_compile_options(pokerth_test_checkmyaction_smallblind_fix PRIVATE -Wall -Wextra)
 add_test(NAME checkmyaction_smallblind_fix COMMAND pokerth_test_checkmyaction_smallblind_fix)
 
@@ -443,8 +443,6 @@ add_test(NAME turn_engine3_call_bug COMMAND pokerth_test_turn_engine3_call_bug)
 add_executable(pokerth_test_action_bet_initialization test_action_bet_initialization.cpp)
 target_compile_options(pokerth_test_action_bet_initialization PRIVATE -Wall -Wextra)
 add_test(NAME action_bet_initialization COMMAND pokerth_test_action_bet_initialization)
-target_compile_options(pokerth_test_turn_engine3_call_bug PRIVATE -Wall -Wextra)
-add_test(NAME turn_engine3_call_bug COMMAND pokerth_test_turn_engine3_call_bug)
 
 # Test: turnEngine3() non-all-in BET must use the freshly computed bet, not the stale entry value
 add_executable(pokerth_test_turn_engine3_dead_bet_assignment_bug test_turn_engine3_dead_bet_assignment_bug.cpp)

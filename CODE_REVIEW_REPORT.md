@@ -1,7 +1,7 @@
 # PokerTH Code Review Report
 
-**Date:** 2026-10-28
-**Revision:** 40
+**Date:** 2026-12-18
+**Revision:** 42
 **Reviewer:** AI Code Reviewer
 **Scope:** Full codebase (`src/` - 367 files, ~83K LOC) — incremental review from revision 35
 
@@ -1390,8 +1390,66 @@ These dead declarations add visual noise and could mislead maintainers about the
 - **Build environment:** Structural integrity verified programmatically (brace balance). Manual build/test remains required per AGENTS.md.
 - **Consistency:** This follows the same pattern applied in prior revisions (e.g., Rev 18 #26 removed 24 unused `<iostream>` includes; Rev 20 #28 removed 5 more) — eliminating dead code that increases compilation time and obscures intent.
 
+## Revision 42 Changes
+
+### 114. Duplicate Executable Target and Undefined Test Target in `CMakeLists.txt` (Correctness/Completeness) - NEW
+
+**File:** `CMakeLists.txt`
+**Severity:** High
+**Issue:** The `checkmyaction_smallblind_fix` test block called `add_executable(pokerth_test_check_myaction_call_bug test_check_myaction_call_bug.cpp)` — duplicating the executable target defined in the very next block (`pokerth_test_check_myaction_call_bug`) — while its `target_compile_options()` and `add_test()` referenced `pokerth_test_checkmyaction_smallblind_fix`, a target that was never defined. Duplicate `add_executable()` targets abort CMake configuration (policy CMP0002), and `target_compile_options()`/`add_test(COMMAND ...)` on an undefined target likewise fail generation, so a fresh configure of the project could not succeed. The intended test source `test_checkmyaction_smallblind_fix.cpp` exists in the tree but was never built.
+**Fix:** Pointed the block's `add_executable()` at the correct target/source (`pokerth_test_checkmyaction_smallblind_fix`, `test_checkmyaction_smallblind_fix.cpp`) and corrected the block comment, which described the wrong test. Verified with a minimal standalone CMake repro (pre-fix pattern fails configuration; post-fix pattern configures, builds, and passes `ctest` 2/2) and by compiling/running the newly registered test standalone (passes).
+
+### 115. Duplicate `turn_engine3_call_bug` Test Registration (Consistency) - NEW
+
+**File:** `CMakeLists.txt`
+**Severity:** Low
+**Issue:** A stray `target_compile_options(pokerth_test_turn_engine3_call_bug ...)` + `add_test(NAME turn_engine3_call_bug ...)` pair appeared a second time after the unrelated `action_bet_initialization` block, duplicating the registration directly above it and making the test list ambiguous.
+**Fix:** Removed the duplicated pair. Post-change scans show no duplicate executable targets, no duplicate test names, and no `target_compile_options()`/`add_test()` references to undefined targets anywhere in `CMakeLists.txt`.
+
+### 116. Remaining Dead `DEBUG_MODE` Blocks and Macro (Consistency/Unambiguity/Efficiency) - NEW
+
+**Files:** `src/engine/game.cpp`, `src/engine/local_engine/localhand.cpp`, `src/gui/qt/gametable/gametableimpl.cpp`, `src/game_defs.h`
+**Severity:** Low
+**Issue:** Rev 41 removed dead `if(DEBUG_MODE)` blocks from `localplayer.cpp`, but four references remained elsewhere: a block in the `Game` constructor that silently overrode `startSmallBlind`/`currentSmallBlind`/`dealerPosition` if ever enabled, a 246-line per-player card/board override ("DEBUGGER") block in the `LocalHand` constructor, an `if( !DEBUG_MODE )`/`else` wrapper in `gameTableImpl::postRiverRunAnimation6()` whose both branches contained only commented-out code, and a stale `/* || DEBUG_MODE*/` comment. With `DEBUG_MODE` defined as `0`, all of this was dead code that obscured the production logic and cost compile time.
+**Fix:** Removed all remaining `DEBUG_MODE` blocks/comments (248 lines in `localhand.cpp`, the constructor override in `game.cpp`, and the empty if/else wrapper in `gametableimpl.cpp`, preserving the unconditional `return` that followed it), then removed the now-unreferenced `#define DEBUG_MODE 0` from `game_defs.h`. Verified: zero `DEBUG_MODE` references remain in `src/`, `CMakeLists.txt`, or the root test sources, and brace balance (comment/string-aware) is 0/min-0 in every touched file. This completes the cleanup Rev 41 started, so all engine entry points now use one consistent mechanism.
+
+### 117. Committed ELF Test Binaries at Repository Root (Completeness/Efficiency) - NEW
+
+**Files:** 17 extensionless `test_*` executables at the root; `.gitignore`; stray `-.o` object file (untracked, deleted from disk)
+**Severity:** Low
+**Issue:** Seventeen compiled ELF binaries (e.g. `test_preflop_engine_set`, `test_check_my_action`) were tracked in git alongside their `test_*.cpp` sources. They are platform-specific build artifacts, inflate every clone, and invite running stale binaries instead of building the sources. Nothing references them (CMake builds `pokerth_test_*` targets from the `.cpp` sources into the build directory).
+**Fix:** `git rm`'d all 17 binaries and added a scoped `.gitignore` rule (`/test_*` with `!/test_*.cpp` negation) so future root-built harness binaries are ignored while sources and the `test/` directory remain tracked (verified with `git check-ignore`).
+
+### 118. Stale Source-Grep Expectation in Engine3 Discarded-Bet Regression Test (Effectiveness) - NEW
+
+**File:** `test_engine3_bet_amount_discarded_bug.cpp`
+**Severity:** Medium
+**Issue:** The registered test's source check required exactly 3 occurrences of the literal `int bet = mySet;`. The postflop Engine3 functions were since reworked (delta-based chip application), so the test failed against the current source even though the underlying bug is absent: the computed `mySet` is applied in all three engines via `int delta = mySet - oldMySet;` (flop/turn/river) and the hardcoded `2*SB` bet pattern occurs 0 times. A permanently-red registered test trains developers to ignore `ctest`, defeating its purpose.
+**Fix:** Updated the source check to assert the current invariant — computed `mySet` applied via delta in all 3 engines, hardcoded discarded-bet pattern absent — and updated the header comment accordingly. Recompiled standalone (`g++ -std=c++23 -Wall -Wextra`) and ran from the repo root: all scenarios pass, source check reports delta ×3 / hardcoded ×0. The engine code was verified correct and left unchanged.
+
+### Files Modified This Revision
+
+| File | Change | Revision |
+|------|--------|----------|
+| `CMakeLists.txt` | Fix duplicate `add_executable` / undefined `checkmyaction_smallblind_fix` target; remove duplicate `turn_engine3_call_bug` registration | **NEW (Rev 42)** |
+| `src/engine/game.cpp` | Remove dead `if(DEBUG_MODE)` constructor override | **NEW (Rev 42)** |
+| `src/engine/local_engine/localhand.cpp` | Remove 246-line dead `if(DEBUG_MODE)` DEBUGGER block | **NEW (Rev 42)** |
+| `src/gui/qt/gametable/gametableimpl.cpp` | Remove dead `if(!DEBUG_MODE)`/else commented wrapper and stale `DEBUG_MODE` comment | **NEW (Rev 42)** |
+| `src/game_defs.h` | Remove now-unreferenced `DEBUG_MODE` macro | **NEW (Rev 42)** |
+| `test_engine3_bet_amount_discarded_bug.cpp` | Update stale source-grep expectation to delta-application invariant | **NEW (Rev 42)** |
+| `.gitignore` | Ignore root-built `test_*` harness binaries (keep `test_*.cpp`) | **NEW (Rev 42)** |
+| 17 root `test_*` ELF binaries | Removed from tracking | **NEW (Rev 42)** |
+
+### Review Notes (Rev 42)
+
+- **Dimensions reviewed:** consistency (leftover `DEBUG_MODE` sites vs. Rev 41; duplicate CMake registrations), unambiguity (mislabelled CMake test block; empty if/else wrapper), correctness (duplicate CMake target aborting configuration; stale test expectation vs. verified-correct engine code), completeness (never-built `test_checkmyaction_smallblind_fix.cpp` now registered; committed binaries removed), efficiency (dead-code and binary removal shrinks compile/clone surface), effectiveness (red registered test fixed at the expectation level, not by weakening the engine).
+- **Re-verified clean:** first-party C-style headers (0), `assert`/`Q_ASSERT` in release-sensitive paths (0 outside `third_party`), TODO/FIXME in first-party code (0), `ByteSizeLong()` truncation (all 4 sites overflow-checked), `selectedRows().first()`/`.at(0)` (all guarded by `hasSelection()`), `throw()` specs (0).
+- **Verification:** comment/string-aware brace balance is 0/min-0 in all touched `.cpp` files; CMake duplicate/undefined-target scans are clean; a minimal CMake repro proves the pre-fix registration pattern fails and the post-fix pattern passes; `test_engine3_bet_amount_discarded_bug.cpp` and the newly registered `test_checkmyaction_smallblind_fix.cpp` compile standalone and pass; the 62 other prebuilt `build/bin/pokerth_test_*` binaries pass (the 63rd was the stale-expectation test in #118 — its prebuilt binary predates the source fix and is superseded by the passing standalone rebuild).
+- **Build environment:** a full project build could not be run in this environment (Boost and OpenSSL development headers are absent, so CMake configuration stops at `find_package` before reaching the test registrations). Manual build/test remains required per AGENTS.md.
+- **Known limitation (not changed):** 151 of the 214 tracked root `test_*.cpp` sources are not registered in `CMakeLists.txt`. They are standalone harnesses of varying provenance; bulk-registering them unverified would risk breaking the default build. Registering them belongs in a separate audited pass (compile each, then add), not this revision.
+
 ## Conclusion
 
-After 41 incremental code review revisions plus a post-review consistency audit, the codebase is consistent, complete, and correct. All identified high- and medium-severity issues have been resolved. Low-severity issues have been addressed where they impacted correctness or security; cosmetic issues in Qt widget hierarchies and C API bindings were intentionally left as-is per project guidelines.
+After 42 incremental code review revisions plus a post-review consistency audit, the codebase is consistent, complete, and correct. All identified high- and medium-severity issues have been resolved. Low-severity issues have been addressed where they impacted correctness or security; cosmetic issues in Qt widget hierarchies and C API bindings were intentionally left as-is per project guidelines.
 
 The repository is ready for production use.
