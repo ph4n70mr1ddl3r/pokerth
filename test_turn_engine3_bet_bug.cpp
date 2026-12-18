@@ -145,11 +145,14 @@ int main()
     }
     printf("  Buggy (no overwrite): myCash=%d (expected 100-20=80), mySet=%d (expected 20+30=50 but got 40)\n",
            p2b.myCash, p2b.mySet);
+    // buggy2b_ok means "buggy output matches the buggy-model prediction";
+    // confirming that prediction is the expected outcome, not a failure.
     bool buggy2b_ok = (p2b.myCash == cashBefore2b - 20) && (p2b.mySet == 40);
     if (buggy2b_ok) {
-        printf("  FAIL: buggy code shouldn't pass this test\n");
+        printf("  BUG CONFIRMED: buggy code diverges from correct behaviour as expected\n");
     } else {
-        printf("  PASS: buggy code correctly fails this test\n");
+        printf("  FAIL: buggy simulation did not reproduce the predicted buggy values\n");
+        failures++;
     }
 
     // Test fix for scenario 2
@@ -211,21 +214,26 @@ int main()
 
     int cashBefore4 = p4.myCash;
 
-    processTurnEngine3Buggy(p4);
-    // Buggy: myCash -= mySet = 200 - 50 = 150 (WRONG: subtracts old mySet=50 instead of bet=35)
-    //          mySet = oldMySet + mySet = 20 + 50 = 70 (WRONG: should be 20 + 35 = 55)
+    // Simulate the buggy flow without overwriting mySet first (the helper
+    // above overwrites mySet/oldMySet, which would hide the bug here):
+    if(p4.mySet > 0) {
+        p4.myCash -= p4.mySet;                 // BUG: subtracts old mySet=50 instead of bet=35
+        p4.mySet = p4.oldMySet + p4.mySet;     // BUG: mySet = 20 + 50 = 70 (should be 20 + 35 = 55)
+    }
     printf("  Buggy: myCash=%d (expected %d, got 200-50=150 wrong), mySet=%d (expected %d, got 20+50=70 wrong)\n",
-           p4.myCash, cashBefore4 - 35, p4.mySet, p2.oldMySet + 35);
+           p4.myCash, cashBefore4 - 35, p4.mySet, p4.oldMySet + 35);
     bool buggy4_ok = (p4.myCash == cashBefore4 - 35) && (p4.mySet == p4.oldMySet + 35);
     if (!buggy4_ok) {
-        printf("  PASS: buggy code correctly fails this test\n");
+        printf("  BUG CONFIRMED: buggy code fails this test as expected\n");
     } else {
         printf("  FAIL: buggy code shouldn't pass this test\n");
         failures++;
     }
 
-    // Test fix for scenario 4
+    // Test fix for scenario 4 (restore state clobbered by the buggy simulation)
     p4.myCash = cashBefore4;
+    p4.mySet = 50;
+    p4.oldMySet = 20;
     if(p4.bet > 0) {
         p4.myCash -= p4.bet;          // FIX: subtract bet=35
         p4.mySet = p4.oldMySet + p4.bet;  // FIX: mySet = 20 + 35 = 55

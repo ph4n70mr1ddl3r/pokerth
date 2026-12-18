@@ -53,7 +53,7 @@ int main()
     action_buggy(p1, 20, 100);
     printf("  Buggy: myCash = %d (expected %d, bug: 100 not reduced)\n",
            p1.getMyCash(), cashBefore1 - 20);
-    if (p1.getMyCash() == cashBefore1 - 20) {
+    if (p1.getMyCash() == cashBefore1) {
         printf("  BUG CONFIRMED: Buggy code doesn't deduct bet from cash\n");
     } else {
         printf("  Bug NOT confirmed (unexpected)\n");
@@ -80,10 +80,13 @@ int main()
     action_buggy(p2, 150, 100);
     printf("  Buggy: myCash = %d (expected 0), mySet = %d\n",
            p2.getMyCash(), p2.getMySet());
-    if (p2.getMyCash() == 0) {
-        printf("  All-in case correctly sets myCash to 0\n");
+    // The buggy helper models only the non-all-in setMySet() path, so it
+    // leaves myCash unchanged here too; the all-in branch is exercised by
+    // the fixed-path check below.
+    if (p2.getMyCash() == cashBefore2) {
+        printf("  BUG CONFIRMED: Buggy code doesn't deduct cash on all-in either\n");
     } else {
-        printf("  UNEXPECTED: myCash should be 0 for all-in\n");
+        printf("  UNEXPECTED: buggy myCash = %d, expected unchanged %d\n", p2.getMyCash(), cashBefore2);
         failures++;
     }
 

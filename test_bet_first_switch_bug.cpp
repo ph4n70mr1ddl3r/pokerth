@@ -140,10 +140,10 @@ int main()
     printf("  Buggy: myCash=%d (expected %d, should be unchanged since bet=0)\n",
            p2.myCash, cashBefore2);
     // Buggy: myCash = 100 - 50 = 50 (wrong - should be 100)
-    if (p2.myCash == cashBefore2) {
-        printf("  Bug: cash unchanged (but for wrong reason - subtracting mySet)\n");
+    if (p2.myCash != cashBefore2) {
+        printf("  BUG CONFIRMED: buggy code changes cash even when bet=0\n");
     } else {
-        printf("  FAIL: cash unexpectedly changed\n");
+        printf("  FAIL: buggy code unexpectedly left cash unchanged\n");
         failures++;
     }
 

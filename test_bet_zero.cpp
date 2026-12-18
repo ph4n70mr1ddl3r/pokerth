@@ -78,7 +78,8 @@ int main()
         printf("  (buggy happens to give correct result for bet=0)\n");
     } else {
         printf("  BUG CONFIRMED: buggy code changes cash even when bet=0\n");
-        failures++;
+        // Confirming the buggy model misbehaves is the expected outcome here,
+        // not a test failure.
     }
 
     // --- Scenario 2: bet > 0 ---

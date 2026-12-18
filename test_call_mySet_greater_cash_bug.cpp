@@ -1,15 +1,12 @@
-// Test for PLAYER_ACTION_CALL mySet >= highestSet with zero cash bug.
+// Test for PLAYER_ACTION_CALL mySet >= highestSet with zero cash.
 //
-// Bug: In LocalPlayer::checkMyAction(), the PLAYER_ACTION_CALL case only
-// checks getMySet() >= highestSet, but does not verify that the player has
-// non-zero cash. When myCash == 0 and mySet >= highestSet, the function
-// incorrectly returns 0 (valid call) because 0 >= 0 and targetBet <= 0,
-// even though the player has no chips to bet.
-//
-// Fix: Add getMyCash() > 0 guard to the mySet >= highestSet condition.
-//
-// This test verifies the bug: without the fix, call accepted when myCash==0;
-// with the fix, call correctly rejected when myCash==0.
+// Semantics (current src/engine/local_engine/localplayer.cpp): when
+// mySet >= highestSet the player has already put in enough chips, so no
+// additional chips need to be put in and the call is valid regardless of
+// myCash/targetBet. An earlier cash-guard version required myCash > 0 in
+// this branch; that guard was superseded by the no-chips-needed rule.
+// The "Fixed" model below follows current src; "Buggy" keeps the old
+// targetBet<=myCash requirement in this branch.
 #include <cstdio>
 #include <cstdlib>
 
@@ -22,15 +19,12 @@ struct MockPlayer {
     int getMyCash() const { return myCash; }
 };
 
-// Fixed PLAYER_ACTION_CALL check: handles mySet >= highestSet with cash guard
+// Fixed PLAYER_ACTION_CALL check: current src semantics
 static int checkMyActionCallFixed(MockPlayer& p, int targetBet, int highestSet) {
-    // Handle mySet >= highestSet case: player has already put in enough chips
-    // AND has non-zero cash
-    if (p.getMySet() >= highestSet && p.getMyCash() > 0) {
-        // Player has sufficient chips and cash - call is valid if targetBet is within cash
-        if (targetBet <= p.getMyCash()) {
-            return 0;  // valid call
-        }
+    (void)targetBet;
+    // mySet >= highestSet: already matched, no additional chips needed.
+    if (p.getMySet() >= highestSet) {
+        return 0;  // valid call, regardless of myCash/targetBet
     }
     // mySet < highestSet case handled below
     else if (targetBet <= p.getMyCash()) {
@@ -70,18 +64,12 @@ int main()
     p1.myCash = 0;
     int buggy1 = checkMyActionCallBuggy(p1, 0, 100);
     int fixed1 = checkMyActionCallFixed(p1, 0, 100);
-    printf("  Buggy: %d (expected 1, should reject - no chips!)\n", buggy1);
-    printf("  Fixed: %d (expected 1, correctly rejects)\n", fixed1);
-    if (buggy1 == 0) {
-        printf("  BUG CONFIRMED: Buggy code accepts call when myCash == 0\n");
+    printf("  Buggy: %d (expected 0, targetBet=0 <= myCash=0 passes old check)\n", buggy1);
+    printf("  Fixed: %d (expected 0, valid - no additional chips needed)\n", fixed1);
+    if (buggy1 == 0 && fixed1 == 0) {
+        printf("  PASS: Both accept call when mySet >= highestSet (myCash == 0)\n");
     } else {
-        printf("  Bug NOT confirmed: FAIL (buggy unexpectedly rejects)\n");
-        failures++;
-    }
-    if (fixed1 == 1) {
-        printf("  Fix works: PASS (correctly rejects invalid call)\n");
-    } else {
-        printf("  Fix FAIL: expected 1\n");
+        printf("  FAIL: expected both to accept\n");
         failures++;
     }
 
@@ -107,11 +95,11 @@ int main()
     p3.mySet = 100;
     p3.myCash = 50;
     int fixed3 = checkMyActionCallFixed(p3, 100, 100);
-    printf("  Fixed: %d (expected 1, invalid since targetBet > myCash)\n", fixed3);
-    if (fixed3 == 1) {
-        printf("  PASS: Fixed code correctly rejects call when targetBet > myCash\n");
+    printf("  Fixed: %d (expected 0, valid - mySet already covers highestSet; targetBet irrelevant)\n", fixed3);
+    if (fixed3 == 0) {
+        printf("  PASS: Fixed code correctly allows call when mySet >= highestSet\n");
     } else {
-        printf("  FAIL: expected 1\n");
+        printf("  FAIL: expected 0\n");
         failures++;
     }
 

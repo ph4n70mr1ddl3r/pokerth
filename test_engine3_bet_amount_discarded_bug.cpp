@@ -3,8 +3,9 @@
 //
 // Bug hunt
 // --------
-// src/engine/local_engine/localplayer.cpp, flopEngine3() line 4324,
-// turnEngine3() line 4522 and riverEngine3() line 4712:
+// src/engine/local_engine/localplayer.cpp, in flopEngine3(),
+// turnEngine3() and riverEngine3() (line numbers drift; search for
+// "int delta = mySet - oldMySet" in the current source):
 //
 //     if (bluff <= 5) mySet = (bluff + 1) * smallBlind;
 //     else if (bluff <= 15) mySet = 4 * smallBlind;
@@ -54,8 +55,8 @@ struct MockPlayer {
     int minimumRaise{0};
 };
 
-// Faithful copy of the bet-size heuristic shared by the three Engine3 functions
-// (localplayer.cpp lines 4305-4309 / 4503-4507 / 4693-4697).
+// Simplified copy of the bet-size heuristic shared by the three Engine3
+// functions in localplayer.cpp (flopEngine3/turnEngine3/riverEngine3).
 static int computeBetAmount(int bluff, int potential, int smallBlind)
 {
     if (bluff <= 5) return (bluff + 1) * smallBlind;
@@ -138,7 +139,7 @@ int main()
     const Case cases[] = {
         { "flop",  16, 8, 10, 1000 },  // computed 140, buggy 20
         { "flop",  20, 6, 25, 1000 },  // computed 250, buggy 50
-        { "turn",  11, 7, 10, 1000 },  // computed 120, buggy 20
+        { "turn",  11, 7, 10, 1000 },  // computed 40, buggy 20
         { "turn",  16, 5, 20, 900  },  // computed 160, buggy 40
         { "river", 16, 9, 10, 1000 },  // computed 160, buggy 20
         { "river", 3,  6, 50, 2000 },  // computed 200, buggy 100

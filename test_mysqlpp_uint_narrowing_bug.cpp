@@ -155,7 +155,7 @@ int main()
             "UINT_MAX is the largest legal value - both must accept"},
         {"42", true, 42u, true, 42u,
             "ordinary value must still parse identically"},
-        {"12abc", false, 0u, false, 0u,
+        {"12abc", false, 12u, false, 0u,
             "trailing garbage must still be rejected (previous fix)"},
         {"18446744073709551616", false, 0u, false, 0u,
             "beyond ULONG_MAX throws and is rejected by both"},

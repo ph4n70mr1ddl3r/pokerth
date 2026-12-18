@@ -24,23 +24,37 @@ static_assert(sizeof(size_t) >= sizeof(int), "test assumes size_t >= int");
 
 // Faithful model of the buggy guard in isWhitelistedToken(). `fixed`
 // changes the loop variable type to size_t to match suffix.length()'s return type.
+// Models the src/chatcleaner/urlcheck.cpp suffix rules relevant here:
+// an alphanumeric label, after which a path/query/fragment ('/', '?', '#')
+// may follow on the whitelisted host; other trailing punctuation fails.
+// `fixed` selects the size_t loop variable (current src), otherwise int.
 static bool tryValidate(const std::string &suffix, bool fixed, std::string::size_type &boundSize)
 {
+    std::string::size_type i = 0;
     if (fixed) {
-        for (std::string::size_type i = 0; i < suffix.size(); i++) {
-            if (!std::isalnum(static_cast<unsigned char>(suffix.at(i)))) {
+        for (i = 0; i < suffix.size(); i++) {
+            const char c = suffix.at(i);
+            if (c == '/' || c == '?' || c == '#') {
+                return true;
+            }
+            if (!std::isalnum(static_cast<unsigned char>(c))) {
                 boundSize = i;
                 return false;
             }
         }
     } else {
-        for (int i = 0; i < static_cast<int>(suffix.size()); i++) {
-            if (!std::isalnum(static_cast<unsigned char>(suffix.at(i)))) {
-                boundSize = i;
+        for (int j = 0; j < static_cast<int>(suffix.size()); j++) {
+            const char c = suffix.at(static_cast<size_t>(j));
+            if (c == '/' || c == '?' || c == '#') {
+                return true;
+            }
+            if (!std::isalnum(static_cast<unsigned char>(c))) {
+                boundSize = static_cast<std::string::size_type>(j);
                 return false;
             }
         }
     }
+    (void)i;
     return true;
 }
 
@@ -128,9 +142,9 @@ int main()
         } else if (!hasBad1 && hasGood1) {
             std::printf("\nSource check (%s): size_t loop variable guard present (bug fixed)\n", path.c_str());
         } else if (hasBad1 && hasGood1) {
-            std::printf("\nSource check (%s): both old and new patterns found in %s\n", path.c_str());
+            std::printf("\nSource check (%s): both old and new patterns found in %s\n", path.c_str(), path.c_str());
         } else {
-            std::printf("\nSource check (%s): neither pattern found in %s\n", path.c_str());
+            std::printf("\nSource check (%s): neither pattern found in %s\n", path.c_str(), path.c_str());
         }
 
         if (hasBad2 && !hasGood2) {
@@ -139,9 +153,9 @@ int main()
         } else if (!hasBad2 && hasGood2) {
             std::printf("Source check (%s): size_t loop variable guard present (bug fixed)\n", path.c_str());
         } else if (hasBad2 && hasGood2) {
-            std::printf("Source check (%s): both old and new patterns found in %s\n", path.c_str());
+            std::printf("Source check (%s): both old and new patterns found in %s\n", path.c_str(), path.c_str());
         } else {
-            std::printf("Source check (%s): neither pattern found in %s\n", path.c_str());
+            std::printf("Source check (%s): neither pattern found in %s\n", path.c_str(), path.c_str());
         }
     }
 

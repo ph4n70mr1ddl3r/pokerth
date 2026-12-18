@@ -100,7 +100,8 @@ int main()
            p1.myCash, p1.myCash, p1.mySet, p1.mySet);
     if (p1.myCash < 0) {
         printf("  BUG CONFIRMED: Buggy code makes myCash negative (%d)\n", p1.myCash);
-        failures++;
+        // Confirming the buggy model misbehaves is the expected outcome here,
+        // not a test failure.
     } else if (p1.myCash != 0) {
         printf("  BUG: myCash should be 0 for all-in, but is %d\n", p1.myCash);
         failures++;
