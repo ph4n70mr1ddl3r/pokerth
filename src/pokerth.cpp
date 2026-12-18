@@ -84,7 +84,6 @@ int main(int argc, char *argv[])
 	const QString baseName = "pokerth";
 	QTranslator translator;
 	if (translator.load(locale, "pokerth", "_", ":/i18n")) {
-		// qDebug() << "Locale found!";
 		app.installTranslator(&translator);
 	} else {
 		qWarning() << "Locale not found in translations";

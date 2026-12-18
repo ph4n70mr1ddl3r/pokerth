@@ -1255,10 +1255,8 @@ void GameTableStyleReader::readStyleFile(QString file)
 			}
 
 			//set loadedSuccessfull true if everything works
-			//            qDebug() << "leftitem is empty: " << leftItems.isEmpty() << "pics left is empty: " << itemPicsLeft.isEmpty() << "stylefileversion is: " << PokerTHStyleFileVersion;
 			if(leftItems.isEmpty() && itemPicsLeft.isEmpty() && !PokerTHStyleFileVersion.isEmpty() && PokerTHStyleFileVersion.toInt() == POKERTH_GT_STYLE_FILE_VERSION) {
 				myState = GT_STYLE_OK;
-				//                qDebug() << "myState of: " << StyleDescription << "is now: " << myState;
 			} else {
 				//check for style file version
 				if(!PokerTHStyleFileVersion.isEmpty() && PokerTHStyleFileVersion.toInt() != POKERTH_GT_STYLE_FILE_VERSION) {
@@ -1271,7 +1269,6 @@ void GameTableStyleReader::readStyleFile(QString file)
 					if(!itemPicsLeft.isEmpty() && myW != 0) myState = GT_STYLE_PICTURES_MISSING;
 				}
 
-				//                qDebug() << "myState of: " << StyleDescription << "is now: " << myState;
 			}
 			loadedSuccessfull = 1;
 		}

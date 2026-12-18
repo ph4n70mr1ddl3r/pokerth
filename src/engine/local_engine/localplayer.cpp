@@ -871,7 +871,6 @@ LocalPlayer::LocalPlayer(ConfigFile *c, int id, unsigned uniqueId, PlayerType ty
 
 	// Assign Dude
 	Tools::GetRand(3, 5, 1, &myDude);
-	// 	cout << "Player: " << myID << " Dude: " << myDude << " Cash: " << myCash << " ActiveStatus: " << myActiveStatus << " Button: " << myButton << endl;
 
 	// Assign Dude4
 	const int interval = 7;
@@ -994,13 +993,10 @@ void LocalPlayer::action()
 	if (bet == 0 && mySet > 0) {
 		bet = mySet;
 	}
-	//        cout << currentHand->getCurrentBeRo()->getMinimumRaise() << endl;
 
-	// 	cout << checkMyAction(myAction, mySet - myOldSet, myOldSet, myOldCash, oldHighestSet, oldMinimumRaise, currentHand->getSmallBlind()) << endl;
 
 
 	myTurn = false;
-	// 	cout << "jetzt" << endl;
 
 	//set that i was the last active player. need this for unhighlighting groupbox
 	currentHand->setPreviousPlayerID(myID);
@@ -1008,7 +1004,6 @@ void LocalPlayer::action()
 	currentHand->getGuiInterface()->logPlayerActionMsg(myName, myAction, myLastRelativeSet);
 	currentHand->getGuiInterface()->nextPlayerAnimation();
 
-	// 	cout << "playerID in action(): " << (*(currentHand->getCurrentBeRo()->getCurrentPlayersTurnIt()))->getMyID() << endl;
 }
 
 /// @brief Check if a player's action (call/bet/raise) is valid given their current state.
@@ -1170,7 +1165,6 @@ void LocalPlayer::preflopEngine()
 		}
 	}
 
-	//	cout << myID << ": " << myHoleCardsValue << " - " << myNiveau[0] << " " << myNiveau[2] << " - " << myCards[0] << " " << myCards[1] << endl;
 
 	//	count number of active human players
 	size_t countHumanPlayers = 0;
@@ -1284,14 +1278,12 @@ void LocalPlayer::preflopEngine()
 }
 
 //
-// 	cout << mySBluff << endl;
 
 	// Test mySBluff --> raise instead of call or fold
 	int activePlayerCount = static_cast<int>(currentHand->getActivePlayerList()->size());
 	int bluffThreshold = (activePlayerCount > 2) ? 100/((activePlayerCount-2)*6)+3 : INT_MAX;
 	if(((mySBluff < bluffThreshold) && myOdds < myNiveau[2] && currentHand->getCurrentBeRo()->getHighestSet() == 2*currentHand->getSmallBlind() && !mySBluffStatus) || mySBluffStatus) {
 
-		// 		cout << "sBLUFF!" << endl;
 		mySBluffStatus = true;
 
 		// Opponents also raise -> call
@@ -1325,7 +1317,6 @@ void LocalPlayer::preflopEngine()
 
 	}
 
-	// 	cout << myID << ": " << myOdds << " - " << myNiveau[0] << " " << myNiveau[2] << " - " << "Bluff: " << mySBluffStatus << endl;
 
 
 
@@ -1523,7 +1514,6 @@ void LocalPlayer::flopEngine()
 
 		if(mySBluffStatus && myOdds < myNiveau[2]) {
 
-			// 		cout << "sBLUFF!" << endl;
 
 			// Opponents bet -> call
 			if(currentHand->getCurrentBeRo()->getHighestSet() >= 4*currentHand->getSmallBlind()) {
@@ -1553,7 +1543,6 @@ void LocalPlayer::flopEngine()
 	} else {
 		if(mySBluffStatus && myOdds < myNiveau[1]) {
 
-			// 		cout << "sBLUFF!" << endl;
 
 			Tools::GetRand(1, 8, 1, &randVal);
 			bet = randVal*currentHand->getSmallBlind();
@@ -1607,9 +1596,7 @@ void LocalPlayer::turnEngine()
 	// 		for(i=0; i<4; i++) tempArray[2+i] = boardCards[i];
 
 	// 		for(i=0; i<5; i++) cout << tempArray[i] << " ";
-	// 		cout << endl;
 
-	// 		cout << myID << ": ";
 
 	// 		turnCardsValue(tempArray);
 
@@ -1672,7 +1659,6 @@ void LocalPlayer::turnEngine()
 
 
 
-	//	cout << "Player " << myID << ": Dude " << myDude4 << "\t Value " <<  myHoleCardsValue << "\t Level " << myNiveau[0] << " " << myNiveau[1] << " " << myNiveau[2] << "\t Agg " << aggValue << " " << endl;
 
 
 	// Determine own possible highestSet
@@ -1810,7 +1796,6 @@ void LocalPlayer::turnEngine()
 
 		if(mySBluffStatus && myOdds < myNiveau[2]) {
 
-			// 		cout << "sBLUFF!" << endl;
 
 			// Opponents bet -> call
 			if(currentHand->getCurrentBeRo()->getHighestSet() >= 4*currentHand->getSmallBlind()) {
@@ -1840,7 +1825,6 @@ void LocalPlayer::turnEngine()
 	} else {
 		if(mySBluffStatus && myOdds < myNiveau[1]) {
 
-			// 		cout << "sBLUFF!" << endl;
 
 			Tools::GetRand(1, 8, 1, &randVal);
 			bet = randVal*currentHand->getSmallBlind();
@@ -1891,9 +1875,7 @@ void LocalPlayer::riverEngine()
 	// 	for(i=0; i<4; i++) tempArray[2+i] = boardCards[i];
 
 	// 	for(i=0; i<5; i++) cout << tempArray[i] << " ";
-	// 	cout << endl;
 
-	// 	cout << myID << ": ";
 
 	// 	turnCardsValue(tempArray);
 
@@ -1956,7 +1938,6 @@ void LocalPlayer::riverEngine()
 
 
 
-	//	cout << "Player " << myID << ": Dude " << myDude4 << "\t Value " <<  myHoleCardsValue << "\t Level " << myNiveau[0] << " " << myNiveau[1] << " " << myNiveau[2] << "\t Agg " << aggValue << " " << endl;
 
 	// Determine own possible highestSet
 	int individualHighestSet = currentHand->getCurrentBeRo()->getHighestSet();
@@ -2080,7 +2061,6 @@ raise = ((static_cast<int>(myOdds)-myNiveau[2])/2)*2*currentHand->getSmallBlind(
 
 		if(mySBluffStatus && myOdds < myNiveau[2]) {
 
-			// 		cout << "sBLUFF!" << endl;
 
 			// Opponents bet -> call
 			if(currentHand->getCurrentBeRo()->getHighestSet() >= 4*currentHand->getSmallBlind()) {
@@ -2110,7 +2090,6 @@ raise = ((static_cast<int>(myOdds)-myNiveau[2])/2)*2*currentHand->getSmallBlind(
 	} else {
 		if(mySBluffStatus && myOdds < myNiveau[1]) {
 
-			// 		cout << "sBLUFF!" << endl;
 
 			Tools::GetRand(1, 8, 1, &randVal);
 			bet = randVal*currentHand->getSmallBlind();
@@ -2332,17 +2311,14 @@ int LocalPlayer::flopCardsValue(int* cards)
 	if(array[0][0] == array[1][0] && array[0][0] == array[2][0] && array[0][0] == array[3][0] && array[0][0] == array[4][0]) {
 		// Straight Flush?
 		if(array[0][1]-4 == array[4][1]) {
-			//              	cout << "Straight Flush";
 			return 80000;
 		} else {
 			// Straight Flush Ausnahme: 5-4-3-2-A
 			if(array[0][1]==12 && array[1][1]==3 && array[2][1]==2 && array[3][1]==1 && array[4][1]==0) {
-				//                   		cout << "Straight Flush Ass unten";
 				return 80000;
 			}
 			// Flush
 			else {
-				//                   		cout << "Flush";
 				return 60000;
 			}
 		}
@@ -2356,7 +2332,6 @@ int LocalPlayer::flopCardsValue(int* cards)
 			if(array[j1][1]-3 == array[j1+3][1]) {
 				// Straight draw at the edge?
 				if(array[j1][1] == 12) {
-					//                        		cout << "zusammenhaengender Straight-Flush-Draw mit Ass high";
 					for(j2=0; j2<4; j2++) {
 						if(array[j1+j2][2] <= 1) temp++;
 					}
@@ -2364,7 +2339,6 @@ int LocalPlayer::flopCardsValue(int* cards)
 				}
 				// Straight draw in the middle
 				else {
-					//                        		cout << "zusammenhaengender Straight-Flush-Draw in der Mitte";
 					for(j2=0; j2<4; j2++) {
 						if(array[j1+j2][2] <= 1) temp++;
 					}
@@ -2373,7 +2347,6 @@ int LocalPlayer::flopCardsValue(int* cards)
 			} else {
 				// Bauchschuss ?
 				if(array[j1][1]-4 == array[j1+3][1]) {
-					//                         		cout << "Straight-Flush-Bauchschuss";
 					for(j2=0; j2<4; j2++) {
 						if(array[j1+j2][2] <= 1) temp++;
 					}
@@ -2381,7 +2354,6 @@ int LocalPlayer::flopCardsValue(int* cards)
 				} else {
 					// Test auf Straight-Flush-Ausnahme 5-4-3-2-A
 					if(array[j1][1] == 12 && (array[j1+1][1]<=3 || (j1==0 && array[j1+2][1]<=3 && array[j1][0]==array[j1+4][0]))) {
-						//                              		cout << "Straight-Flush-Draw Ass unten";
 						for(j2=0; j2<4; j2++) {
 							if(array[j1+j2][2] <= 1) temp++;
 						}
@@ -2389,7 +2361,6 @@ int LocalPlayer::flopCardsValue(int* cards)
 					}
 					// Flush Draw
 					else {
-						//                              		cout << "Flush Draw";
 
 						// Determine share
 						for(j2=0; j2<4; j2++) {
@@ -2454,7 +2425,6 @@ int LocalPlayer::flopCardsValue(int* cards)
 	// auf Vierling testen
 	for(j1=0; j1<2; j1++) {
 		if(array[j1][1] == array[j1+1][1] && array[j1][1] == array[j1+2][1] && array[j1][1] == array[j1+3][1]) {
-			//			cout << "Vierling ";
 			return 80000;
 		}
 	}
@@ -2463,12 +2433,10 @@ int LocalPlayer::flopCardsValue(int* cards)
 	// auf Straight und Full House testen
 	// Straight
 	if((array[0][1]-1 == array[1][1] || array[0][1]-9 == array[1][1] ) && array[1][1]-1 == array[2][1] && array[2][1]-1 == array[3][1] && array[3][1]-1 == array[4][1]) {
-		//           	cout << "Straight";
 		return 80000;
 	}
 	// Full House
 	if((array[0][1] == array[1][1] && array[0][1] == array[2][1] && array[3][1] == array[4][1]) || (array[2][1] == array[3][1] && array[2][1] == array[4][1] && array[0][1] == array[1][1])) {
-		//           	cout << "Full House";
 		return 80000;
 	}
 
@@ -2482,7 +2450,6 @@ int LocalPlayer::flopCardsValue(int* cards)
 					if((array[j1][1]-1 == array[j2][1] || (array[j1][1]-9 == array[j2][1] && array[j1][1] == 12)) && array[j2][1]-1 == array[j3][1] && array[j3][1]-1 == array[j4][1]) {
 						// Straight draw at the edge?
 						if(array[j1][1] == 12) {
-							// 							cout << "zusammenhaengender Straight-Draw mit Ass high";
 
 							// Determine share
 							if(array[j1][2] <= 1) {
@@ -2546,7 +2513,6 @@ int LocalPlayer::flopCardsValue(int* cards)
 						}
 						// Straight draw in the middle
 						else {
-							//                        				cout << "zusammenhaengender Straight-Draw in der Mitte";
 
 							// Determine share
 							if(array[j1][2] <= 1) {
@@ -2622,7 +2588,6 @@ int LocalPlayer::flopCardsValue(int* cards)
 					} else {
 						// Bauchschuss ?
 						if((array[j1][1]-2 == array[j2][1] && array[j2][1]-1 == array[j3][1] && array[j3][1]-1 == array[j4][1]) || (array[j1][1]-1 == array[j2][1] && array[j2][1]-2 == array[j3][1] && array[j3][1]-1 == array[j4][1]) || (array[j1][1]-1 == array[j2][1] && array[j2][1]-1 == array[j3][1] && array[j3][1]-2 == array[j4][1])) {
-							// 							cout << "Straight-Draw Bauchschuss";
 
 							// Determine share
 							if(array[j1][2] <= 1) {
@@ -2697,7 +2662,6 @@ int LocalPlayer::flopCardsValue(int* cards)
 						} else {
 							// Test for straight draw exception 5-4-3-2-A
 							if(array[j1][1] == 12 && ((array[j1][1]-9 == array[j2][1] && array[j2][1]-1 == array[j3][1] && array[j3][1]-1 == array[j4][1]) || (array[j1][1]-9 == array[j2][1] && array[j2][1]-1 == array[j3][1] && array[j3][1]-2 == array[j4][1]) || (array[j1][1]-9 == array[j2][1] && array[j2][1]-2 == array[j3][1] && array[j3][1]-1 == array[j4][1]) || (array[j1][1]-10 == array[j2][1] && array[j2][1]-1 == array[j3][1] && array[j3][1]-1 == array[j4][1]))) {
-								//                              				cout << "Straight-Draw Ass unten";
 
 								// Determine share
 								if(array[j1][2] <= 1) {
@@ -2771,7 +2735,6 @@ int LocalPlayer::flopCardsValue(int* cards)
 	// auf Drilling testen
 	for(j1=0; j1<3; j1++) {
 		if(array[j1][1] == array[j1+1][1] && array[j1][1] == array[j1+2][1]) {
-			//              	cout << "Drilling";
 			for(j2=0; j2<3; j2++) {
 				if(array[j1+j2][2] <= 1) temp++;
 			}
@@ -2791,7 +2754,6 @@ int LocalPlayer::flopCardsValue(int* cards)
 	for(j1=0; j1<2; j1++) {
 		for(j2=j1+2; j2<4; j2++) {
 			if(array[j1][1] == array[j1+1][1] && array[j2][1] == array[j2+1][1]) {
-				//              		cout << "Zwei Paare";
 				// Determine share
 				for(j3=0; j3<2; j3++) {
 					if(array[j1+j3][2] <= 1) {
@@ -2838,7 +2800,6 @@ int LocalPlayer::flopCardsValue(int* cards)
 	// auf Paar testen
 	for(j1=0; j1<4; j1++) {
 		if(array[j1][1] == array[j1+1][1]) {
-			// 			cout << "Paar";
 			// ohne Straight- und Flush-Draw
 			if(!breakLoop) {
 				// Determine share
@@ -2886,7 +2847,6 @@ int LocalPlayer::flopCardsValue(int* cards)
 
 	// ohne Straight- und Flush-Draw
 	if(!breakLoop) {
-		// 		cout << "Highest Card";
 		// Determine share
 		for(j1=0; j1<5; j1++) {
 			if(array[j1][2] <= 1) {
@@ -3202,14 +3162,12 @@ int LocalPlayer::turnCardsValue(int* cards)
 		if(array[j1][0] == array[j1+1][0] && array[j1][0] == array[j1+2][0] && array[j1][0] == array[j1+3][0] && array[j1][0] == array[j1+4][0]) {
 			// Straight Flush?
 			if(array[j1][1]-4 == array[j1+4][1]) {
-				//              			cout << "Straight Flush" << endl;
 				// -> Sieg -> alles mitgehen
 				return 100;
 			} else {
 				// Straight Flush Ausnahme: 5-4-3-2-A
 				for(j2=j1+1; j2<3; j2++) {
 					if(array[j1][1]-9==array[j2][1] && array[j2][1]-1==array[j2+1][1] && array[j2+1][1]-1==array[j2+2][1] && array[j2+2][1]-1==array[j2+3][1] && array[j1][0]==array[j2+2][0] && array[j1][0]==array[j2+3][0]) {
-						//                   				cout << "Straight Flush Ass unten" << endl;
 						// -> fast sicherer Sieg -> alles mitgehen
 						return 99;
 					}
@@ -3221,7 +3179,6 @@ int LocalPlayer::turnCardsValue(int* cards)
 	// auf Flush testen
 	for(j1=0; j1<2; j1++) {
 		if(array[j1][0] == array[j1+1][0] && array[j1][0] == array[j1+2][0] && array[j1][0] == array[j1+3][0] && array[j1][0] == array[j1+4][0]) {
-			// 			cout << "Flush" << endl;
 			// -> very good hand -> determine own share and watch others
 			return 70;
 		}
@@ -3236,28 +3193,23 @@ int LocalPlayer::turnCardsValue(int* cards)
 			if(array[j1][1]-3 == array[j1+3][1]) {
 				// Straight draw at the edge?
 				if(array[j1][1] == 12) {
-					//                        cout << "zusammenhaengender Straight-Flush-Draw mit Ass high   ";
 					break;
 				}
 				// Straight draw in the middle
 				else {
-					//                        cout << "zusammenhaengender Straight-Flush-Draw in der Mitte   ";
 					break;
 				}
 			} else {
 				// Bauchschuss ?
 				if(array[j1][1]-4 == array[j1+3][1]) {
-					//                         cout << "Straight-Flush-Bauchschuss   ";
 					break;
 				} else {
 					// Test auf Straight-Flush-Ausnahme 5-4-3-2-A
 					if(array[j1][1] == 12 && (array[j1+1][1]<=3 || (array[j1+2][1]<=3 && array[j1][0]==array[j1+4][0]) || (array[j1+3][1]<=3 && array[j1][0]==array[j1+4][0]))) {
-						//                              cout << "Straight-Flush-Draw Ass unten   ";
 						break;
 					}
 					// Flush Draw
 					else {
-						//                              cout << "Flush Draw   ";
 						break;
 					}
 				}
@@ -3286,7 +3238,6 @@ int LocalPlayer::turnCardsValue(int* cards)
 	// auf Vierling testen
 	for(j1=0; j1<3; j1++) {
 		if(array[j1][1] == array[j1+1][1] && array[j1][1] == array[j1+2][1] && array[j1][1] == array[j1+3][1]) {
-			//              		cout << "Vierling" << endl;
 			// -> Sieg (nur von Sraight Flush schlagbar) -> alles mitgehn
 			return 100;
 		}
@@ -3301,13 +3252,11 @@ int LocalPlayer::turnCardsValue(int* cards)
 					for(j5=j4+1; j5<6; j5++) {
 						// Straight
 						if((array[j1][1]-1 == array[j2][1] || array[j1][1]-9 == array[j2][1] ) && array[j2][1]-1 == array[j3][1] && array[j3][1]-1 == array[j4][1] && array[j4][1]-1 == array[j5][1]) {
-							// 							cout << "Straight" << endl;
 							// -> super Blatt -> auf andere achten
 							return 70;
 						}
 						// Full House
 						if((array[j1][1] == array[j2][1] && array[j1][1] == array[j3][1] && array[j4][1] == array[j5][1]) || (array[j3][1] == array[j4][1] && array[j3][1] == array[j5][1] && array[j1][1] == array[j2][1])) {
-							// 							cout << "Full House" << endl;
 							// -> super Blatt -> auf andere achten
 							return 70;
 						}
@@ -3326,23 +3275,19 @@ int LocalPlayer::turnCardsValue(int* cards)
 					if(array[j1][1]-1 == array[j2][1] && array[j2][1]-1 == array[j3][1] && array[j3][1]-1 == array[j4][1]) {
 						// Straight draw at the edge?
 						if(array[j1][1] == 12) {
-							// 							cout << "zusammenhaengender Straight-Draw mit Ass high   ";
 							return 30;
 						}
 						// Straight draw in the middle
 						else {
-							//                        					cout << "zusammenhaengender Straight-Draw in der Mitte   ";
 							return 30;
 						}
 					} else {
 						// Bauchschuss ?
 						if((array[j1][1]-2 == array[j2][1] && array[j2][1]-1 == array[j3][1] && array[j3][1]-1 == array[j4][1]) || (array[j1][1]-1 == array[j2][1] && array[j2][1]-2 == array[j3][1] && array[j3][1]-1 == array[j4][1]) || (array[j1][1]-1 == array[j2][1] && array[j2][1]-1 == array[j3][1] && array[j3][1]-2 == array[j4][1])) {
-							//                         				cout << "Straight-Bauchschuss   ";
 							return 30;
 						} else {
 							// Test for straight draw exception 5-4-3-2-A
 							if((array[j1][1]-9 == array[j2][1] && array[j2][1]-1 == array[j3][1] && array[j3][1]-1 == array[j4][1]) || (array[j1][1]-9 == array[j2][1] && array[j2][1]-1 == array[j3][1] && array[j3][1]-2 == array[j4][1]) || (array[j1][1]-9 == array[j2][1] && array[j2][1]-2 == array[j3][1] && array[j3][1]-1 == array[j4][1]) || (array[j1][1]-10 == array[j2][1] && array[j2][1]-1 == array[j3][1] && array[j3][1]-1 == array[j4][1])) {
-								//                              					cout << "Straight-Draw Ass unten   ";
 								return 30;
 							}
 						}
@@ -3356,7 +3301,6 @@ int LocalPlayer::turnCardsValue(int* cards)
 	// auf Drilling testen
 	for(j1=0; j1<4; j1++) {
 		if(array[j1][1] == array[j1+1][1] && array[j1][1] == array[j1+2][1]) {
-			//              cout << "Drilling" << endl;
 			// -> good hand -> determine own share and watch others
 			return 50;
 		}
@@ -3366,7 +3310,6 @@ int LocalPlayer::turnCardsValue(int* cards)
 	for(j1=0; j1<3; j1++) {
 		for(j2=j1+2; j2<5; j2++) {
 			if(array[j1][1] == array[j1+1][1] && array[j2][1] == array[j2+1][1]) {
-				// 				cout << "Zwei Paare" << endl;
 				// -> good hand -> determine own share and watch others
 				return 40;
 			}
@@ -3376,14 +3319,12 @@ int LocalPlayer::turnCardsValue(int* cards)
 	// auf Paar testen
 	for(j1=0; j1<5; j1++) {
 		if(array[j1][1] == array[j1+1][1]) {
-			// 			cout << "Paar" << endl;
 			// -> good hand -> determine own share and watch others
 			return 30;
 		}
 	}
 
 	// Highest Card (Klasse 0) + Kicker
-	// 	cout << endl;
 	return 10;
 
 }
@@ -3397,7 +3338,6 @@ int LocalPlayer::turnCardsValue(int* cards)
 void LocalPlayer::preflopEngine3()
 {
 
-	// 	cout << "nextID " << currentHand->getPlayerArray()[(myID+1)%5]->getMyID() << endl;
 
 	int oldMySet = mySet;
 
@@ -3409,7 +3349,6 @@ void LocalPlayer::preflopEngine3()
 	int bluff = 0;
 	Tools::GetRand(1, 100, 1, &bluff);
 
-	// 	cout << "preflop-bluff " << bluff << endl;
 
 	// Potential
 	int potential = 10*(4*(CardsValue::holeCardsClass(myCards[0], myCards[1]))+1*tempRand)/50-myDude;
@@ -3633,7 +3572,6 @@ void LocalPlayer::flopEngine3()
 	}
 
 	double percent = (countAll > 0) ? (countMy + 0.5 * countTie) * 1.0 / (countAll * 1.0) : 0.0;
-	// 	cout << "Prozent: " << percent << endl;
 
 	// 	Bauchgefhl (zufï¿œlig)
 	int tempRand = 0;
@@ -3647,7 +3585,6 @@ void LocalPlayer::flopEngine3()
 	int bluff = 0;
 	Tools::GetRand(1, 100, 1, &bluff);
 
-	// 	cout << "flop-bluff " << bluff << endl;
 
 	// 	Potential
 	int potential = (10*(5*static_cast<int>(percent*100.)+10*tempRand*2))/700-myDude;
@@ -3832,7 +3769,6 @@ void LocalPlayer::turnEngine3()
 	}
 
 	double percent = (countAll > 0) ? (countMy + 0.5 * countTie) * 1.0 / (countAll * 1.0) : 0.0;
-	// 	cout << "Prozent: " << percent << endl;
 
 	// 	Bauchgefhl (zufÃ¯Â¿Ålig)
 	int tempRand = 0;
@@ -3846,7 +3782,6 @@ void LocalPlayer::turnEngine3()
 	int bluff = 0;
 	Tools::GetRand(1, 100, 1, &bluff);
 
-	// 	cout << "turn-bluff " << bluff << endl;
 
 	// 	Potential
 	int potential = (10*(5*static_cast<int>(percent*100.)+10*tempRand*2))/700-myDude;
@@ -4024,7 +3959,6 @@ void LocalPlayer::riverEngine3()
 	}
 
 	double percent = (countAll > 0) ? (countMy + 0.5 * countTie) * 1.0 / (countAll * 1.0) : 0.0;
-	// 	cout << "Prozent: " << percent << endl;
 
 	// 	Bauchgefhl (zufÃ¯Â¿Ålig)
 	int tempRand = 0;
@@ -4038,7 +3972,6 @@ void LocalPlayer::riverEngine3()
 	int bluff = 0;
 	Tools::GetRand(1, 100, 1, &bluff);
 
-	// 	cout << "river-bluff " << bluff << endl;
 
 	// 	Potential
 	int potential = (10*(5*static_cast<int>(percent*100.)+10*tempRand*1))/600-myDude;

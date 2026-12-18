@@ -163,23 +163,18 @@ void AndroidAudio::destroyEngine()
 
 void AndroidAudio::registerSound(const QString& path, const QString& name)
 {
-//    qDebug() << "registerSound:" << path << name;
 	if (mSounds.contains(name)) {
 		delete mSounds[name];
 		mSounds.remove(name);
 	}
 	AndroidSoundEffect *lSound = new AndroidSoundEffect(path, this);
-//    qDebug() << "registerSound:created";
 	mSounds[name] = lSound;
 
-//    qDebug() << "registerSound:loading";
 	lSound->load();
-//    qDebug() << "registerSound:loaded";
 }
 
 void AndroidAudio::startSoundPlayer()
 {
-//    qDebug() << "Starting Sound Player";
 
 	SLresult lRes;
 
@@ -215,7 +210,6 @@ void AndroidAudio::startSoundPlayer()
 	const SLInterfaceID lSoundPlayerIIDs[] = { SL_IID_PLAY, SL_IID_BUFFERQUEUE };
 	const SLboolean lSoundPlayerReqs[] = { SL_BOOLEAN_TRUE, SL_BOOLEAN_TRUE };
 
-//    qDebug() << "Configured Sound Player";
 
 	lRes = (*mEngineEngine)->CreateAudioPlayer(mEngineEngine, &mPlayerObject, &lDataSource, &lDataSink, lSoundPlayerIIDCount, lSoundPlayerIIDs, lSoundPlayerReqs);
 	if (SL_RESULT_SUCCESS != lRes) {
@@ -224,7 +218,6 @@ void AndroidAudio::startSoundPlayer()
 		return;
 	}
 
-//    qDebug() << "Created Sound Player";
 
 	lRes = (*mPlayerObject)->Realize(mPlayerObject, SL_BOOLEAN_FALSE);
 	if (SL_RESULT_SUCCESS != lRes) {
@@ -265,7 +258,6 @@ void AndroidAudio::startSoundPlayer()
 		return;
 	}
 
-//    qDebug() << "Created Buffer Player";
 }
 
 void AndroidAudio::playSound(const std::string& name, int i)

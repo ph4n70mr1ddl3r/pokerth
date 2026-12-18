@@ -49,7 +49,6 @@ bool AndroidSoundEffect::load()
 {
 	QFile lSoundFile(mPath);
 
-//    qDebug() << "opening:" << mPath;
 
 	if (!lSoundFile.open(QIODevice::ReadOnly)) {
 		qWarning() << "Could not open:" << mPath;
@@ -57,7 +56,6 @@ bool AndroidSoundEffect::load()
 	}
 
 	// parse WAV file
-//    qDebug() << "    reading header:";
 
 	char id[4];
 	if (lSoundFile.read(id, 4) != 4) {
@@ -73,7 +71,6 @@ bool AndroidSoundEffect::load()
 
 	int size = 0;
 	lSoundFile.read(reinterpret_cast<char *>(&size), 4);
-//    qDebug() << "    size:" << size;
 
 	if (lSoundFile.read(id, 4) != 4) {
 		qWarning() << "WAV read error - truncated WAVE header";
@@ -90,29 +87,24 @@ bool AndroidSoundEffect::load()
 
 	int format_length = 0;
 	lSoundFile.read(reinterpret_cast<char *>(&format_length), 4);
-//    qDebug() << "    format_length:" << format_length;
 
 	short format_tag = 0;
 	lSoundFile.read(reinterpret_cast<char *>(&format_tag), 2);
 
 	short n_channels = 0;
 	lSoundFile.read(reinterpret_cast<char *>(&n_channels), 2);
-//    qDebug() << "    n_channels:" << n_channels;
 
 	int sample_rate = 0;
 	lSoundFile.read(reinterpret_cast<char *>(&sample_rate), 4);
-//    qDebug() << "    sample_rate:" << sample_rate;
 
 	int avg_bytes_sec = 0;
 	lSoundFile.read(reinterpret_cast<char *>(&avg_bytes_sec), 4);
-//    qDebug() << "    avg_bytes_sec:" << avg_bytes_sec;
 
 	short block_align = 0;
 	lSoundFile.read(reinterpret_cast<char *>(&block_align), 2);
 
 	short bits_per_sample = 0;
 	lSoundFile.read(reinterpret_cast<char *>(&bits_per_sample), 2);
-//    qDebug() << "    bits_per_sample:" << bits_per_sample;
 
 	if (lSoundFile.read(id, 4) != 4 || strncmp(id, "data", 4) != 0) {
 		qWarning() << "not a WAV file - didn't find data";
@@ -130,7 +122,6 @@ bool AndroidSoundEffect::load()
 		mLength = dataLength;
 	}
 
-//    qDebug() << "    reading data:" << mLength;
 
 	mBuffer.resize(static_cast<size_t>(mLength));
 
@@ -142,7 +133,6 @@ bool AndroidSoundEffect::load()
 		return false;
 	}
 
-//    qDebug() << "    closing:";
 	lSoundFile.close();
 	return true;
 }

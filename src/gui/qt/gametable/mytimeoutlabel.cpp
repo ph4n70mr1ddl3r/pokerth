@@ -79,7 +79,6 @@ void MyTimeoutLabel::startTimeOutAnimation(int secs, bool beep)
 		realTimer.reset();
 		realTimer.start();
 
-		// 	std::cout << timerIntervall << endl;
 		timeOutAnimation = true;
 		timeOutAnimationTimer->start(timerIntervall);
 	}
