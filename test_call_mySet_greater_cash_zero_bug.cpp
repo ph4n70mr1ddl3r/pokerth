@@ -36,8 +36,9 @@ private:
     int myCash_;
 };
 
-// Current (buggy) PLAYER_ACTION_CALL handling from the switch block
-// Simulates the old checkMyAction logic for PLAYER_ACTION_CALL
+// Old PLAYER_ACTION_CALL handling: required targetBet <= myCash (and cash
+// or zero bet) even when mySet already covers highestSet. Return convention
+// matches src: 0 = valid, 1 = invalid.
 int checkMyAction_Call_Buggy(int targetAction, int targetBet, int highestSet, LocalPlayer* player) {
     if (targetAction == 1) { // PLAYER_ACTION_CALL
         if (player->getMySet() >= highestSet && targetBet <= player->getMyCash() && (player->getMyCash() > 0 || targetBet == 0)) {
@@ -65,17 +66,14 @@ int checkMyAction_Call_Buggy(int targetAction, int targetBet, int highestSet, Lo
     return -1; // invalid
 }
 
-// Fixed PLAYER_ACTION_CALL handling
+// Fixed PLAYER_ACTION_CALL handling (current src semantics)
 int checkMyAction_Call_Fixed(int targetAction, int targetBet, int highestSet, LocalPlayer* player) {
     if (targetAction == 1) { // PLAYER_ACTION_CALL
         if (player->getMySet() >= highestSet) {
             // Player has already put in enough chips (mySet >= highestSet).
-            // Call is valid regardless of myCash since no additional chips need to be put in.
-            // targetBet must be within cash if positive, but targetBet == 0 is always allowed.
-            if (targetBet == 0 || targetBet <= player->getMyCash()) {
-                return 0;
-            }
-            return 1;
+            // Call is valid regardless of myCash/targetBet since no
+            // additional chips need to be put in.
+            return 0;
         }
         else if(player->getMyCash() > 0 && targetBet <= player->getMyCash()) {
             // not all in
@@ -110,24 +108,23 @@ int main()
         LocalPlayer player1(100, 0);  // mySet=100, myCash=0
         int highestSet1 = 80;
 
-        // Buggy: should return 0 (call allowed) but currently returns -1 (call rejected because myCash > 0 check fails)
-        // This confirms the bug: myCash > 0 is unnecessarily required when mySet >= highestSet
-        int result1_buggy = checkMyAction_Call_Buggy(1, 0, highestSet1, &player1);
-        if (result1_buggy == -1) {
-            printf("  Buggy: returned -1 (CALL REJECTED - BUG CONFIRMED: myCash > 0 unnecessarily required)\n");
-            // Expected: bug is present, so this is correct behavior for buggy code
+        // Buggy with targetBet=10 > myCash=0: old check rejects (1) even
+        // though mySet already covers highestSet - that is the bug.
+        int result1_buggy = checkMyAction_Call_Buggy(1, 10, highestSet1, &player1);
+        if (result1_buggy == 1) {
+            printf("  Buggy: returned 1 (CALL REJECTED - BUG CONFIRMED: targetBet<=myCash unnecessarily required)\n");
         } else {
-            printf("  Buggy: returned 0 (CALL ALLOWED - unexpected, bug not present)\n");
+            printf("  Buggy: returned %d (CALL ALLOWED - unexpected, bug not present)\n", result1_buggy);
             allPassed = false;
             failures++;
         }
 
         // Fixed: should return 0 (call allowed because mySet >= highestSet)
-        int result1_fixed = checkMyAction_Call_Fixed(1, 0, highestSet1, &player1);
+        int result1_fixed = checkMyAction_Call_Fixed(1, 10, highestSet1, &player1);
         if (result1_fixed == 0) {
             printf("  Fixed: returned 0 (CALL ALLOWED - correct)\n");
         } else {
-            printf("  Fixed: returned -1 (CALL REJECTED - BUG: fix incorrect)\n");
+            printf("  Fixed: returned %d (CALL REJECTED - BUG: fix incorrect)\n", result1_fixed);
             allPassed = false;
             failures++;
         }
@@ -167,8 +164,8 @@ int main()
 
         // Buggy: should return -1 (call rejected - no cash)
         int result3_buggy = checkMyAction_Call_Buggy(1, 0, 80, &player3);
-        if (result3_buggy == -1) {
-            printf("  Buggy: returned -1 (CALL REJECTED - correct)\n");
+        if (result3_buggy == 1) {
+            printf("  Buggy: returned 1 (CALL REJECTED - correct)\n");
         } else {
             printf("  Buggy: returned 0 (CALL ALLOWED - unexpected)\n");
             allPassed = false;
@@ -177,8 +174,8 @@ int main()
 
         // Fixed: should also return -1 (call rejected - no cash)
         int result3_fixed = checkMyAction_Call_Fixed(1, 0, 80, &player3);
-        if (result3_fixed == -1) {
-            printf("  Fixed: returned -1 (CALL REJECTED - correct)\n");
+        if (result3_fixed == 1) {
+            printf("  Fixed: returned 1 (CALL REJECTED - correct)\n");
         } else {
             printf("  Fixed: returned 0 (CALL ALLOWED - unexpected)\n");
             allPassed = false;
@@ -222,18 +219,18 @@ int main()
 
         // Buggy: should return -1 (call rejected - targetBet > myCash)
         int result5_buggy = checkMyAction_Call_Buggy(1, targetBet5, highestSet5, &player5);
-        if (result5_buggy == -1) {
-            printf("  Buggy: returned -1 (CALL REJECTED - correct)\n");
+        if (result5_buggy == 1) {
+            printf("  Buggy: returned 1 (CALL REJECTED - correct)\n");
         } else {
             printf("  Buggy: returned 0 (CALL ALLOWED - unexpected)\n");
             allPassed = false;
             failures++;
         }
 
-        // Fixed: should also return -1 (call rejected)
+        // Fixed: should also return 1 (call rejected because targetBet > myCash)
         int result5_fixed = checkMyAction_Call_Fixed(1, targetBet5, highestSet5, &player5);
-        if (result5_fixed == -1) {
-            printf("  Fixed: returned -1 (CALL REJECTED - correct)\n");
+        if (result5_fixed == 1) {
+            printf("  Fixed: returned 1 (CALL REJECTED - correct)\n");
         } else {
             printf("  Fixed: returned 0 (CALL ALLOWED - unexpected)\n");
             allPassed = false;

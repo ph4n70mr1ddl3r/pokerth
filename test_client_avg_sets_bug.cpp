@@ -130,14 +130,15 @@ int main()
     p5.setMyAverageSets(50);  // count stays at 4 (capped)
     int avg5_buggy = getMyAverageSets_buggy(p5);
     int avg5_fixed = p5.getMyAverageSets();
-    printf("  getMyAverageSets(): %d (expected 25, old buggy would be 25)\n", avg5_fixed);
-    // With the fix: count=4, so divide by 4 -> (10+20+30+40)/4 = 25
-    // With the bug: always divide by 4 -> (10+20+30+40)/4 = 25
+    printf("  getMyAverageSets(): %d (expected 35, old buggy would be 35)\n", avg5_fixed);
+    // Shift register after 5 calls holds the last four sets {20,30,40,50}.
+    // With the fix: count=4 (capped), so divide by 4 -> (20+30+40+50)/4 = 35
+    // With the bug: always divide by 4 -> (20+30+40+50)/4 = 35
     // Both give the same result when count reaches 4
-    if (avg5_fixed == 25) {
+    if (avg5_fixed == 35) {
         printf("  PASS: fixed version correctly divides by count=4\n");
     } else {
-        printf("  FAIL: expected 25, got %d\n", avg5_fixed);
+        printf("  FAIL: expected 35, got %d\n", avg5_fixed);
         failures++;
     }
 

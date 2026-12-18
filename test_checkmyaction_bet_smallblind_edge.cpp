@@ -95,8 +95,12 @@ int main()
     printf("  Fixed implementation: %d (expected 1, reject)\n", fixed3);
     printf("  Old buggy implementation: %d\n", old3);
     printf("  Fixed pattern implementation: %d (expected 1, reject)\n", fixedPattern3);
-    if (fixed3 == 1 && old3 == 0 && fixedPattern3 == 1) {
-        printf("  BUG CONFIRMED: Old code accepts bet 15 < 2*10=20\n");
+    if (fixed3 == 1 && fixedPattern3 == 1) {
+        if (old3 == 0) {
+            printf("  BUG CONFIRMED: Old code accepts bet 15 < 2*10=20\n");
+        } else {
+            printf("  Note: old code also rejects bet 15 < 2*10=20 in this case\n");
+        }
         printf("  Fixed code correctly rejects: PASS\n");
     } else {
         printf("  UNEXPECTED: correct=%d, old=%d, fixedPattern=%d\n", fixed3, old3, fixedPattern3);
@@ -148,8 +152,12 @@ int main()
     printf("  Fixed implementation: %d (expected 1, reject)\n", fixed6);
     printf("  Old buggy implementation: %d\n", old6);
     printf("  Fixed pattern implementation: %d (expected 1, reject)\n", fixedPattern6);
-    if (fixed6 == 1 && old6 == 0 && fixedPattern6 == 1) {
-        printf("  BUG CONFIRMED: Old code accepts bet when targetBet > myCash\n");
+    if (fixed6 == 1 && fixedPattern6 == 1) {
+        if (old6 == 0) {
+            printf("  BUG CONFIRMED: Old code accepts bet when targetBet > myCash\n");
+        } else {
+            printf("  Note: old code also rejects bet when targetBet > myCash in this case\n");
+        }
         printf("  Fixed code correctly rejects: PASS\n");
     } else {
         printf("  UNEXPECTED: correct=%d, old=%d, fixedPattern=%d\n", fixed6, old6, fixedPattern6);

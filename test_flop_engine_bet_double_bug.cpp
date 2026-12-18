@@ -86,7 +86,8 @@ int main()
     if (p1.myCash != cashBefore1 - 30) {
         printf("  BUG CONFIRMED: Double subtraction! myCash = %d instead of %d\n",
                p1.myCash, cashBefore1 - 30);
-        failures++;
+        // Confirming the buggy model misbehaves is the expected outcome here,
+        // not a test failure.
     } else {
         printf("  Bug NOT confirmed (unexpected)\n");
         failures++;

@@ -16,17 +16,20 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.     *
  ****************************************************************************/
 
-// Regression test: checkMyAction() PLAYER_ACTION_BET smallBlind > 0 guard
+// Regression test: checkMyAction() PLAYER_ACTION_BET smallBlind guard
 //
-// Bug: In checkMyAction(), the PLAYER_ACTION_BET case had condition
-// (smallBlind == 0 || targetBet >= 2*smallBlind) which accepted any bet
-// when smallBlind was 0, even though a 0 small blind is invalid.
+// Bug: In checkMyAction(), the PLAYER_ACTION_BET case required
+// smallBlind > 0, rejecting every bet when smallBlind == 0 even though
+// a 0 small blind means there is no minimum-bet restriction to enforce.
 //
-// Fix: Changed condition to (smallBlind > 0 && targetBet >= 2*smallBlind)
-// which correctly rejects bets when smallBlind is 0.
+// Fix (current src/engine/local_engine/localplayer.cpp): condition
+// (smallBlind == 0 || targetBet >= 2*smallBlind) allows any positive bet
+// within cash when smallBlind == 0, and otherwise requires >= 2*smallBlind.
 //
-// This test models both the buggy and fixed semantics and verifies correct
-// action validation.
+// This test models both the buggy (strict) and fixed (current) semantics
+// and verifies correct action validation. An earlier version of this file
+// asserted the opposite fixed semantics; that expectation was superseded
+// by the smallBlind==0 rule above (see test_checkmyaction_bet_smallblind_zero_bug).
 
 #include <cstdio>
 #include <cstdlib>
@@ -42,11 +45,11 @@ struct MockLocalPlayer {
     int getOldMySet() const { return oldMySet; }
 };
 
-// Buggy checkMyAction PLAYER_ACTION_BET: old condition (smallBlind == 0 || targetBet >= 2*smallBlind)
+// Buggy checkMyAction PLAYER_ACTION_BET: old strict condition (smallBlind > 0 && targetBet >= 2*smallBlind)
 static int checkMyActionBuggy(int targetAction, int targetBet, int highestSet, int minimumRaise, int smallBlind) {
     switch(targetAction) {
     case 3: // PLAYER_ACTION_BET
-        if(highestSet == 0 && targetBet <= 100 && (smallBlind == 0 || targetBet >= 2*smallBlind)) {
+        if(highestSet == 0 && targetBet <= 100 && (smallBlind > 0 && targetBet >= 2*smallBlind)) {
             return 0;
         }
         return 1;
@@ -55,11 +58,11 @@ static int checkMyActionBuggy(int targetAction, int targetBet, int highestSet, i
     }
 }
 
-// Fixed checkMyAction PLAYER_ACTION_BET: new condition (smallBlind > 0 && targetBet >= 2*smallBlind)
+// Fixed checkMyAction PLAYER_ACTION_BET: current condition (smallBlind == 0 || targetBet >= 2*smallBlind)
 static int checkMyActionFixed(int targetAction, int targetBet, int highestSet, int minimumRaise, int smallBlind) {
     switch(targetAction) {
     case 3: // PLAYER_ACTION_BET
-        if(highestSet == 0 && targetBet <= 100 && (smallBlind > 0 && targetBet >= 2*smallBlind)) {
+        if(highestSet == 0 && targetBet <= 100 && (smallBlind == 0 || targetBet >= 2*smallBlind)) {
             return 0;
         }
         return 1;
@@ -99,8 +102,8 @@ int main()
 {
     std::printf("Testing checkMyAction() PLAYER_ACTION_BET smallBlind > 0 guard:\n");
 
-    // Scenario 1: smallBlind=0 should reject any bet (the key bug fix)
-    runCase("smallBlind=0 should reject", 20, 0, 1, 1);
+    // Scenario 1: smallBlind=0 - buggy (strict) rejects, fixed (current) allows
+    runCase("smallBlind=0 should allow (fixed)", 20, 0, 1, 0);
 
     // Scenario 2: smallBlind=10, bet=20 (valid: 20 >= 2*10) - both should accept
     runCase("smallBlind=10, bet=20 valid", 20, 10, 0, 0);

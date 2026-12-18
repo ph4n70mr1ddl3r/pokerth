@@ -96,15 +96,16 @@ int main()
         }
     }
 
-    // --- Scenario 4: smallBlind == 0, bet insufficient ---
+    // --- Scenario 4: smallBlind == 0, any positive bet within cash is allowed ---
     printf("\n--- Scenario 4 (highestSet=0, targetBet=5, myCash=100, smallBlind=0) ---\n");
     {
         int buggy4 = checkMyActionBetBuggy(0, 5, 100, 0);
         int fixed4 = checkMyActionBetFixed(0, 5, 100, 0);
-        if (buggy4 == 1 && fixed4 == 1) {
-            printf("  PASS: Both reject bet (5 < minimum, even with smallBlind=0)\n");
+        if (buggy4 == 1 && fixed4 == 0) {
+            printf("  BUG CONFIRMED: Buggy code rejects bet when smallBlind=0\n");
+            printf("  Fix: PASS - allows bet when smallBlind=0 (no blind => no minimum)\n");
         } else {
-            printf("  FAIL: Expected both to reject\n");
+            printf("  FAIL: Expected buggy to reject and fixed to allow\n");
             failures++;
         }
     }

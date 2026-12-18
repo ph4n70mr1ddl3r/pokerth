@@ -1,17 +1,12 @@
 // Test for PLAYER_ACTION_CALL cash guard when mySet >= highestSet.
 //
-// This test verifies the fix from commit eea5f8b: "Bug hunt: Fix PLAYER_ACTION_CALL
-// myCash==0 edge case in checkMyAction()".
-//
-// Original bug: When mySet >= highestSet and myCash == 0 and targetBet > 0,
-// the call was incorrectly accepted because 0 <= 0 is true, even though the
-// player has no chips to bet.
-//
-// Fix: Added `&& getMyCash() > 0` guard to the mySet >= highestSet condition,
-// making the behavior consistent across all cases. Now the call is only valid
-// when the player has both sufficient set chips AND non-zero cash.
-//
-// This test ensures the fix is properly in place and working.
+// History: commit eea5f8b added a `getMyCash() > 0` guard to the
+// mySet >= highestSet branch. That guard was later superseded: when the
+// player has already put in enough chips (mySet >= highestSet), no
+// additional chips need to be put in, so the call is valid regardless of
+// myCash/targetBet (current src/engine/local_engine/localplayer.cpp,
+// PLAYER_ACTION_CALL case). The "Fixed" model below follows current src;
+// the "Buggy" model keeps the superseded cash-guard semantics.
 //
 #include <cstdio>
 #include <cstdlib>
@@ -25,18 +20,14 @@ struct MockPlayer {
     int getMyCash() const { return myCash; }
 };
 
-// Simulates the FIXED PLAYER_ACTION_CALL check (with cash guard from eea5f8b)
+// Simulates the current PLAYER_ACTION_CALL check in src
 static int checkMyAction_Fixed(MockPlayer& p, int targetBet, int highestSet) {
-    if (p.getMySet() >= highestSet && p.getMyCash() > 0) {
-        // Player has sufficient chips AND non-zero cash.
-        // Call is valid only if targetBet is within cash.
-        if (targetBet <= p.getMyCash()) {
-            return 0;
-        }
-        return 1;
+    if (p.getMySet() >= highestSet) {
+        // Already put in enough chips: no additional chips needed,
+        // so targetBet/myCash are irrelevant. Valid even with myCash == 0.
+        return 0;
     }
-    // If mySet >= highestSet but myCash == 0, or mySet < highestSet:
-    // fall through to normal call logic
+    // mySet < highestSet: fall through to normal call logic
     if (p.getMySet() < highestSet && targetBet <= p.getMyCash()) {
         // not all in
         if (p.getMyCash() + p.getMySet() >= highestSet && targetBet == highestSet - p.getMySet()) {
@@ -55,12 +46,13 @@ static int checkMyAction_Fixed(MockPlayer& p, int targetBet, int highestSet) {
     return 1;
 }
 
-// Simulates the ORIGINAL (buggy) code missing the cash guard
+// Simulates the superseded cash-guard semantics (eea5f8b era)
 static int checkMyAction_Buggy(MockPlayer& p, int targetBet, int highestSet) {
-    if (p.getMySet() >= highestSet) {
-        // BUG: no check for p.getMyCash() > 0
-        // Just returns 0 regardless of cash state
-        return 0;
+    if (p.getMySet() >= highestSet && p.getMyCash() > 0) {
+        if (targetBet <= p.getMyCash()) {
+            return 0;
+        }
+        return 1;
     }
     // Original logic for mySet < highestSet
     if (p.getMySet() < highestSet && targetBet <= p.getMyCash()) {
@@ -100,21 +92,20 @@ int main()
         int result_buggy = checkMyAction_Buggy(player, targetBet, highestSet);
 
         printf("  mySet=%d, myCash=%d, highestSet=%d, targetBet=%d\n", 150, 0, 100, 50);
-        printf("  Fixed: %d (expected 1, call invalid - no cash)\n", result_fixed);
-        printf("  Buggy: %d (BUG: call allowed when myCash == 0)\n", result_buggy);
+        printf("  Fixed: %d (expected 0, valid - no additional chips needed)\n", result_fixed);
+        printf("  Buggy (superseded guard): %d (rejects - requires cash > 0)\n", result_buggy);
 
-        if (result_fixed == 1) {
-            printf("  PASS: Fixed code correctly rejects call when myCash == 0\n");
+        if (result_fixed == 0) {
+            printf("  PASS: Fixed code allows call when mySet >= highestSet even if myCash == 0\n");
         } else {
-            printf("  FAIL: Fixed code should reject call when myCash == 0\n");
+            printf("  FAIL: Fixed code should allow call when mySet >= highestSet\n");
             failures++;
         }
 
-        if (result_buggy == 0) {
-            printf("  BUG CONFIRMED: Buggy code allows call when myCash == 0\n");
-            failures++;
+        if (result_buggy == 1) {
+            printf("  NOTE: Superseded cash-guard model rejects call when myCash == 0\n");
         } else {
-            printf("  OK: Buggy code correctly rejects\n");
+            printf("  NOTE: Superseded cash-guard model allows call\n");
         }
     }
 
