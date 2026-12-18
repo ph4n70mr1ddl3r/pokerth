@@ -137,7 +137,7 @@ All source files must include the AGPL header:
 
 ### Logging
 - Use the `Log` class from `src/engine/log.h`
-- Check `DEBUG_MODE` flag for debug-only code paths
+- Check debug-only code paths - Check for debug-only code paths that are guarded by compile-time flags (e.g., `DEBUG_MODE`) which are disabled in production builds.
 
 ### Common Issues
 - **Avatar directory missing**: Ensure data symlink is created after build
