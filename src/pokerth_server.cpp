@@ -120,7 +120,7 @@ main(int argc, char *argv[])
 		if (vm.count("log-level")) {
 			logLevel = vm["log-level"].as<int>();
 			if (logLevel < 0 || logLevel > 2) {
-				cerr << "Invalid log-level: \"" << logLevel << "\", allowed range 0-2." << endl;
+				LOG_ERROR("Invalid log-level: \"" << logLevel << "\", allowed range 0-2.");
 				return 1;
 			}
 		}
@@ -135,7 +135,7 @@ main(int argc, char *argv[])
 #ifndef _WIN32
 #ifdef QT_NO_DEBUG
 	if (daemon(0, 0) != 0) {
-		cerr << "Failed to start daemon." << endl;
+		LOG_ERROR("Failed to start daemon.");
 		return 1;
 	}
 #endif
