@@ -903,9 +903,6 @@ void LocalPlayer::action()
 {
 	if (!currentHand) return;
 
-	// 	int myOldCash = myCash;
-	// 	int oldHighestSet = currentHand->getCurrentBeRo()->getHighestSet();
-	// 	int oldMinimumRaise = currentHand->getCurrentBeRo()->getMinimumRaise();
 	int oldMySet = mySet;
 	int bet = 0;
 
@@ -1643,21 +1640,6 @@ void LocalPlayer::turnEngine()
 			myNiveau[2] -= 3;
 		}
 	}
-
-
-	// Read aggressiveness of human player -> only if active!
-	// 	it_c = currentHand->getActivePlayerIt(0);
-	// 	if( it_c != currentHand->getActivePlayerList()->end() ) {
-	// 		if( (*it_c)->getMyAction() != PLAYER_ACTION_FOLD ) {
-	// 			int aggValue = static_cast<int>((( (*it_c)->getMyAggressive()*1.0)/7.0 - 1.0/currentHand->getActivePlayerList()->size())*21.0);
-	// 			for(i=0; i<3; i++) {
-	// 				myNiveau[i] -= aggValue;
-	// 			}
-	// 		}
-	//
-	// 	}
-
-
 
 
 
