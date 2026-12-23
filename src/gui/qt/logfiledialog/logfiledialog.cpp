@@ -283,10 +283,10 @@ void LogFileDialog::showLogAnalysis(QString /*filename*/, QString returnMessage)
 	if (retStr == LOG_UPLOAD_OK_STR) {
 		QString hash(returnMessage.mid(retStr.size()).trimmed());
 		hash = hash.mid(0, hash.indexOf(' '));
-		qDebug() << hash << "\n";
+		qDebug() << hash;
 		QDesktopServices::openUrl(QUrl("https://logfile-analysis.pokerth.net/?ID=" + hash));
 	} else {
-		qWarning() << returnMessage << "\n";
+		qWarning() << returnMessage;
 		QString serverMsg(tr("Processing of the log file on the web server failed.\nPlease verify that you are uploading a valid PokerTH log file."));
 		// if there is an error code, display a corresponding message.
 		if (retStr == LOG_UPLOAD_ERROR_STR) {

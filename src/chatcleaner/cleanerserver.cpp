@@ -117,7 +117,7 @@ void CleanerServer::onRead()
 		return;
 	}
 	qint64 bytesRead = tcpSocket->read(reinterpret_cast<char *>(m_recvBuf) + m_recvBufUsed, sizeof(m_recvBuf) - m_recvBufUsed);
-	bool error = bytesRead < 1;
+	bool error = bytesRead < 0;
 	if (!error) {
 		m_recvBufUsed += bytesRead;
 		bool valid;
