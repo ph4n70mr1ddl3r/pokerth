@@ -302,12 +302,6 @@ void LocalBoard::distributePot(unsigned dealerPosition)
 		LOG_ERROR(__FILE__ << " (" << __LINE__ << "): distributePot-ERROR: Negative Pot = " << pot);
 		pot = 0;
 	}
-
-	/*int sum = 0;
-
-	for(it_c=activePlayerList->begin(); it_c!=activePlayerList->end(); ++it_c) {
-		sum += (*it_c)->getMyCash();
-	}*/
 }
 
 void LocalBoard::determinePlayerNeedToShowCards()
