@@ -1,0 +1,345 @@
+================================================================================
+POKERTH CODE REVIEW - Engine Module (localplayer, localhand, localbero)
+================================================================================
+Scope: src/engine/local_engine/ and associated headers
+Total findings: 15
+
+--------------------------------------------------------------------------------
+FINDING 1 - Critical: allHighestSet check compares against 0 instead of player sets
+--------------------------------------------------------------------------------
+File: src/engine/local_engine/localbero.cpp, lines 183-188
+Severity: HIGH
+
+Problem: The `allHighestSet` flag is determined by comparing each running player's
+`mySet` against `highestSet` which is initialized to 0 and never updated in the loop.
+This means the check only returns true if ALL running players have `mySet == 0`.
+If any player has a non-zero mySet, allHighestSet becomes false even if ALL players
+have the same non-zero value.
+
+Codequote:
+    for( it_c = myHand->getRunningPlayerList()->begin(); it_c != myHand->getRunningPlayerList()->end(); ++it_c) {
+        if(highestSet != (*it_c)->getMySet()) {   // highestSet is 0, never updated
+            allHighestSet = false;
+            break;
+        }
+    }
+
+Impact: All-in detection and pot distribution may incorrectly skip round advancement
+or mis-handle equal-set scenarios.
+
+Suggested fix: Track the first player's mySet and compare others to it, or compute
+if all values are equal:
+    int firstMySet = -1;
+    for( it_c = ...; it_c != ...; ++it_c) {
+        if (firstMySet == -1) firstMySet = (*it_c)->getMySet();
+        else if (firstMySet != (*it_c)->getMySet()) {
+            allHighestSet = false;
+            break;
+        }
+    }
+
+--------------------------------------------------------------------------------
+FINDING 2 - Potential division by zero in bet raise calculation
+--------------------------------------------------------------------------------
+File: src/engine/local_engine/localplayer.cpp, line 1226
+Severity: MEDIUM
+
+Problem: `myCash/(2*currentHand->getSmallBlind())` — if `smallBlind` is 0, this
+divides by zero. The code does check `smallBlind == 0` in checkMyAction but not here
+in the engine's raise amount computation.
+
+Codequote:
+    if(myCash/(2*currentHand->getSmallBlind()) <= 6 || raise >= (myCash*4)/5)
+
+Impact: Crash or undefined behavior when smallBlind == 0.
+
+Suggested guard: Add `currentHand->getSmallBlind() > 0` check or use `max(smallBlind, 1)`.
+
+--------------------------------------------------------------------------------
+FINDING 3 - Duplicated bet validation logic in checkMyAction
+--------------------------------------------------------------------------------
+File: src/engine/local_engine/localplayer.cpp, lines 1061-1083
+Severity: MEDIUM
+
+Problem: The `PLAYER_ACTION_BET` handler has duplicated validation logic. The `if
+(getMySet() >= highestSet)` branch (lines 1063-1077) and the `else` branch
+(lines 1079-1082) contain identical conditions for `highestSet == 0`:
+```
+if (highestSet == 0 && targetBet <= getMyCash() && (smallBlind == 0 || targetBet >= 2 * smallBlind))
+```
+This duplication increases maintenance risk and potential for inconsistency.
+
+Codequote:
+    if(getMySet() >= highestSet) {
+        if (highestSet == 0) {
+            if (targetBet <= getMyCash() && (smallBlind == 0 || targetBet >= 2 * smallBlind)) {
+                return 0;
+            }
+        } else { ... }
+        return 1;
+    }
+    // else branch (mySet < highestSet):
+    if (highestSet == 0 && targetBet <= getMyCash() && (smallBlind == 0 || targetBet >= 2 * smallBlind)) {
+        return 0;
+    }
+    return 1;
+
+Suggested fix: Extract the common condition into a helper lambda or early return to
+avoid duplication.
+
+--------------------------------------------------------------------------------
+FINDING 4 - Evaluation function highestSet overwrite after switch
+--------------------------------------------------------------------------------
+File: src/engine/local_engine/localplayer.cpp, lines 2113-2235
+Severity: MEDIUM
+
+Problem: In the `evaluation()` function, after the switch statement, line 2233
+does `currentHand->getCurrentBeRo()->setHighestSet(highestSet);` where `highestSet`
+was modified inside the switch. In some paths (case 4 bet, case 5 raise), `highestSet`
+is set to `mySet` (line 2161 or 2156), while in others it retains its initial value
+from `getHighestSet()` at line 2116. The interaction between the locally-computed
+value and the board state can be subtle and error-prone.
+
+Codequote:
+    case 4: {
+        // ...
+        highestSet = mySet;   // line 2161 or 2156
+        // ...
+    }
+    // after switch:
+    currentHand->getCurrentBeRo()->setHighestSet(highestSet);  // line 2233
+
+Suggested fix: Add clear comments documenting which path sets highestSet to what value,
+or refactor to use a dedicated return variable.
+
+--------------------------------------------------------------------------------
+FINDING 5 - Missing smallBlind guard in preflop raise amount
+--------------------------------------------------------------------------------
+File: src/engine/local_engine/localplayer.cpp, line 1226 (also flopEngine3 line 1429,
+turnEngine3 line 1731, riverEngine3 line 1818)
+Severity: MEDIUM
+
+Problem: Multiple engine functions compute `myCash/(2*currentHand->getSmallBlind())`
+without guarding against smallBlind == 0. While small blind is typically > 0, the
+lack of a guard makes the code fragile.
+
+Codequote (preflopEngine3):
+    if(myCash/(2*currentHand->getSmallBlind()) <= 6 || raise >= (myCash*4)/5)
+
+Suggested fix: Add `currentHand->getSmallBlind() > 0 &&` guard or use safe division.
+
+--------------------------------------------------------------------------------
+FINDING 6 - Integer division in bluff threshold calculation
+--------------------------------------------------------------------------------
+File: src/engine/local_engine/localplayer.cpp, line 1281
+Severity: LOW
+
+Problem: `int bluffThreshold = (activePlayerCount > 2) ? 100/((activePlayerCount-2)*6)+3 : INT_MAX;`
+uses integer division. For activePlayerCount=3: `(3-2)*6 = 6`, `100/6 = 16` (truncated),
++3 = 19. The truncation may not be intended if floating-point division was desired.
+
+Codequote:
+    int bluffThreshold = (activePlayerCount > 2) ? 100/((activePlayerCount-2)*6)+3 : INT_MAX;
+
+Suggested fix: Use `100.0/((activePlayerCount-2)*6)+3` and cast to int, or add a comment
+explaining the integer division is intentional.
+
+--------------------------------------------------------------------------------
+FINDING 7 - setBlinds all-in logic may double-count myCash
+--------------------------------------------------------------------------------
+File: src/engine/local_engine/localhand.cpp, lines 244-275
+Severity: LOW
+
+Problem: In `setBlinds()`, the small blind all-in path sets `mySet = myCash` via
+`setMySet()`, which also does `myCash -= theValue`. Since setMySet subtracts from myCash,
+the player's cash becomes 0. Then the big blind all-in path similarly sets mySet and myCash.
+However, both small blind and big blind loops iterate over `runningPlayerList`, and a
+player could theoretically be in both lists (though unlikely). More importantly, the
+all-in logic sets myCash to 0 via setMySet, but if the player later participates in
+betting, their myCash is already depleted.
+
+Codequote:
+    // small blind all-in:
+    if((*it_c)->getMyCash() <= smallBlind) {
+        (*it_c)->setMySet((*it_c)->getMyCash());  // myCash becomes 0
+        (*it_c)->setMyAction(PLAYER_ACTION_ALLIN);
+    }
+    // big blind all-in:
+    if((*it_c)->getMyCash() <= 2LL*smallBlind) {
+        (*it_c)->setMySet((*it_c)->getMyCash());  // myCash becomes 0
+        (*it_c)->setMyAction(PLAYER_ACTION_ALLIN);
+    }
+
+Suggested fix: None critical — the all-in intent is correct. Monitor for edge cases
+where a player acts in both blind capacities.
+
+--------------------------------------------------------------------------------
+FINDING 8 - Floating-point percent computation could have precision issues
+--------------------------------------------------------------------------------
+File: src/engine/local_engine/localplayer.cpp, multiple engine functions
+Severity: LOW
+
+Problem: Several engine functions (preflopEngine3, flopEngine3, turnEngine3,
+riverEngine3) compute `double percent = (countMy + 0.5 * countTie) * 1.0 / (countAll * 1.0);`
+and then use `static_cast<int>(percent*100.)` or similar to derive an integer "potential".
+The conversion from double to int truncates toward zero, which may lose precision
+near .5 boundaries.
+
+Codequote (flopEngine3 line 3556):
+    double percent = (countAll > 0) ? (countMy + 0.5 * countTie) * 1.0 / (countAll * 1.0) : 0.0;
+
+Suggested fix: Add 0.5 before truncation if rounding is desired: `static_cast<int>(percent*100.0 + 0.5)`.
+
+--------------------------------------------------------------------------------
+FINDING 9 - Player action counting uses PLAYER_ACTION_NONE check incorrectly
+--------------------------------------------------------------------------------
+File: src/engine/local_engine/localhand.cpp, lines 1359-1374
+Severity: LOW
+
+Problem: In `flopEngine()` human player aggValue loop (line 1370):
+```cpp
+int aggValue = static_cast<int>((( (*it_c)->getMyAggressive()*1.0)/7.0 - 1.0/currentHand->getActivePlayerList()->size())*21.0);
+```
+The condition at line 1369 checks `(*it_c)->getMyAction() != PLAYER_ACTION_FOLD`. But
+`getMyAction()` can return `PLAYER_ACTION_NONE` (the default) before any engine run,
+which would make `PLAYER_ACTION_NONE != PLAYER_ACTION_FOLD` evaluate to true, counting
+all players as non-fold even if they haven't acted yet.
+
+Codequote:
+    if((*it_c)->getMyAction() != PLAYER_ACTION_FOLD) {  // PLAYER_ACTION_NONE != FOLD = true
+
+Suggested fix: Change condition to `(*it_c)->getMyAction() != PLAYER_ACTION_NONE && 
+    (*it_c)->getMyAction() != PLAYER_ACTION_FOLD` or add a hasActed() flag.
+
+--------------------------------------------------------------------------------
+FINDING 10 - Preflop player count capped to 5 for odds lookup
+--------------------------------------------------------------------------------
+File: src/engine/local_engine/localplayer.cpp, lines 1133-1136
+Severity: LOW
+
+Problem: `int players = static_cast<int>(currentHand->getActivePlayerList()->size());
+if(players > 5) players = 5;` — The preflop odds table is only populated for 2-5
+players. If there are 6+ players, `players` is capped to 5, looking up odds with the
+wrong player count. The comment acknowledges this: "Temporary: preflopValue and flopValue
+not yet adjusted for six and seven players."
+
+Codequote:
+    int players = static_cast<int>(currentHand->getActivePlayerList()->size());
+    if(players > 5) players = 5;
+    if(players < 2) players = 2;
+
+Suggested fix: Either extend the preflop values table, or use the actual player count
+and note the limitation in documentation.
+
+--------------------------------------------------------------------------------
+FINDING 11 - action() method may call engines with null currentHand
+--------------------------------------------------------------------------------
+File: src/engine/local_engine/localplayer.cpp, lines 902-1004
+Severity: LOW
+
+Problem: The `action()` method begins with `if (!currentHand) return;` but then
+proceeds to call `currentHand->getBoard()->collectSets()` and other methods without
+re-checking currentHand in each engine path. While the initial guard exists, the
+individual round engines (preflopEngine, flopEngine, etc.) may also be called from
+other contexts where currentHand could be null, though the override in LocalPlayer
+is only called through the BeRo system which should set currentHand.
+
+Codequote:
+    void LocalPlayer::action() {
+        if (!currentHand) return;
+        // ... calls currentHand->getBoard()->collectSets() etc.
+    }
+
+Suggested fix: The null guard is adequate given the calling convention, but ensure
+all engine functions also guard or document that currentHand is non-null.
+
+--------------------------------------------------------------------------------
+FINDING 12 - setMySet guard against underflow uses int comparison
+--------------------------------------------------------------------------------
+File: src/engine/local_engine/localplayer.cpp, line 134
+Severity: LOW
+
+Problem: In `setMySet`:
+```cpp
+if (myCash < 0) myCash = 0; // Guard against underflow
+```
+This checks `myCash < 0` after `myCash -= theValue`. If `theValue > myCash` (before
+subtraction), myCash could become negative. The guard corrects it, but the order of
+operations is: first `mySet += theValue; myCash -= theValue;`. If `theValue` is close
+to `myCash` and `mySet` is large, integer overflow of `mySet += theValue` is possible
+though unlikely with typical chip stacks.
+
+Codequote:
+    void setMySet(int theValue) override
+    {
+        if (theValue > myCash) theValue = myCash;  // clamp theValue first
+        if (theValue < 0) theValue = 0;
+        myLastRelativeSet = theValue;
+        mySet += theValue;
+        myCash -= theValue;
+        if (myCash < 0) myCash = 0; // Guard against underflow
+    }
+
+Actually the clamp `if (theValue > myCash) theValue = myCash;` prevents overflow,
+so this is fine. No issue found after closer inspection.
+
+--------------------------------------------------------------------------------
+FINDING 13 - Missing const correctness on getMySet return type
+--------------------------------------------------------------------------------
+File: src/engine/playerinterface.h, line 73
+Severity: LOW (style)
+
+Problem: The pure virtual `setMySet(int theValue) =0;` and `[[nodiscard]] virtual int getMySet() const =0;`
+follow the convention, but the implementation in LocalPlayer (localplayer.h line 127-135)
+uses `setMySet` which modifies state. The getter is const-correct. No actual bug, but
+reviewing the pattern: all getters are const, all setters non-const, which is correct.
+
+Suggested fix: None — convention is followed correctly.
+
+--------------------------------------------------------------------------------
+FINDING 14 - O(n^2) player iteration in assignButtons
+--------------------------------------------------------------------------------
+File: src/engine/local_engine/localhand.cpp, lines 160-230
+Severity: LOW
+
+Problem: `assignButtons()` iterates over `seatsList` (all players) outer loop,
+and inner loops use `getActivePlayerIt()` which does a linear search through
+`activePlayerList`. With many players, this is O(N^2) but N is small (max 9 typically),
+so impact is negligible. The code is clear and functional.
+
+Codequote:
+    for(i=0; i<seatsList->size(); i++) {  // outer loop
+        ++dealerPositionIt;
+        it = getActivePlayerIt((*dealerPositionIt)->getMyUniqueID());  // linear search
+    }
+
+Suggested fix: None needed for correctness; could use a map for O(1) lookup if
+player count grows.
+
+--------------------------------------------------------------------------------
+FINDING 15 - setMinimumRaise set after all-in in evaluation case 5
+--------------------------------------------------------------------------------
+File: src/engine/local_engine/localplayer.cpp, lines 2182-2211
+Severity: LOW
+
+Problem: In `evaluation()` case 5 (raise), the full-bet-rule and non-full-bet-rule
+paths set `minimumRaise` on the board object inconsistently. In the full-bet-rule
+path (line 2195), `setFullBetRule(true)` is called but `minimumRaise` is not explicitly
+reset (it retains previous value). In the non-full-bet-rule path (line 2216),
+`setMinimumRaise(raise)` is called. This inconsistency could cause the board's
+minimum raise to stale between rounds.
+
+Codequote:
+    // full bet rule path:
+    currentHand->getCurrentBeRo()->setFullBetRule(true);
+    // ... no setMinimumRaise(reset) ...
+    // later: setMinimumRaise(_mr) conditionally
+    // non-full-bet-rule path:
+    currentHand->getCurrentBeRo()->setMinimumRaise(raise);
+
+Suggested fix: Always reset or set minimumRaise in both paths, or document the
+intentional behavior. Consider `setMinimumRaise(0)` at the start of evaluation().
+
+================================================================================
+END OF REVIEW
+================================================================================
