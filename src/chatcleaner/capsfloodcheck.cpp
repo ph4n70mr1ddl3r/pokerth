@@ -43,10 +43,7 @@ bool isUpper(QChar c)
 
 bool isPunctuation(QChar c)
 {
-	return c == QLatin1Char('.') || c == QLatin1Char(',') || c == QLatin1Char(';')
-			|| c == QLatin1Char(':') || c == QLatin1Char('!') || c == QLatin1Char('?')
-			|| c == QLatin1Char(')') || c == QLatin1Char(']') || c == QLatin1Char('}')
-			|| c == QLatin1Char('\'') || c == QLatin1Char('"');
+	return c.isPunct();
 }
 
 } // namespace

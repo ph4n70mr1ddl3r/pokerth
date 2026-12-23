@@ -746,6 +746,8 @@ string ConfigFile::readConfigString(string varName) const
 	auto it = configIndexMap.find(varName);
 	if (it != configIndexMap.end()) {
 		tempString = configBufferList[it->second].defaultValue;
+	} else {
+		LOG_ERROR("Config key not found: " << varName);
 	}
 	return tempString;
 }

@@ -3572,9 +3572,11 @@ void gameTableImpl::restoreGameTableGeometry()
 #endif
 	} else {
 		//resize only if style size allow this and if NOT fixed windows size
-		if(!myGameTableStyle->getIfFixedWindowSize().toInt() && myConfig->readConfigInt("GameTableHeightSave") <= myGameTableStyle->getMaximumWindowHeight().toInt() && myConfig->readConfigInt("GameTableHeightSave") >= myGameTableStyle->getMinimumWindowHeight().toInt() && myConfig->readConfigInt("GameTableWidthSave") <= myGameTableStyle->getMaximumWindowWidth().toInt() && myConfig->readConfigInt("GameTableWidthSave") >= myGameTableStyle->getMinimumWindowWidth().toInt()) {
+		int savedHeight = myConfig->readConfigInt("GameTableHeightSave");
+		int savedWidth = myConfig->readConfigInt("GameTableWidthSave");
+		if(!myGameTableStyle->getIfFixedWindowSize().toInt() && savedHeight <= myGameTableStyle->getMaximumWindowHeight().toInt() && savedHeight >= myGameTableStyle->getMinimumWindowHeight().toInt() && savedWidth <= myGameTableStyle->getMaximumWindowWidth().toInt() && savedWidth >= myGameTableStyle->getMinimumWindowWidth().toInt()) {
 
-			this->resize(myConfig->readConfigInt("GameTableWidthSave"), myConfig->readConfigInt("GameTableHeightSave"));
+			this->resize(savedWidth, savedHeight);
 		}
 		// this->setFixedSize(480, 800);
 	}

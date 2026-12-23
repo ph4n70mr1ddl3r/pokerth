@@ -69,9 +69,7 @@ net_packet_print_to_string(const void *buffer, size_t size, void *packetStr)
 	return 0;
 }
 
-/*string packetString;
-xer_encode(&asn_DEF_PokerTHMessage, msg, XER_F_BASIC, &net_packet_print_to_string, &packetString);
-cout << packetString << endl;*/
+
 
 PokerTHMessage_t *
 receiveMessage(NetSession *session)

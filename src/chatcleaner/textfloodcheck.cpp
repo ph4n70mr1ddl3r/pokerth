@@ -60,7 +60,6 @@ bool TextFloodCheck::run(unsigned playerId)
 		tmpInfos1.floodLevel = 0;
 		tmpInfos1.timeStamp = timer.elapsed().total_seconds();
 		msgTimesList.insert(playerId, tmpInfos1);
-		qDebug () << "Add Player: set player floodlevel to " << tmpInfos1.floodLevel;
 	} else {
 		TextFloodInfos tmpInfos2;
 		if(timer.elapsed().total_seconds()-i.value().timeStamp <= 1) {
@@ -68,16 +67,13 @@ bool TextFloodCheck::run(unsigned playerId)
 				TextFloodInfos tmpInfos3;
 				tmpInfos3.floodLevel = 0;
 				tmpInfos3.timeStamp = timer.elapsed().total_seconds();
-				qDebug () << "Trigger: set player floodlevel to " << tmpInfos3.floodLevel;
 				msgTimesList.insert(playerId, tmpInfos3);
 				return true;
 			} else {
 				tmpInfos2.floodLevel = i.value().floodLevel+1;
-				qDebug () << "Raise: set player floodlevel to " << tmpInfos2.floodLevel << " from " << i.value().floodLevel;
 			}
 		} else {
 			tmpInfos2.floodLevel = i.value().floodLevel;
-			qDebug () << "Keep: player floodlevel is " << tmpInfos2.floodLevel << " from " << i.value().floodLevel;
 		}
 
 		tmpInfos2.timeStamp = timer.elapsed().total_seconds();
@@ -95,12 +91,10 @@ void TextFloodCheck::cleanMsgTimesList()
 		if(timer.elapsed().total_seconds() - it.value().timeStamp > 3) {
 			if(it.value().floodLevel == 0) {
 				it = msgTimesList.erase(it);
-				qDebug () << "Refresh: player removed from List";
 			} else {
 				TextFloodInfos tmpInfos;
 				tmpInfos.floodLevel = std::max(0, it.value().floodLevel - 1);
 				tmpInfos.timeStamp = it.value().timeStamp;
-				qDebug () << "Refresh: player floodlevel to " << tmpInfos.floodLevel;
 				*it = tmpInfos;
 				++it;
 			}
