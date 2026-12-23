@@ -37,7 +37,6 @@
 #include <gsasl.h>
 
 #include <core/loghelper.h>
-#include <iostream>
 #include <sstream>
 #include <memory>
 #include <chrono>

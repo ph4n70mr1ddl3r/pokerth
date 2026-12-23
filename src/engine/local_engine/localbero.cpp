@@ -180,8 +180,12 @@ void LocalBeRo::run()
 
 
 		// check if all running players have same sets (else allHighestSet = false)
+		int firstMySet = -1;
 		for( it_c = myHand->getRunningPlayerList()->begin(); it_c != myHand->getRunningPlayerList()->end(); ++it_c) {
-			if(highestSet != (*it_c)->getMySet()) {
+			int playerSet = (*it_c)->getMySet();
+			if (firstMySet == -1) {
+				firstMySet = playerSet;
+			} else if (firstMySet != playerSet) {
 				allHighestSet = false;
 				break;
 			}
