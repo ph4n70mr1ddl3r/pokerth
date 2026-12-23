@@ -36,6 +36,7 @@
 #include <boost/asio.hpp>
 #include <gsasl.h>
 
+#include <core/loghelper.h>
 #include <iostream>
 #include <sstream>
 #include <memory>
@@ -87,17 +88,17 @@ receiveMessage(NetSession *session)
 				session->recBufPos = 0;
 			}
 			if (asn_check_constraints(&asn_DEF_PokerTHMessage, msg, nullptr, nullptr) != 0) {
-				cerr << "Invalid packet received:" << endl;
+				LOG_ERROR("Invalid packet received:");
 				string packetString;
 				xer_encode(&asn_DEF_PokerTHMessage, msg, XER_F_BASIC, &net_packet_print_to_string, &packetString);
-				cout << packetString << endl;
+				LOG_ERROR(packetString);
 			}
 		} else {
 			// Free the partially decoded message (if applicable).
 			ASN_STRUCT_FREE(asn_DEF_PokerTHMessage, msg);
 			msg = nullptr;
 			if (session->recBufPos >= BUF_SIZE) {
-				cerr << "Receive buffer too small for message" << endl;
+				LOG_ERROR("Receive buffer too small for message");
 				return nullptr;
 			}
 			session->recBufPos += session->socket.receive(boost::asio::buffer(session->recBuf.c_array() + session->recBufPos, BUF_SIZE - session->recBufPos));
@@ -140,11 +141,11 @@ main(int argc, char *argv[])
 		po::notify(vm);
 
 		if (vm.count("help")) {
-			cout << desc << endl;
+			LOG_ERROR("Help requested");
 			return 1;
 		}
 		if (!vm.count("server") || !vm.count("port") || !vm.count("numGames") || !vm.count("firstId")) {
-			cout << "Missing option!" << endl << desc << endl;
+			LOG_ERROR("Missing options");
 			return 1;
 		}
 
@@ -157,13 +158,13 @@ main(int argc, char *argv[])
 		Gsasl *authContext;
 		int res = gsasl_init(&authContext);
 		if (res != GSASL_OK) {
-			cout << "gsasl init failed" << endl;
+			LOG_ERROR("gsasl init failed");
 			return 1;
 		}
 
 		if (!gsasl_client_support_p(authContext, "SCRAM-SHA-1")) {
 			gsasl_done(authContext);
-			cout << "This version of gsasl does not support SCRAM-SHA-1" << endl;
+			LOG_ERROR("This version of gsasl does not support SCRAM-SHA-1");
 			return 1;
 		}
 
@@ -183,7 +184,7 @@ main(int argc, char *argv[])
 		}
 
 		if (error) {
-			cout << "Connect failed" << endl;
+			LOG_ERROR("Connect failed");
 			return 1;
 		}
 
@@ -210,7 +211,7 @@ main(int argc, char *argv[])
 				// Receive server information
 				msg = receiveMessage(session);
 				if (!msg || msg->present != PokerTHMessage_PR_announceMessage) {
-					cout << "Announce failed" << endl;
+					LOG_ERROR("Announce failed");
 					return 1;
 				}
 				ASN_STRUCT_FREE(asn_DEF_PokerTHMessage, msg);
@@ -223,12 +224,12 @@ main(int argc, char *argv[])
 				netInit->requestedVersion.minor = 0;
 				errorCode = gsasl_client_start(authContext, "SCRAM-SHA-1", &session->authSession);
 				if (errorCode != GSASL_OK) {
-					cout << "Auth start error." << endl;
+					LOG_ERROR("Auth start error.");
 					return 1;
 				}
 				ostringstream param;
 				param << "test" << i + firstId;
-				cout << "User " << param.str() << " logging in." << endl;
+				LOG_ERROR("User " << param.str() << " logging in.");
 				session->name = param.str();
 				gsasl_property_set(session->authSession, GSASL_AUTHID, session->name.c_str());
 				gsasl_property_set(session->authSession, GSASL_PASSWORD, session->name.c_str());
@@ -242,7 +243,7 @@ main(int argc, char *argv[])
 					gsasl_free(tmpOut);
 				} else {
 					gsasl_free(tmpOut);
-					cout << "gsasl step 1 failed" << endl;
+					LOG_ERROR("gsasl step 1 failed");
 					return 1;
 				}
 
@@ -250,7 +251,7 @@ main(int argc, char *argv[])
 									 nextGsaslMsg.c_str(),
 									 nextGsaslMsg.length());
 				if (!sendMessage(session, msg)) {
-					cout << "Init auth request failed" << endl;
+					LOG_ERROR("Init auth request failed");
 					return 1;
 				}
 			}
@@ -259,7 +260,7 @@ main(int argc, char *argv[])
 				NetSession *session = sessionArray[i].get();
 				msg = receiveMessage(session);
 				if (!msg || msg->present != PokerTHMessage_PR_authMessage) {
-					cout << "Auth request failed" << endl;
+					LOG_ERROR("Auth request failed");
 					return 1;
 				}
 
@@ -272,7 +273,7 @@ main(int argc, char *argv[])
 					gsasl_free(tmpOut);
 				} else {
 					gsasl_free(tmpOut);
-					cout << "gsasl step 2 failed" << endl;
+					LOG_ERROR("gsasl step 2 failed");
 					return 1;
 				}
 				ASN_STRUCT_FREE(asn_DEF_PokerTHMessage, msg);
@@ -286,7 +287,7 @@ main(int argc, char *argv[])
 									 nextGsaslMsg.c_str(),
 									 nextGsaslMsg.length());
 				if (!sendMessage(session, msg)) {
-					cout << "Init auth response failed" << endl;
+					LOG_ERROR("Init auth response failed");
 					return 1;
 				}
 			}
@@ -295,7 +296,7 @@ main(int argc, char *argv[])
 				NetSession *session = sessionArray[i].get();
 				msg = receiveMessage(session);
 				if (!msg || msg->present != PokerTHMessage_PR_authMessage) {
-					cout << "Auth response failed" << endl;
+					LOG_ERROR("Auth response failed");
 					return 1;
 				}
 				ASN_STRUCT_FREE(asn_DEF_PokerTHMessage, msg);
@@ -303,7 +304,7 @@ main(int argc, char *argv[])
 				// Receive init ack
 				msg = receiveMessage(session);
 				if (!msg || msg->present != PokerTHMessage_PR_initAckMessage) {
-					cout << "Init ack failed" << endl;
+					LOG_ERROR("Init ack failed");
 					return 1;
 				}
 				ASN_STRUCT_FREE(asn_DEF_PokerTHMessage, msg);
@@ -322,11 +323,11 @@ main(int argc, char *argv[])
 		for (int g = 0; g < numGames; g++) {
 			NetSession *session = sessionArray[g * 10].get();
 			if (!session) {
-				cout << "Null session at index " << g * 10 << endl;
+				LOG_ERROR("Null session at index " << g * 10);
 				return 1;
 			}
 			// Send create game
-			cout << "Player " << session->name << " creating game " << g+1 << endl;
+			LOG_ERROR("Player " << session->name << " creating game " << g+1);
 			msg = static_cast<PokerTHMessage_t*>(calloc(1, sizeof(PokerTHMessage_t)));
 			msg->present = PokerTHMessage_PR_joinGameRequestMessage;
 			JoinGameRequestMessage_t *netJoinGame = &msg->choice.joinGameRequestMessage;
@@ -353,7 +354,7 @@ main(int argc, char *argv[])
 								 tmpGameName.c_str(),
 								 tmpGameName.length());
 			if (!sendMessage(session, msg)) {
-				cout << "Create game failed" << endl;
+				LOG_ERROR("Create game failed");
 				return 1;
 			}
 			msg = nullptr;
@@ -362,16 +363,16 @@ main(int argc, char *argv[])
 				ASN_STRUCT_FREE(asn_DEF_PokerTHMessage, msg);
 				msg = receiveMessage(session);
 				if (!msg) {
-					cout << "Receive in lobby failed" << endl;
+					LOG_ERROR("Receive in lobby failed");
 					return 1;
 				}
 				if (msg->present == PokerTHMessage_PR_errorMessage) {
-					cout << "Received error" << endl;
+					LOG_ERROR("Received error");
 					return 1;
 				}
 			} while (msg->present != PokerTHMessage_PR_joinGameReplyMessage);
 			if (msg->choice.joinGameReplyMessage.joinGameResult.present != joinGameResult_PR_joinGameAck) {
-				cout << "Join game ack failed" << endl;
+				LOG_ERROR("Join game ack failed");
 				return 1;
 			}
 			gameId[g] = msg->choice.joinGameReplyMessage.gameId;
@@ -390,7 +391,7 @@ main(int argc, char *argv[])
 				}
 				NetSession *session = sessionArray[i].get();
 
-				cout << "Player " << session->name << " joining game " << (i / 10)+1 << endl;
+				LOG_ERROR("Player " << session->name << " joining game " << (i / 10)+1);
 				msg = static_cast<PokerTHMessage_t*>(calloc(1, sizeof(PokerTHMessage_t)));
 				msg->present = PokerTHMessage_PR_joinGameRequestMessage;
 				JoinGameRequestMessage_t *netJoinGame = &msg->choice.joinGameRequestMessage;
@@ -403,7 +404,7 @@ main(int argc, char *argv[])
 				JoinExistingGame_t *joinExisting = &netJoinGame->joinGameAction.choice.joinExistingGame;
 				joinExisting->gameId = gameId[i / 10];
 				if (!sendMessage(session, msg)) {
-					cout << "Join game failed" << endl;
+					LOG_ERROR("Join game failed");
 					return 1;
 				}
 				msg = nullptr;
@@ -418,16 +419,16 @@ main(int argc, char *argv[])
 					ASN_STRUCT_FREE(asn_DEF_PokerTHMessage, msg);
 					msg = receiveMessage(session);
 					if (!msg) {
-						cout << "Receive in lobby failed" << endl;
+						LOG_ERROR("Receive in lobby failed");
 						return 1;
 					}
 					if (msg->present == PokerTHMessage_PR_errorMessage) {
-						cout << "Received error" << endl;
+						LOG_ERROR("Received error");
 						return 1;
 					}
 				} while (msg->present != PokerTHMessage_PR_joinGameReplyMessage);
 				if (msg->choice.joinGameReplyMessage.joinGameResult.present != joinGameResult_PR_joinGameAck) {
-					cout << "Join game ack failed" << endl;
+					LOG_ERROR("Join game ack failed");
 					return 1;
 				}
 				ASN_STRUCT_FREE(asn_DEF_PokerTHMessage, msg);
@@ -444,7 +445,7 @@ main(int argc, char *argv[])
 					msg = receiveMessage(session);
 					if (!msg) break;
 					if (msg->present == PokerTHMessage_PR_endOfGameMessage) {
-						cout << "One game was ended." << endl;
+						LOG_ERROR("One game was ended");
 						terminated = true;
 					}
 					ASN_STRUCT_FREE(asn_DEF_PokerTHMessage, msg);
@@ -456,7 +457,7 @@ main(int argc, char *argv[])
 		gsasl_done(authContext);
 
 	} catch (const exception &e) {
-		cout << "Exception caught " << e.what() << endl;
+		LOG_ERROR("Exception caught " << e.what());
 		return 1;
 	}
 
