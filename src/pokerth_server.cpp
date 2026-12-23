@@ -110,12 +110,11 @@ main(int argc, char *argv[])
 		po::notify(vm);
 
 		if (vm.count("help")) {
-			cout << desc << endl;
+			LOG_ERROR("Usage: " << desc);
 			return 1;
 		}
 		if (vm.count("version")) {
-			cout << "PokerTH server version   " << POKERTH_BETA_RELEASE_STRING << endl
-				 << "Network protocol version " << NET_VERSION_MAJOR << "." << NET_VERSION_MINOR << endl;
+			LOG_ERROR("PokerTH version: " << POKERTH_BETA_RELEASE_STRING << " Network protocol version " << NET_VERSION_MAJOR << "." << NET_VERSION_MINOR);
 			return 1;
 		}
 		if (vm.count("log-level")) {
