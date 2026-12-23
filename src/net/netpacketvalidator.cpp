@@ -856,13 +856,12 @@ NetPacketValidator::ValidateEndOfHandHideCardsMessage(const NetPacket &packet)
 bool
 NetPacketValidator::ValidateShowMyCardsRequestMessage(const NetPacket &/*packet*/)
 {
-	//bool retVal = false;
-	//if (packet.GetMsg()->has_showmycardsrequestmessage()) {
-	//	const ShowMyCardsRequestMessage &msg = packet.GetMsg()->showmycardsrequestmessage();
-	//	retVal = true;
-	//}
-	//return retVal;
-	return true; // Empty packet, always valid.
+	bool retVal = false;
+	if (packet.GetMsg()->has_showmycardsrequestmessage()) {
+		const ShowMyCardsRequestMessage &msg = packet.GetMsg()->showmycardsrequestmessage();
+		retVal = true;
+	}
+	return retVal;
 }
 
 bool
@@ -870,7 +869,7 @@ NetPacketValidator::ValidateAfterHandShowCardsMessage(const NetPacket &packet)
 {
 	bool retVal = false;
 	if (packet.GetMsg()->has_afterhandshowcardsmessage()) {
-		//const AfterHandShowCardsMessage &msg = packet.GetMsg()->afterhandshowcardsmessage();
+		const AfterHandShowCardsMessage &msg = packet.GetMsg()->afterhandshowcardsmessage();
 		retVal = true;
 	}
 	return retVal;
@@ -1004,7 +1003,7 @@ NetPacketValidator::ValidateStatisticsMessage(const NetPacket &packet)
 {
 	bool retVal = false;
 	if (packet.GetMsg()->has_statisticsmessage()) {
-		//const StatisticsMessage &msg = packet.GetMsg()->statisticsmessage();
+		const StatisticsMessage &msg = packet.GetMsg()->statisticsmessage();
 		retVal = true;
 	}
 	return retVal;
@@ -1081,7 +1080,7 @@ NetPacketValidator::ValidateTimeoutWarningMessage(const NetPacket &packet)
 {
 	bool retVal = false;
 	if (packet.GetMsg()->has_timeoutwarningmessage()) {
-		//const TimeoutWarningMessage &msg = packet.GetMsg()->timeoutwarningmessage();
+		const TimeoutWarningMessage &msg = packet.GetMsg()->timeoutwarningmessage();
 		retVal = true;
 	}
 	return retVal;
@@ -1158,7 +1157,7 @@ NetPacketValidator::ValidateErrorMessage(const NetPacket &packet)
 {
 	bool retVal = false;
 	if (packet.GetMsg()->has_errormessage()) {
-		//const ErrorMessage &msg = packet.GetMsg()->errormessage();
+		const ErrorMessage &msg = packet.GetMsg()->errormessage();
 		retVal = true;
 	}
 	return retVal;
