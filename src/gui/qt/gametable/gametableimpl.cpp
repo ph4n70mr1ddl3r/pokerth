@@ -2459,7 +2459,7 @@ void gameTableImpl::postRiverRunAnimation3()
 					}
 				}
 				if (index0) {
-					holeCardsArray[(*it_c)->getMyID()][0]->startFadeOut(guiGameSpeed); /*cout << "Fade Out index0" << endl;*/
+					holeCardsArray[(*it_c)->getMyID()][0]->startFadeOut(guiGameSpeed);
 				}
 				//index 1 testen
 				bool index1 = true;
@@ -2469,7 +2469,7 @@ void gameTableImpl::postRiverRunAnimation3()
 					}
 				}
 				if (index1) {
-					holeCardsArray[(*it_c)->getMyID()][1]->startFadeOut(guiGameSpeed); /*cout << "Fade Out index1" << endl;*/
+					holeCardsArray[(*it_c)->getMyID()][1]->startFadeOut(guiGameSpeed);
 				}
 				//index 2 testen
 				bool index2 = true;
@@ -2479,7 +2479,7 @@ void gameTableImpl::postRiverRunAnimation3()
 					}
 				}
 				if (index2) {
-					boardCardsArray[0]->startFadeOut(guiGameSpeed); /*cout << "Fade Out index2" << endl;*/
+					boardCardsArray[0]->startFadeOut(guiGameSpeed);
 				}
 				//index 3 testen
 				bool index3 = true;
@@ -2489,7 +2489,7 @@ void gameTableImpl::postRiverRunAnimation3()
 					}
 				}
 				if (index3) {
-					boardCardsArray[1]->startFadeOut(guiGameSpeed); /*cout << "Fade Out index3" << endl;*/
+					boardCardsArray[1]->startFadeOut(guiGameSpeed);
 				}
 				//index 4 testen
 				bool index4 = true;
@@ -2499,7 +2499,7 @@ void gameTableImpl::postRiverRunAnimation3()
 					}
 				}
 				if (index4) {
-					boardCardsArray[2]->startFadeOut(guiGameSpeed); /*cout << "Fade Out index4" << endl;*/
+					boardCardsArray[2]->startFadeOut(guiGameSpeed);
 				}
 				//index 5 testen
 				bool index5 = true;
@@ -2509,7 +2509,7 @@ void gameTableImpl::postRiverRunAnimation3()
 					}
 				}
 				if (index5) {
-					boardCardsArray[3]->startFadeOut(guiGameSpeed); /*cout << "Fade Out index5" << endl;*/
+					boardCardsArray[3]->startFadeOut(guiGameSpeed);
 				}
 				//index 6 testen
 				bool index6 = true;
@@ -2519,7 +2519,7 @@ void gameTableImpl::postRiverRunAnimation3()
 					}
 				}
 				if (index6) {
-					boardCardsArray[4]->startFadeOut(guiGameSpeed); /*cout << "Fade Out index6" << endl;*/
+					boardCardsArray[4]->startFadeOut(guiGameSpeed);
 				}
 			}
 			//Pot-Verteilung Loggen
