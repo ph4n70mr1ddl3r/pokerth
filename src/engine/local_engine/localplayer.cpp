@@ -1176,7 +1176,7 @@ void LocalPlayer::preflopEngine()
 		if(countHumanPlayers == 1) {
 
 			for(const auto& player : *currentHand->getActivePlayerList()) {
-				if(player->getMyType() == PLAYER_TYPE_HUMAN &&  player->getMyAction() != PLAYER_ACTION_FOLD) {
+				if(player->getMyType() == PLAYER_TYPE_HUMAN &&  player->getMyAction() != PLAYER_ACTION_FOLD && player->getMyAction() != PLAYER_ACTION_NONE) {
 					size_t activePlayerCount = currentHand->getActivePlayerList()->size();
 					int aggValue = static_cast<int>((( player->getMyAggressive()*1.0)/7.0 - 1.0/(activePlayerCount > 0 ? activePlayerCount : 1))*21.0);
 					myNiveau[0] -= aggValue;
@@ -1224,7 +1224,7 @@ void LocalPlayer::preflopEngine()
 			// Determine raise amount
 			raise = ((static_cast<int>(myOdds)-myNiveau[2])/2)*2*currentHand->getSmallBlind();
 			// All-in with few chips or close raise
-			if(currentHand->getSmallBlind() > 0 && myCash/(2*currentHand->getSmallBlind()) <= 6 || raise >= (myCash*4)/5) {
+			if(currentHand->getSmallBlind() > 0 && myCash/(currentHand->getSmallBlind() > 0 ? 2*currentHand->getSmallBlind() : 1) <= 6 || raise >= (myCash*4)/5) {
 				raise = myCash;
 			}
 			myAction = PLAYER_ACTION_RAISE;
@@ -1301,7 +1301,7 @@ void LocalPlayer::preflopEngine()
 			// Determine raise amount
 			raise = (mySBluff/(8-min(7,static_cast<int>(currentHand->getActivePlayerList()->size()))))*currentHand->getSmallBlind();
 			// All-in with few chips or close raise
-			if(currentHand->getSmallBlind() > 0 && myCash/(2*currentHand->getSmallBlind()) <= 6 || raise >= (myCash*4)/5) {
+			if(currentHand->getSmallBlind() > 0 && myCash/(currentHand->getSmallBlind() > 0 ? 2*currentHand->getSmallBlind() : 1) <= 6 || raise >= (myCash*4)/5) {
 				raise = myCash;
 			}
 			myAction = PLAYER_ACTION_RAISE;
@@ -1367,7 +1367,7 @@ void LocalPlayer::flopEngine()
 		if(countHumanPlayers == 1) {
 
 			for(it_c=currentHand->getActivePlayerList()->begin(); it_c!=currentHand->getActivePlayerList()->end(); ++it_c) {
-				if((*it_c)->getMyType() == PLAYER_TYPE_HUMAN &&  (*it_c)->getMyAction() != PLAYER_ACTION_FOLD) {
+				if((*it_c)->getMyType() == PLAYER_TYPE_HUMAN &&  (*it_c)->getMyAction() != PLAYER_ACTION_FOLD && (*it_c)->getMyAction() != PLAYER_ACTION_NONE) {
 					int aggValue = static_cast<int>((( (*it_c)->getMyAggressive()*1.0)/7.0 - 1.0/currentHand->getActivePlayerList()->size())*21.0);
 					myNiveau[0] -= aggValue;
 					myNiveau[1] -= aggValue;
@@ -1427,7 +1427,7 @@ void LocalPlayer::flopEngine()
 				// Determine raise amount
 				raise = ((static_cast<int>(myOdds)-myNiveau[2])/5)*2*currentHand->getSmallBlind();
 				// All-in with few chips or close raise
-				if(myCash/(2*currentHand->getSmallBlind()) <= 6 || raise >= (myCash*4.0)/5.0) {
+				if(myCash/(currentHand->getSmallBlind() > 0 ? 2*currentHand->getSmallBlind() : 1) <= 6 || raise >= (myCash*4.0)/5.0) {
 					raise = myCash;
 				}
 				myAction = PLAYER_ACTION_RAISE;
@@ -1462,7 +1462,7 @@ void LocalPlayer::flopEngine()
 				bet = 2*currentHand->getSmallBlind();
 			}
 			// All-in with few chips
-			if(myCash/(2*currentHand->getSmallBlind()) <= 6) {
+			if(myCash/(currentHand->getSmallBlind() > 0 ? 2*currentHand->getSmallBlind() : 1) <= 6) {
 				bet = myCash;
 			}
 			// All-in on close bet
@@ -1491,7 +1491,7 @@ void LocalPlayer::flopEngine()
 						bet = 2*currentHand->getSmallBlind();
 					}
 					// All-in with few chips
-					if(myCash/(2*currentHand->getSmallBlind()) <= 6) {
+					if(myCash/(currentHand->getSmallBlind() > 0 ? 2*currentHand->getSmallBlind() : 1) <= 6) {
 						bet = myCash;
 					}
 					// All-in on close bet
@@ -1527,7 +1527,7 @@ void LocalPlayer::flopEngine()
 				// 					raise = currentHand->getCurrentBeRo()->getHighestSet();
 				// 				}
 				// All-in with few chips or close raise
-				if(myCash/(2*currentHand->getSmallBlind()) <= 6 || raise >= (myCash*4)/5) {
+				if(myCash/(currentHand->getSmallBlind() > 0 ? 2*currentHand->getSmallBlind() : 1) <= 6 || raise >= (myCash*4)/5) {
 					raise = myCash;
 				}
 				myAction = PLAYER_ACTION_RAISE;
@@ -1549,7 +1549,7 @@ void LocalPlayer::flopEngine()
 				bet = 2*currentHand->getSmallBlind();
 			}
 			// All-in with few chips
-			if(myCash/(2*currentHand->getSmallBlind()) <= 6) {
+			if(myCash/(currentHand->getSmallBlind() > 0 ? 2*currentHand->getSmallBlind() : 1) <= 6) {
 				bet = myCash;
 			}
 			// All-in on close bet
@@ -1626,7 +1626,7 @@ void LocalPlayer::turnEngine()
 		if(countHumanPlayers == 1) {
 
 			for(it_c=currentHand->getActivePlayerList()->begin(); it_c!=currentHand->getActivePlayerList()->end(); ++it_c) {
-				if((*it_c)->getMyType() == PLAYER_TYPE_HUMAN &&  (*it_c)->getMyAction() != PLAYER_ACTION_FOLD) {
+				if((*it_c)->getMyType() == PLAYER_TYPE_HUMAN &&  (*it_c)->getMyAction() != PLAYER_ACTION_FOLD && (*it_c)->getMyAction() != PLAYER_ACTION_NONE) {
 					int aggValue = static_cast<int>((( (*it_c)->getMyAggressive()*1.0)/7.0 - 1.0/currentHand->getActivePlayerList()->size())*21.0);
 					myNiveau[0] -= aggValue;
 					myNiveau[1] -= aggValue;
@@ -1695,7 +1695,7 @@ void LocalPlayer::turnEngine()
 				// 					raise = currentHand->getCurrentBeRo()->getHighestSet();
 				// 				}
 				// All-in with few chips or close raise
-				if(myCash/(2*currentHand->getSmallBlind()) <= 6 || raise >= (myCash*4.0)/5.0) {
+				if(myCash/(currentHand->getSmallBlind() > 0 ? 2*currentHand->getSmallBlind() : 1) <= 6 || raise >= (myCash*4.0)/5.0) {
 					raise = myCash;
 				}
 				myAction = PLAYER_ACTION_RAISE;
@@ -1729,7 +1729,7 @@ void LocalPlayer::turnEngine()
 				bet = 2*currentHand->getSmallBlind();
 			}
 			// All-in with few chips
-			if(myCash/(2*currentHand->getSmallBlind()) <= 6) {
+			if(myCash/(currentHand->getSmallBlind() > 0 ? 2*currentHand->getSmallBlind() : 1) <= 6) {
 				bet = myCash;
 			}
 			// All-in on close bet
@@ -1758,7 +1758,7 @@ void LocalPlayer::turnEngine()
 						bet = 2*currentHand->getSmallBlind();
 					}
 					// All-in with few chips
-					if(myCash/(2*currentHand->getSmallBlind()) <= 6) {
+					if(myCash/(currentHand->getSmallBlind() > 0 ? 2*currentHand->getSmallBlind() : 1) <= 6) {
 						bet = myCash;
 					}
 					// All-in on close bet
@@ -1793,7 +1793,7 @@ void LocalPlayer::turnEngine()
 				// 					raise = currentHand->getCurrentBeRo()->getHighestSet();
 				// 				}
 				// All-in with few chips or close raise
-				if(myCash/(2*currentHand->getSmallBlind()) <= 6 || raise >= (myCash*4)/5) {
+				if(myCash/(currentHand->getSmallBlind() > 0 ? 2*currentHand->getSmallBlind() : 1) <= 6 || raise >= (myCash*4)/5) {
 					raise = myCash;
 				}
 				myAction = PLAYER_ACTION_RAISE;
@@ -1815,7 +1815,7 @@ void LocalPlayer::turnEngine()
 				bet = 2*currentHand->getSmallBlind();
 			}
 			// All-in with few chips
-			if(myCash/(2*currentHand->getSmallBlind()) <= 6) {
+			if(myCash/(currentHand->getSmallBlind() > 0 ? 2*currentHand->getSmallBlind() : 1) <= 6) {
 				bet = myCash;
 			}
 			// All-in on close bet
@@ -1889,7 +1889,7 @@ void LocalPlayer::riverEngine()
 		if(countHumanPlayers == 1) {
 
 			for(it_c=currentHand->getActivePlayerList()->begin(); it_c!=currentHand->getActivePlayerList()->end(); ++it_c) {
-				if((*it_c)->getMyType() == PLAYER_TYPE_HUMAN &&  (*it_c)->getMyAction() != PLAYER_ACTION_FOLD) {
+				if((*it_c)->getMyType() == PLAYER_TYPE_HUMAN &&  (*it_c)->getMyAction() != PLAYER_ACTION_FOLD && (*it_c)->getMyAction() != PLAYER_ACTION_NONE) {
 					int aggValue = static_cast<int>((( (*it_c)->getMyAggressive()*1.0)/7.0 - 1.0/currentHand->getActivePlayerList()->size())*21.0);
 					myNiveau[0] -= aggValue;
 					myNiveau[1] -= aggValue;
@@ -1907,7 +1907,7 @@ void LocalPlayer::riverEngine()
 	// Read aggressiveness of human player -> only if active!
 	// 	it_c = currentHand->getActivePlayerIt(0);
 	// 	if( it_c != currentHand->getActivePlayerList()->end() ) {
-	// 		if( (*it_c)->getMyAction() != PLAYER_ACTION_FOLD ) {
+	// 		if( (*it_c)->getMyAction() != PLAYER_ACTION_FOLD && (*it_c)->getMyAction() != PLAYER_ACTION_NONE ) {
 	// 			int aggValue = static_cast<int>((( (*it_c)->getMyAggressive()*1.0)/7.0 - 1.0/currentHand->getActivePlayerList()->size())*21.0);
 	// 			for(i=0; i<3; i++) {
 	// 				myNiveau[i] -= aggValue;
@@ -1967,7 +1967,7 @@ raise = ((static_cast<int>(myOdds)-myNiveau[2])/2)*2*currentHand->getSmallBlind(
 				// 					raise = currentHand->getCurrentBeRo()->getHighestSet();
 				// 				}
 				// All-in with few chips
-				if(myCash/(2*currentHand->getSmallBlind()) <= 8) {
+				if(myCash/(currentHand->getSmallBlind() > 0 ? 2*currentHand->getSmallBlind() : 1) <= 8) {
 					raise = myCash;
 				}
 				myAction = PLAYER_ACTION_RAISE;
@@ -1994,7 +1994,7 @@ raise = ((static_cast<int>(myOdds)-myNiveau[2])/2)*2*currentHand->getSmallBlind(
 				bet = 2*currentHand->getSmallBlind();
 			}
 			// All-in with few chips
-			if(myCash/(2*currentHand->getSmallBlind()) <= 6) {
+			if(myCash/(currentHand->getSmallBlind() > 0 ? 2*currentHand->getSmallBlind() : 1) <= 6) {
 				bet = myCash;
 			}
 			// All-in on close bet
@@ -2017,7 +2017,7 @@ raise = ((static_cast<int>(myOdds)-myNiveau[2])/2)*2*currentHand->getSmallBlind(
 						bet = 2*currentHand->getSmallBlind();
 					}
 					// All-in with few chips
-					if(myCash/(2*currentHand->getSmallBlind()) <= 6) {
+					if(myCash/(currentHand->getSmallBlind() > 0 ? 2*currentHand->getSmallBlind() : 1) <= 6) {
 						bet = myCash;
 					}
 					// All-in on close bet
@@ -2056,7 +2056,7 @@ raise = ((static_cast<int>(myOdds)-myNiveau[2])/2)*2*currentHand->getSmallBlind(
 				// 					raise = currentHand->getCurrentBeRo()->getHighestSet();
 				// 				}
 				// All-in with few chips or close raise
-				if(myCash/(2*currentHand->getSmallBlind()) <= 6 || raise >= (myCash*4)/5) {
+				if(myCash/(currentHand->getSmallBlind() > 0 ? 2*currentHand->getSmallBlind() : 1) <= 6 || raise >= (myCash*4)/5) {
 					raise = myCash;
 				}
 				myAction = PLAYER_ACTION_RAISE;
@@ -2078,7 +2078,7 @@ raise = ((static_cast<int>(myOdds)-myNiveau[2])/2)*2*currentHand->getSmallBlind(
 				bet = 2*currentHand->getSmallBlind();
 			}
 			// All-in with few chips
-			if(myCash/(2*currentHand->getSmallBlind()) <= 6) {
+			if(myCash/(currentHand->getSmallBlind() > 0 ? 2*currentHand->getSmallBlind() : 1) <= 6) {
 				bet = myCash;
 			}
 			// All-in on close bet
