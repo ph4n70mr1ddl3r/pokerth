@@ -447,6 +447,7 @@ private:
 
 	//Sound
 	std::unique_ptr<SoundEvents> mySoundEventHandler;
+	bool mySoundEngineInitialized;  // Track if sound engine has been initialized
 	QString myAppDataPath;
 
 	int distributePotAnimCounter = 0;

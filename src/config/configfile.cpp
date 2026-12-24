@@ -354,7 +354,7 @@ ConfigFile::ConfigFile(char *argv0, bool readonly) : noWriteAccess(readonly)
 	configList.push_back(ConfigInfo("ServerLimitRankPeriod", CONFIG_TYPE_INT, "60"));
 
 	// fill tempList firstTime
-	configBufferList = configList;
+	configBufferList.swap(configList);
 
 	for (size_t i = 0; i < configList.size(); i++) {
 		configIndexMap[configList[i].name] = i;

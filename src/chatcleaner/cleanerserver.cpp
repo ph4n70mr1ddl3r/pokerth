@@ -302,7 +302,9 @@ void CleanerServer::sendMessageToClient(ChatCleanerMessage &msg)
 		return;
 	}
 	size_t rawSize = msg.ByteSizeLong();
-	if (rawSize > MAX_CLEANER_PACKET_SIZE || rawSize > std::numeric_limits<uint32_t>::max()) {
+	// MAX_CLEANER_PACKET_SIZE (16384) is far below uint32_t range, so this check
+	// alone is sufficient to guarantee the static_cast below is loss-free.
+	if (rawSize > MAX_CLEANER_PACKET_SIZE) {
 		qWarning() << "Chat cleaner send packet too large:" << rawSize;
 		return;
 	}

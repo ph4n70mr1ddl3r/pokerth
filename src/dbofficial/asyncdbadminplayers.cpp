@@ -55,7 +55,7 @@ AsyncDBAdminPlayers::HandleResult(mysqlpp::Query &/*query*/, DBIdManager& /*idMa
 {
 	list<DB_id> adminPlayers;
 	for (size_t i = 0; i < result.num_rows(); ++i) {
-		if (!result[i].empty()) {
+		if (!result[i].empty() && !result[i][0].is_null()) {
 			adminPlayers.push_back(result[i][0]);
 		}
 	}

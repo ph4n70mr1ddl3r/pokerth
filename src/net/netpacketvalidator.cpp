@@ -1089,13 +1089,14 @@ NetPacketValidator::ValidateTimeoutWarningMessage(const NetPacket &packet)
 bool
 NetPacketValidator::ValidateResetTimeoutMessage(const NetPacket &/*packet*/)
 {
-	//bool retVal = false;
-	//if (packet.GetMsg()->has_resettimeoutmessage()) {
-	//	const ResetTimeoutMessage &msg = packet.GetMsg()->resettimeoutmessage();
-	//	retVal = true;
-	//}
-	//return retVal;
-	return true; // Empty packet, always valid.
+	bool retVal = false;
+	if (packet.GetMsg()->has_resettimeoutmessage()) {
+		const ResetTimeoutMessage &msg = packet.GetMsg()->resettimeoutmessage();
+		// ResetTimeoutMessage carries no meaningful fields to validate beyond
+		// its presence; structural integrity is ensured by the protobuf layer.
+		retVal = true;
+	}
+	return retVal;
 }
 
 bool

@@ -60,6 +60,9 @@ AsyncDBBlockPlayer::HandleResult(mysqlpp::Query &query, DBIdManager &idManager, 
 void
 AsyncDBBlockPlayer::HandleNoResult(mysqlpp::Query &/*query*/, DBIdManager &/*idManager*/, boost::asio::io_context &service, ServerDBCallback &cb)
 {
+	// This is a DELETE/UPDATE-style query with no result rows expected.
+	// Treating "no rows" as success is intentional: the player may
+	// legitimately not be blocked (nothing to remove), so block is off.
 	boost::asio::post(service, [&cb, id = GetId(), replyId = m_replyId]() { cb.BlockPlayerSuccess(id, replyId); });
 }
 

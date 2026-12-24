@@ -49,6 +49,8 @@ DBIdManager::RemoveGameId(unsigned gameId)
 DB_id
 DBIdManager::GetGameDBId(unsigned gameId) const
 {
+	// Returns DB_ID_INVALID (0) if the game id is not found.
+	// Callers must treat 0 as "not found" rather than a valid database id.
 	DB_id retVal = DB_ID_INVALID;
 
 	boost::mutex::scoped_lock lock(m_gameIdMapMutex);
