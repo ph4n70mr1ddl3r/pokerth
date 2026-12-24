@@ -174,7 +174,8 @@ main(int argc, char *argv[])
 		boost::system::error_code error = boost::asio::error::host_not_found;
 		tcp::resolver::results_type curEndpoint;
 		tcp::socket tmpSocket(ioService);
-		while (error && endpoint_iterator != end) {
+		// Probe reachability by trying each endpoint; close probe socket after each attempt.
+	while (error && endpoint_iterator != end) {
 			curEndpoint = endpoint_iterator++;
 			tmpSocket.connect(*curEndpoint, error);
 			tmpSocket.close();
