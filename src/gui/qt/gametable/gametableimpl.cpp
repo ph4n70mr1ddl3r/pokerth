@@ -78,7 +78,7 @@
 using namespace std;
 
 gameTableImpl::gameTableImpl(ConfigFile *c, QMainWindow *parent)
-	: QMainWindow(parent), myChat(nullptr), myConfig(c), gameSpeed(0), myActionIsBet(0), myActionIsRaise(0), pushButtonBetRaiseIsChecked(false), pushButtonCallCheckIsChecked(false), pushButtonFoldIsChecked(false), pushButtonAllInIsChecked(false), myButtonsAreCheckable(false), breakAfterCurrentHand(false), currentGameOver(false), betSliderChangedByInput(false), myLastPreActionBetValue(0), myStartWindow(nullptr)
+	: QMainWindow(parent), myChat(nullptr), myConfig(c), gameSpeed(0), mySoundEngineInitialized(false), myActionIsBet(0), myActionIsRaise(0), pushButtonBetRaiseIsChecked(false), pushButtonCallCheckIsChecked(false), pushButtonFoldIsChecked(false), pushButtonAllInIsChecked(false), myButtonsAreCheckable(false), breakAfterCurrentHand(false), currentGameOver(false), betSliderChangedByInput(false), myLastPreActionBetValue(0), myStartWindow(nullptr)
 {
 	int i = 0;
 
@@ -607,7 +607,10 @@ void gameTableImpl::applySettings(settingsDialogImpl* mySettingsDialog)
 		provideMyActions();
 	}
 
-	mySoundEventHandler->reInitSoundEngine();
+	if (!mySoundEngineInitialized) {
+		mySoundEventHandler->reInitSoundEngine();
+		mySoundEngineInitialized = true;
+	}
 }
 
 void gameTableImpl::initGui(int speed)
@@ -1616,7 +1619,7 @@ void gameTableImpl::provideMyActions(int mode)
 
 
 		//if value changed on bet/raise button --> uncheck to prevent unwanted actions
-		int lastBetValue = lastPushButtonBetRaiseString.simplified().remove(QRegularExpression("[^0-9]")).toInt();
+		int lastBetValue = static_cast<int>(lastPushButtonBetRaiseString.simplified().remove(QRegularExpression("[^0-9]")).toInt());
 
 		if((lastBetValue < horizontalSlider_bet->minimum() && pushButton_BetRaise->isChecked())) {
 
@@ -1868,7 +1871,7 @@ int gameTableImpl::getMyCallAmount() const
 int gameTableImpl::getBetRaisePushButtonValue() const
 {
 
-	int betValue = pushButton_BetRaise->text().simplified().remove(QRegularExpression("[^0-9]")).toInt();
+	int betValue = static_cast<int>(pushButton_BetRaise->text().simplified().remove(QRegularExpression("[^0-9]")).toInt());
 	return betValue;
 }
 

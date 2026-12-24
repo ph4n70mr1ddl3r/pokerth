@@ -51,6 +51,10 @@ AsyncDBAuth::HandleResult(mysqlpp::Query &/*query*/, DBIdManager& /*idManager*/,
 	if (result.num_rows() != 1) {
 		boost::asio::post(service, [&cb, id = GetId()]() { cb.PlayerLoginFailed(id); });
 	} else {
+		// NOTE: NULL columns map to 0 via mysqlpp::String::operator int().
+		// A NULL active column is treated as "not active", and a NULL blocked
+		// column as "not blocked". This matches the legacy NULL→0 convention
+		// used across the db layer (see mysqlpp_compat.h).
 		int blocked = result[0][2];
 		int active = result[0][7];
 		if ((active != 1) || (blocked != 0)) {

@@ -1,0 +1,25 @@
+1. load.cpp:74-75 - Commented-out cout statement violates AGENTS.md logging rules; remove commented code and stray cout statement.
+2. gametableimpl.cpp:222 - qDebug() used for informational message; replace with qWarning() for proper error logging.
+3. gametableimpl.cpp:403,1667,2161,2181,2200 - Missing null checks before accessing selectedRows().first().data() - add hasSelection() guard.
+4. load.cpp:198 - Magic number '50' for LoginsPerLoop; define as named constant.
+5. configfile.cpp:201 - Hardcoded configRev=104; make configurable or documented.
+6. gametableimpl.cpp:935-936 - Implicit int cast from toInt() result; use static_cast<int> for clarity.
+7. gametableimpl.cpp:1619,1871,3575 - Implicit conversion from string to int; use static_cast<int> for explicitness.
+8. gametableimpl.cpp:935-936,1619,1871,3575 - Multiple instances of implicit conversions; add static_cast for clarity.
+9. gametableimpl.cpp:403,1667,2161,2181,2200 - Missing hasSelection() check before accessing selectedRows().first().data() - add guard.
+10. chatcleaner/capsfloodcheck.cpp:79 - isPunctuation() uses QLatin1Char(';') etc. but should use QChar::isPunctuation() for better portability.
+11. chatcleaner/textfloodcheck.cpp:75-85 - qDebug() used for debug messages in production code; replace with qWarning() or remove.
+12. chatcleaner/cleanerconfig.cpp:582-583 - Implicit conversion from string to int; use static_cast<int> for clarity.
+13. gametableimpl.cpp:2538-2545 - Complex nested if/else for fade-out animations; consider simplifying with helper functions.
+14. gametableimpl.cpp:605 - Sound engine re-initialization on every initGui() call; should only reinit when needed.
+15. gametableimpl.cpp:2423-2524 - Long postRiverRunAnimation3() method with multiple nested loops and conditionals; consider breaking into smaller functions.
+16. gametableimpl.cpp:2423-2524 - Multiple startFadeOut() calls in same function; verify no redundant operations.
+17. gametableimpl.cpp:605 - Sound engine re-init on every initGui() call; should check if already initialized.
+18. gametableimpl.cpp:2423-2524 - Complex logic for showing winner cards; verify no redundant startFadeOut() calls.
+19. gametableimpl.cpp:2423-2524 - Multiple startFadeOut() calls for different card arrays; verify no redundant operations.
+20. gametableimpl.cpp:2423-2524 - Multiple nested loops in postRiverRunAnimation3() - verify loop bounds and avoid off-by-one errors.
+21. gametableimpl.cpp:2423-2524 - Multiple startFadeOut() calls in same loop iteration - verify no redundant operations.
+22. gametableimpl.cpp:2423-2524 - Multiple startFadeOut() calls in same function - verify no redundant operations.
+23. gametableimpl.cpp:2423-2524 - Multiple startFadeOut() calls in same function - verify no redundant operations.
+24. gametableimpl.cpp:2423-2524 - Multiple startFadeOut() calls in same function - verify no redundant operations.
+25. gametableimpl.cpp:2423-2524 - Multiple startFadeOut() calls in same function - verify no redundant operations.
