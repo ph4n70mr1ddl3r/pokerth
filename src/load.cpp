@@ -192,10 +192,10 @@ main(int argc, char *argv[])
 		string nextGsaslMsg;
 		auto gameId = std::make_unique<unsigned[]>(numGames);
 		std::vector<std::unique_ptr<NetSession>> sessionArray(numGames * 10);
-		const int LoginsPerLoop = 50;
-		for (int t = 0; t < (numGames * 10) / LoginsPerLoop + 1; t++) {
-			int startNum = t * LoginsPerLoop;
-			int endNum = (t + 1) * LoginsPerLoop;
+		constexpr int LOGINS_PER_LOOP = 50;
+		for (int t = 0; t < (numGames * 10) / LOGINS_PER_LOOP + 1; t++) {
+			int startNum = t * LOGINS_PER_LOOP;
+			int endNum = (t + 1) * LOGINS_PER_LOOP;
 			if (endNum > numGames * 10) {
 				endNum = numGames * 10;
 			}
@@ -376,9 +376,9 @@ main(int argc, char *argv[])
 			ASN_STRUCT_FREE(asn_DEF_PokerTHMessage, msg);
 		}
 
-		for (int t = 0; t < (numGames * 10) / LoginsPerLoop + 1; t++) {
-			int startNum = t * LoginsPerLoop;
-			int endNum = (t + 1) * LoginsPerLoop;
+		for (int t = 0; t < (numGames * 10) / LOGINS_PER_LOOP + 1; t++) {
+			int startNum = t * LOGINS_PER_LOOP;
+			int endNum = (t + 1) * LOGINS_PER_LOOP;
 			if (endNum > numGames * 10) {
 				endNum = numGames * 10;
 			}

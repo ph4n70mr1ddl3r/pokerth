@@ -639,7 +639,7 @@ void ConfigFile::updateConfig(ConfigState myConfigState, int oldRevision)
             // 0.9.1 - log interval needs to be set to 1 instead of 0
             QDomElement confElement2 = newDoc.createElement("LogInterval");
             config.appendChild(confElement2);
-            confElement2.setAttribute("value", 1);
+            confElement2.setAttribute("value", QString::number(1));
             noUpdateElemtsList.push_back("LogInterval");
         }
 
