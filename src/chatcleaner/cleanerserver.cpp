@@ -64,7 +64,7 @@ CleanerServer::CleanerServer(): config(nullptr), blockConnection(false), m_recvB
 		qWarning() << QString("Unable to start the server: %1.").arg(tcpServer->errorString());
 		return;
 	}
-	qDebug() << QString("The server is running on port %1.").arg(tcpServer->serverPort());
+	qInfo() << QString("The server is running on port %1.").arg(tcpServer->serverPort());
 
 	configRefreshTimer = std::make_unique<QTimer>();
 

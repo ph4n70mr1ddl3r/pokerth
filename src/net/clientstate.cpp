@@ -569,7 +569,7 @@ ClientStateStartConnect::HandleSslHandshake(const boost::system::error_code& ec,
 {
     if (&client->GetState() == this) {
         if (!ec) {
-            qDebug() << "[TLS-CONNECT] SSL Handshake completed successfully!";
+            qInfo() << "[TLS-CONNECT] SSL Handshake completed successfully!";
             client->GetCallback().SignalNetClientConnect(MSG_SOCK_CONNECT_DONE);
             client->SetState(ClientStateStartSession::Instance());
         } else {
