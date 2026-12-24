@@ -553,6 +553,10 @@ void gameLobbyDialogImpl::updateGameItem(QList <QStandardItem*> itemList, unsign
         LOG_ERROR("gameLobbyDialogImpl - mySession is null");
         return;
     }
+    if (itemList.size() < 6) {
+        LOG_ERROR("gameLobbyDialogImpl - itemList has fewer than 6 rows");
+        return;
+    }
 	GameInfo info(mySession->getClientGameInfo(gameId));
 
 	itemList.at(0)->setData(gameId, Qt::UserRole);

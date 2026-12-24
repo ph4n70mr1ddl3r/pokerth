@@ -219,7 +219,7 @@ startWindowImpl::startWindowImpl(ConfigFile *c, Log *l)
 	//update HACKS
 	const QString updateHackMessage = checkForFirstStartAfterUpdated();
 	if(!updateHackMessage.isEmpty()) {
-		qDebug() << updateHackMessage;
+		qInfo() << updateHackMessage;
 	}
 
 }
