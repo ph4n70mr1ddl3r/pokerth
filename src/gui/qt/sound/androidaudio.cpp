@@ -131,7 +131,7 @@ void AndroidAudio::createEngine()
 		return;
 	}
 
-	qDebug() << "Created Android Audio Engine";
+	qInfo() << "Created Android Audio Engine";
 }
 
 void AndroidAudio::destroyEngine()
@@ -158,7 +158,7 @@ void AndroidAudio::destroyEngine()
 		sound->unload();
 	}
 
-	qDebug() << "Destroyed Android Audio Engine";
+	qInfo() << "Destroyed Android Audio Engine";
 }
 
 void AndroidAudio::registerSound(const QString& path, const QString& name)
@@ -227,7 +227,7 @@ void AndroidAudio::startSoundPlayer()
 		return;
 	}
 
-	qDebug() << "Realised Sound Player";
+	qInfo() << "Realised Sound Player";
 	lRes = (*mPlayerObject)->GetInterface(mPlayerObject, SL_IID_PLAY, &mPlayerPlay);
 	if (SL_RESULT_SUCCESS != lRes) {
 		qWarning() << "Failed to get OpenSL play interface:" << lRes;
