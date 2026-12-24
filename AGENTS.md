@@ -5,60 +5,67 @@ This document provides guidelines for AI agents working on the PokerTH codebase.
 ## Build Commands
 
 ### CMake Build (Primary)
+
 ```bash
 # Configure (Release build)
 cmake -DCMAKE_BUILD_TYPE:STRING=Release -S. -B./build -G Ninja
 
 # Build all targets
-cmake --build ./build --config Release --target all --
+cmake --build ./build --config Release --target all
 
-# Build specific target
+# Build specific targets
 cmake --build ./build --target pokerth_lib
 cmake --build ./build --target pokerth_official_server
 cmake --build ./build --target pokerth_client
 
 # Clean rebuild
 rm -rf ./build && cmake -DCMAKE_BUILD_TYPE:STRING=Release -S. -B./build -G Ninja
-cmake --build ./build --config Release --target all --
+cmake --build ./build --config Release --target all
+```
+
+### Debug Build
+
+```bash
+cmake -DCMAKE_BUILD_TYPE:STRING=Debug -S. -B./build -G Ninja
+cmake --build ./build --config Debug --target all
 ```
 
 ### Data Setup (Required after build)
+
 ```bash
 mkdir -p ./build/share/pokerth
+# Copy TLS certs into build root (server expects tls/server.crt relative to cwd) and data into share
 cp -r tls/ ./build/
 cp -r data ./build/share/pokerth/
 mkdir -p ./build/bin
+# Create symlink for data directory
 ln -sf ./build/share/pokerth/data ./build/bin/data
 ```
 
 ### Run Server
+
 ```bash
-./restart_server.sh          # Start server
-./restart_server.sh stop     # Stop server
+./restart_server.sh   # Stops any running instance, then starts the server
 ```
 
 ### Run Client
+
 ```bash
 ./run_client1.sh             # First client instance
 ./run_client2.sh             # Second client instance
 ```
 
-### Debug Build
-```bash
-cmake -DCMAKE_BUILD_TYPE:STRING=Debug -S. -B./build -G Ninja
-cmake --build ./build --config Debug --target all --
-```
-
 ## Tests and Linting
 
-**Tests:** CTest-based test suite in `CMakeLists.txt` (enable_testing + `add_test`). Build individual test targets with `cmake --build ./build --target pokerth_test_<name>` or run all with `ctest --test-dir ./build`. Manual testing via client/server instances is still recommended for GUI/server behavior.
+**Tests:** CTest-based test suite in `CMakeLists.txt` (enable_testing + `add_test`). Build individual test targets with `cmake --build ./build --target pokerth_test_<name>` or run all with `ctest --output-on-failure --test-dir ./build`. Manual testing via client/server instances is still recommended for GUI/server behavior.
 
-**Linting:** No linting tools (clang-tidy, cpplint, etc.) are currently configured. `gcc`/`clang` warnings are enabled per-test-target via `-Wall -Wextra`. Manual code review is required.
+**Linting:** No linting tools (clang-tidy, cpplint, etc.) are currently configured, but compiler warnings (`-Wall -Wextra`) are enabled for all targets via CMake. Manual code review is required.
 
 ## Code Style Guidelines
 
 ### Copyright Header
 All source files must include the AGPL header:
+
 ```cpp
 /*****************************************************************************
  * PokerTH - The open source texas holdem engine                             *
@@ -90,7 +97,9 @@ All source files must include the AGPL header:
 - **Classes**: PascalCase (e.g., `Game`, `PlayerInterface`, `ClientCallback`)
 - **Functions**: camelCase (e.g., `getPlayerData()`, `signalNetClientConnect()`)
 - **Variables**: camelCase (e.g., `gameId`, `currentHandId`, `startQuantityPlayers`)
-- **Member variables**: Prefix with `my` (e.g., `myFactory`, `myGui`, `myLog`); Qt widget members follow the Qt `m_` rule (see Qt Conventions)
+- **Member variables**: 
+  - Non‑Qt members: prefix with `my` (e.g., `myFactory`, `myLog`).
+  - Qt widget members: prefix with `m_` (e.g., `m_button`, `m_label`).
 - **Constants**: UPPER_SNAKE_CASE (e.g., `MAX_NUMBER_OF_PLAYERS`)
 - **Interfaces**: Suffix with `Interface` (e.g., `PlayerInterface`, `BoardInterface`)
 - **Callbacks**: Prefix with `Signal` (e.g., `SignalNetClientConnect()`)
@@ -122,15 +131,15 @@ All source files must include the AGPL header:
 ### Qt Conventions
 - Qt6 required (minimum 6.7.0)
 - Use Qt's signal/slot mechanism for GUI events
-- Prefix member variables with `m_` for Qt widgets (exception to `my` rule)
+- Prefix member variables with `m_` for Qt widget members
 - Use `Q_OBJECT` macro in classes with signals/slots
 - Follow Qt naming for UI elements
 
 ### Memory Management
-- Use `boost::shared_ptr<T>` for shared ownership
-- Use raw pointers for non-owning references
-- Avoid raw `new`/`delete`; use smart pointers or Qt's parent system for widgets
-- Do not assign null after delete (e.g., `ptr = 0;` after `delete ptr;` is redundant)
+- Use `boost::shared_ptr<T>` for shared ownership.
+- Use raw pointers only for non‑owning references.
+- Prefer smart pointers (e.g., `std::unique_ptr`, `boost::shared_ptr`) or Qt's parent‑child ownership for widgets; avoid manual `new`/`delete`.
+- After deleting a pointer, set it to `nullptr` (or use `std::unique_ptr` to manage lifetime automatically).
 
 ### Protobuf
 - Protocol files: `pokerth.proto`, `chatcleaner.proto`
@@ -144,6 +153,12 @@ All source files must include the AGPL header:
 - Do not reintroduce debug-only code paths guarded by compile-time flags; use runtime logging instead
 
 ### Common Issues
-- **Avatar directory missing**: Ensure data symlink is created after build
-- **Port in use**: Stale PID file; run `./restart_server.sh stop` then restart
-- **Database**: MariaDB/MySQL required; see BUILD_GUIDE.md for schema
+- **Avatar directory missing**: Ensure the data symlink (`./build/bin/data`) points to the `data` directory and that the `data` directory contains the avatar files before starting the server.
+- **Port in use**: If the server fails to start because the port is already bound, stop any existing instance (e.g., by checking the PID file or running `./restart_server.sh`) before restarting.
+- **Database**: MariaDB/MySQL must be running and the schema initialized; refer to BUILD_GUIDE.md for details.
+- **.gitignore**: Add `build/`, `*.o`, `*.obj`, and `*.exe` to `.gitignore` to avoid committing build artifacts.
+
+## Additional Recommendations
+- Ensure `-Wall -Wextra` are passed to all compile targets in CMakeLists.txt.
+- Include integration tests that launch server and client processes, and consider automated GUI tests for the client if applicable.
+- Verify that `ENABLE_IPV6` and `HAVE_OPENSSL` are defined in CMakeLists.txt before building.
