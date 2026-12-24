@@ -51,9 +51,9 @@ cmake --build ./build --config Debug --target all --
 
 ## Tests and Linting
 
-**Note:** This codebase has no formal test suite. Manual testing via client/server instances is required.
+**Tests:** CTest-based test suite in `CMakeLists.txt` (enable_testing + `add_test`). Build individual test targets with `cmake --build ./build --target pokerth_test_<name>` or run all with `ctest --test-dir ./build`. Manual testing via client/server instances is still recommended for GUI/server behavior.
 
-**Linting:** No linting tools are currently configured. Manual code review is required.
+**Linting:** No linting tools (clang-tidy, cpplint, etc.) are currently configured. `gcc`/`clang` warnings are enabled per-test-target via `-Wall -Wextra`. Manual code review is required.
 
 ## Code Style Guidelines
 
@@ -80,15 +80,17 @@ All source files must include the AGPL header:
 ```
 
 ### C++ Standard
-- Use C++23 (set in CMakeLists.txt: `set(CMAKE_CXX_STANDARD 23)`)
-- Enable exceptions and RTTI: `-fexceptions -frtti`
-- Compilation flags: `-Wno-stringop-overflow -DENABLE_IPV6 -DHAVE_OPENSSL -DBOOST_FILESYSTEM_DEPRECATED`
+- Use C++23 (`set(CMAKE_CXX_STANDARD 23)` in CMakeLists.txt)
+- Enable exceptions and RTTI: `-fexceptions -frtti` (applied to `pokerth_lib`)
+- Warning suppression: `-Wno-stringop-overflow` (applied to `pokerth_lib`)
+- Compile definitions: `ENABLE_IPV6`, `HAVE_OPENSSL` (applied to `pokerth_lib`)
+- `CMAKE_CXX_EXTENSIONS OFF` and `CMAKE_CXX_STANDARD_REQUIRED ON` are set
 
 ### Naming Conventions
 - **Classes**: PascalCase (e.g., `Game`, `PlayerInterface`, `ClientCallback`)
 - **Functions**: camelCase (e.g., `getPlayerData()`, `signalNetClientConnect()`)
-- **Variables**: camelCase (e.g., `myGameId`, `currentHandId`, `startQuantityPlayers`)
-- **Member variables**: Prefix with `my` (e.g., `myFactory`, `myGui`, `myLog`)
+- **Variables**: camelCase (e.g., `gameId`, `currentHandId`, `startQuantityPlayers`)
+- **Member variables**: Prefix with `my` (e.g., `myFactory`, `myGui`, `myLog`); Qt widget members follow the Qt `m_` rule (see Qt Conventions)
 - **Constants**: UPPER_SNAKE_CASE (e.g., `MAX_NUMBER_OF_PLAYERS`)
 - **Interfaces**: Suffix with `Interface` (e.g., `PlayerInterface`, `BoardInterface`)
 - **Callbacks**: Prefix with `Signal` (e.g., `SignalNetClientConnect()`)

@@ -39,7 +39,6 @@
 #include "gametablestylereader.h"
 
 #include <core/loghelper.h>
-#include <cstring>
 #include <memory>
 
 // Provide a tiny compatibility layer so guilog.cpp can keep using the old
