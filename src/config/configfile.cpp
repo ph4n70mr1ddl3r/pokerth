@@ -108,7 +108,7 @@ ConfigFile::ConfigFile(char *argv0, bool readonly) : noWriteAccess(readonly)
 	myConfigState = OK;
 
 	// !!!! Revisionsnummer der Configdefaults !!!!!
-	configRev = 104;
+	configRev = CONFIG_REVISION;
 
 	// standard defaults
 	logOnOffDefault = "1";
@@ -618,7 +618,7 @@ void ConfigFile::updateConfig(ConfigState myConfigState, int oldRevision)
 
 			QDomElement confElement0 = newDoc.createElement("ConfigRevision");
 			config.appendChild(confElement0);
-			confElement0.setAttribute("value", configRev);
+			confElement0.setAttribute("value", QString::number(configRev));
 
 			noUpdateElemtsList.push_back("ConfigRevision");
 
@@ -686,9 +686,7 @@ void ConfigFile::updateConfig(ConfigState myConfigState, int oldRevision)
 
 								list<string> tempStringList2;
 
-								QDomElement oldConfList = oldDoc.documentElement().firstChildElement("Configuration").firstChildElement(QString::fromStdString(configList[i].name));
-
-								for (QDomElement n = oldConfList.firstChildElement(); !n.isNull(); n = n.nextSiblingElement())
+								for (QDomElement n = oldConf.firstChildElement(); !n.isNull(); n = n.nextSiblingElement())
 								{
 									tempStringList2.push_back(n.attribute("value").toStdString());
 								}
