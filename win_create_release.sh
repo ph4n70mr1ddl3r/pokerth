@@ -1,6 +1,10 @@
 #!/bin/bash
 if [[ -n "$1" && -n "$2" ]] ; then
 
+        if [ ! -f "release/pokerth.exe" ]; then
+                echo "ERROR: release/pokerth.exe not found. Please build the client first."
+                exit 1
+        fi
         rm -r ./PokerTH-$1*
         mkdir ./PokerTH-$1
         cp release/pokerth.exe ./PokerTH-$1/

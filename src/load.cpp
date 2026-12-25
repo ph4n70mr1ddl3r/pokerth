@@ -215,6 +215,10 @@ main(int argc, char *argv[])
 
 				// Send init
 				msg = static_cast<PokerTHMessage_t*>(calloc(1, sizeof(PokerTHMessage_t)));
+				if (!msg) {
+					LOG_ERROR("Failed to allocate PokerTHMessage_t");
+					return 1;
+				}
 				msg->present = PokerTHMessage_PR_initMessage;
 				InitMessage_t *netInit = &msg->choice.initMessage;
 				netInit->requestedVersion.major = 2;
@@ -275,6 +279,10 @@ main(int argc, char *argv[])
 				}
 				ASN_STRUCT_FREE(asn_DEF_PokerTHMessage, msg);
 				msg = static_cast<PokerTHMessage_t*>(calloc(1, sizeof(PokerTHMessage_t)));
+				if (!msg) {
+					LOG_ERROR("Failed to allocate auth message");
+					return 1;
+				}
 				msg->present = PokerTHMessage_PR_authMessage;
 				AuthMessage_t *outAuth = &msg->choice.authMessage;
 				outAuth->present = AuthMessage_PR_authClientResponse;
@@ -326,6 +334,10 @@ main(int argc, char *argv[])
 			// Send create game
 			LOG_ERROR("Player " << session->name << " creating game " << g+1);
 			msg = static_cast<PokerTHMessage_t*>(calloc(1, sizeof(PokerTHMessage_t)));
+			if (!msg) {
+				LOG_ERROR("Failed to allocate join game request message");
+				return 1;
+			}
 			msg->present = PokerTHMessage_PR_joinGameRequestMessage;
 			JoinGameRequestMessage_t *netJoinGame = &msg->choice.joinGameRequestMessage;
 			string tmpGamePassword("blah123");
@@ -390,6 +402,10 @@ main(int argc, char *argv[])
 
 				LOG_ERROR("Player " << session->name << " joining game " << (i / 10)+1);
 				msg = static_cast<PokerTHMessage_t*>(calloc(1, sizeof(PokerTHMessage_t)));
+				if (!msg) {
+					LOG_ERROR("Failed to allocate join game request message");
+					return 1;
+				}
 				msg->present = PokerTHMessage_PR_joinGameRequestMessage;
 				JoinGameRequestMessage_t *netJoinGame = &msg->choice.joinGameRequestMessage;
 				string tmpGamePassword("blah123");

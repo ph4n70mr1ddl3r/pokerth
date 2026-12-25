@@ -36,7 +36,6 @@
 #include <crypthelper.h>
 #include <QHostInfo>
 #include <QProcessEnvironment>
-#include <random>
 
 namespace {
 	

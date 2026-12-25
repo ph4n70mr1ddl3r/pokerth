@@ -98,6 +98,7 @@ private:
 	ConfigFile *myConfig;
 	guiLog *myGuiLog;
 	Ui::LogFileDialog *ui;
+	QMovie *myUploadAnimationMovie;
 	int writer(char *data, size_t size, size_t nmemb,std::string *buffer);
 	QFile file;
 	QString id;

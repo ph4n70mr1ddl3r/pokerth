@@ -44,7 +44,7 @@
 #include <net/uploaderthread.h>
 
 LogFileDialog::LogFileDialog(QWidget *parent, ConfigFile *c) :
-	QDialog(parent), myConfig(c),
+	QDialog(parent), myConfig(c), myUploadAnimationMovie(nullptr),
 	ui(new Ui::LogFileDialog)
 {
 	ui->setupUi(this);
@@ -68,6 +68,9 @@ LogFileDialog::LogFileDialog(QWidget *parent, ConfigFile *c) :
 
 LogFileDialog::~LogFileDialog() noexcept
 {
+	if (myUploadAnimationMovie) {
+		delete myUploadAnimationMovie;
+	}
 	delete ui;
 }
 
@@ -207,10 +210,12 @@ void LogFileDialog::showLogFilePreview(ShowLogMode mode)
 	if(mode == INIT_VIEW) {
 		ui->comboBox->blockSignals(true);
 		ui->comboBox->clear();
-		QList<int> gameIds = myGuiLog->getGameList(selectedItem->data(0, Qt::UserRole).toString());
-		QList<int>::const_iterator it;
-		for (it = gameIds.constBegin(); it != gameIds.constEnd(); ++it) {
-			ui->comboBox->addItem(QString::number(*it));
+		if (selectedItem) {
+			QList<int> gameIds = myGuiLog->getGameList(selectedItem->data(0, Qt::UserRole).toString());
+			QList<int>::const_iterator it;
+			for (it = gameIds.constBegin(); it != gameIds.constEnd(); ++it) {
+				ui->comboBox->addItem(QString::number(*it));
+			}
 		}
 		ui->comboBox->blockSignals(false);
 	}
@@ -256,17 +261,28 @@ void LogFileDialog::uploadInProgressAnimationStart()
 	//const QString buttonText(tr("Upload in progress"));
 	ui->pushButton_analyseLogfile->setDisabled(true);
 
-	QMovie *movie = new QMovie(":/gfx/loader.gif", QByteArray(), this);
-	ui->label_animation->setMovie(movie);
+	if (myUploadAnimationMovie) {
+		myUploadAnimationMovie->stop();
+		delete myUploadAnimationMovie;
+	}
+	myUploadAnimationMovie = new QMovie(":/gfx/loader.gif", QByteArray(), this);
+	ui->label_animation->setMovie(myUploadAnimationMovie);
 	ui->label_animation->setMaximumWidth(32);
 	ui->horizontalLayout_animation->setSpacing(-1);
 	ui->label_animation->setGeometry(0,0,32,32);
-	movie->start();
+	myUploadAnimationMovie->start();
 }
 
 void LogFileDialog::uploadInProgressAnimationStop()
 {
 	ui->pushButton_analyseLogfile->setDisabled(false);
+
+	if (myUploadAnimationMovie) {
+		myUploadAnimationMovie->stop();
+		delete myUploadAnimationMovie;
+		myUploadAnimationMovie = nullptr;
+		ui->label_animation->setMovie(nullptr);
+	}
 
 	ui->label_animation->setMaximumWidth(0);
 	ui->horizontalLayout_animation->setSpacing(0);

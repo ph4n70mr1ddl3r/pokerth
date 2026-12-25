@@ -31,12 +31,11 @@
 #include "mylefttabwidget.h"
 
 MyLeftTabWidget::MyLeftTabWidget(QGroupBox *parent)
-	: QTabWidget(parent), chatBlinkTimer(0), myTabBar(0)
+	: QTabWidget(parent), chatBlinkTimer(new QTimer(this)), myTabBar(0), chatTabBlinded(false)
 {
 	myTabBar = this->tabBar();
 
-// 	chatBlinkTimer = new QTimer;
-// 	connect(chatBlinkTimer, SIGNAL(timeout()), this, SLOT( blinkChatTab() ));
+	connect(chatBlinkTimer, SIGNAL(timeout()), this, SLOT(blinkChatTab()));
 }
 
 
@@ -44,17 +43,18 @@ MyLeftTabWidget::~MyLeftTabWidget() noexcept
 {
 }
 
+
 void MyLeftTabWidget::startBlinkChatTab()
 {
-	/*chatBlinkTimer->start(500);*/
+	chatBlinkTimer->start(500);
 }
 void MyLeftTabWidget::stopBlinkChatTab()
 {
-	/*chatBlinkTimer->stop();*/
+	chatBlinkTimer->stop();
 }
 void MyLeftTabWidget::showDefaultChatTab()
 {
-	/*myTabBar->setTabTextColor(1, QColor(240,240,240));*/
+	myTabBar->setTabTextColor(1, QColor(240,240,240));
 }
 void MyLeftTabWidget::disableTab(int tabIndex, bool yesNo)
 {
@@ -63,9 +63,16 @@ void MyLeftTabWidget::disableTab(int tabIndex, bool yesNo)
 
 void MyLeftTabWidget::blinkChatTab()
 {
-/// Chat tab blink functionality.
+	// Chat tab blink functionality.
         // Note: Tab text color change may not be visible while stylesheet is
         // set; this requires stylesheet compatibility fix in a future update.
+	if (chatTabBlinded) {
+		myTabBar->setTabTextColor(1, QColor(240,240,240));
+		chatTabBlinded = false;
+	} else {
+		myTabBar->setTabTextColor(1, QColor(0,0,255));
+		chatTabBlinded = true;
+	}
 }
 
 void MyLeftTabWidget::paintEvent(QPaintEvent * event)

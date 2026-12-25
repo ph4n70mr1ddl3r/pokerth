@@ -63,6 +63,7 @@ private:
 
 	QTimer *chatBlinkTimer;
 	QTabBar *myTabBar;
+	bool chatTabBlinded = false;
 
 };
 
