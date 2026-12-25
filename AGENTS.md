@@ -59,7 +59,7 @@ ln -sf ./build/share/pokerth/data ./build/bin/data
 
 **Tests:** CTest-based test suite in `CMakeLists.txt` (enable_testing + `add_test`). Build individual test targets with `cmake --build ./build --target pokerth_test_<name>` or run all with `ctest --output-on-failure --test-dir ./build`. Manual testing via client/server instances is still recommended for GUI/server behavior.
 
-**Linting:** No linting tools (clang-tidy, cpplint, etc.) are currently configured, but compiler warnings (`-Wall -Wextra`) are enabled for all targets via CMake. Manual code review is required.
+**Linting:** No linting tools (clang-tidy, cpplint, etc.) are currently configured, but compiler warnings (`-Wall -Wextra`) are enabled for the test targets via CMake. Manual code review is required for the remaining targets.
 
 ## Code Style Guidelines
 

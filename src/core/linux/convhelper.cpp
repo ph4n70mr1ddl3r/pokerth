@@ -62,10 +62,9 @@ ConvHelper::NativeToUtf8(const std::string &inStr)
 #ifdef HAVE_ICONV_CONST
 	const char *inbuf = inStr.data();
 #else
-	// iconv on this platform expects a mutable char*; use a local copy
-	// instead of casting away const from the caller's string.
-	std::string inStrCopy(inStr);
-	char *inbuf = inStrCopy.data();
+	// iconv on this platform expects a mutable char*; retStr is already a
+	// mutable local copy of inStr, so reuse it instead of allocating another copy.
+	char *inbuf = retStr.data();
 #endif
 
 	const size_t c_outsize = insize * 6; // max size of utf-8 char is 6 per input char
@@ -101,10 +100,9 @@ ConvHelper::Utf8ToNative(const std::string &inStr)
 #ifdef HAVE_ICONV_CONST
 	const char *inbuf = inStr.data();
 #else
-	// iconv on this platform expects a mutable char*; use a local copy
-	// instead of casting away const from the caller's string.
-	std::string inStrCopy(inStr);
-	char *inbuf = inStrCopy.data();
+	// iconv on this platform expects a mutable char*; retStr is already a
+	// mutable local copy of inStr, so reuse it instead of allocating another copy.
+	char *inbuf = retStr.data();
 #endif
 
 	if (insize == 0)

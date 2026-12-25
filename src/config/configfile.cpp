@@ -693,7 +693,7 @@ void ConfigFile::updateConfig(ConfigState myConfigState, int oldRevision)
 
 								tmpElement.setAttribute("type", "list");
 								list<string> tempList = tempStringList2;
-				for (auto it2 = tempList.begin(); it2 != tempList.end(); ++it2)
+								for (auto it2 = tempList.begin(); it2 != tempList.end(); ++it2)
 								{
 
 									QDomElement tmpSubElement = newDoc.createElement(QString::fromStdString(configList[i].name));

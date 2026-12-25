@@ -69,8 +69,6 @@ net_packet_print_to_string(const void *buffer, size_t size, void *packetStr)
 	return 0;
 }
 
-
-
 PokerTHMessage_t *
 receiveMessage(NetSession *session)
 {
@@ -169,16 +167,17 @@ main(int argc, char *argv[])
 		boost::asio::io_context ioService;
 		tcp::resolver resolver(ioService);
 		tcp::resolver::query query(server, port);
-		tcp::resolver::results_type endpoint_iterator = resolver.resolve(query);
-		tcp::resolver::results_type end;
+		tcp::resolver::results_type endpoints = resolver.resolve(query);
 		boost::system::error_code error = boost::asio::error::host_not_found;
 		tcp::resolver::results_type curEndpoint;
-		tcp::socket tmpSocket(ioService);
-		// Probe reachability by trying each endpoint; close probe socket after each attempt.
-	while (error && endpoint_iterator != end) {
-			curEndpoint = endpoint_iterator++;
-			tmpSocket.connect(*curEndpoint, error);
-			tmpSocket.close();
+		// Probe each resolved endpoint with a fresh socket and keep the first
+		// reachable one for the actual session connections.
+		for (auto it = endpoints.begin(); it != endpoints.end() && error; ++it) {
+			tcp::socket probeSocket(ioService);
+			probeSocket.connect(*it, error);
+			if (!error) {
+				curEndpoint = it;
+			}
 		}
 
 		if (error) {

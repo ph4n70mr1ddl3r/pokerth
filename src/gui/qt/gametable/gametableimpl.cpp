@@ -78,7 +78,7 @@
 using namespace std;
 
 gameTableImpl::gameTableImpl(ConfigFile *c, QMainWindow *parent)
-	: QMainWindow(parent), myChat(nullptr), myConfig(c), gameSpeed(0), mySoundEngineInitialized(false), myActionIsBet(0), myActionIsRaise(0), pushButtonBetRaiseIsChecked(false), pushButtonCallCheckIsChecked(false), pushButtonFoldIsChecked(false), pushButtonAllInIsChecked(false), myButtonsAreCheckable(false), breakAfterCurrentHand(false), currentGameOver(false), betSliderChangedByInput(false), myLastPreActionBetValue(0), myStartWindow(nullptr)
+	: QMainWindow(parent), myChat(nullptr), myConfig(c), gameSpeed(0), myActionIsBet(0), myActionIsRaise(0), pushButtonBetRaiseIsChecked(false), pushButtonCallCheckIsChecked(false), pushButtonFoldIsChecked(false), pushButtonAllInIsChecked(false), myButtonsAreCheckable(false), breakAfterCurrentHand(false), currentGameOver(false), betSliderChangedByInput(false), myLastPreActionBetValue(0), myStartWindow(nullptr)
 {
 	int i = 0;
 
@@ -607,10 +607,9 @@ void gameTableImpl::applySettings(settingsDialogImpl* mySettingsDialog)
 		provideMyActions();
 	}
 
-	if (!mySoundEngineInitialized) {
-		mySoundEventHandler->reInitSoundEngine();
-		mySoundEngineInitialized = true;
-	}
+	// applySettings() is called when the user applies new settings, so always
+	// reinitialize the sound engine to pick up changed sound configuration.
+	mySoundEventHandler->reInitSoundEngine();
 }
 
 void gameTableImpl::initGui(int speed)

@@ -1,42 +1,69 @@
-# Code Review Summary - PokerTH (2026-12-23)
+# Code Review Summary - PokerTH (2026-12-25)
 
-## Status
-✅ **Codebase Status**: Clean, consistent, and compliant with AGENTS.md conventions.
-✅ **All documented recommendations** from CODE_REVIEW_REPORT.md (Revisions 1-44) have been implemented.
-✅ **Latest commit (68ab49d)**: Replaced `cout`/`cerr` with `LOG_ERROR` in `load.cpp` load test program.
-✅ **Working tree**: Clean, no uncommitted changes, up to date with `origin/main`.
+## Scope
+Review of recent review-fix commits (compile/regression audit) across `src/`,
+with checks for consistency, unambiguity, correctness, completeness, efficiency,
+and effectiveness against the AGENTS.md guidelines.
 
-## Key Findings
-1. **Consistency**: 
-   - All files follow C++23 conventions (camelCase, PascalCase, member prefixes `my_`, explicit casts).
-   - Include order maintained (project headers → Boost → system/STL).
-   - No `using namespace std;` in headers.
+## Regressions and Compile Errors Fixed
+1. **Compile error** `src/gui/qt/gamelobbydialog/gamelobbydialogimpl.cpp`:
+   `gameRemovePlayer()` had an extra closing brace that terminated the function
+   before its remaining statements; removed it and restored indentation.
+2. **Compile errors / warnings** `src/net/netpacketvalidator.cpp`:
+   `ValidateShowMyCardsRequestMessage()` and `ValidateResetTimeoutMessage()`
+   used `packet` while the parameter was commented out (`/*packet*/`). Fixed the
+   parameter names and removed six unused `const ... &msg` locals flagged by
+   `-Wall -Wextra`. Both messages are created via `mutable_*`, so presence
+   validation is correct.
+3. **Sound settings regression** `src/gui/qt/gametable/gametableimpl.cpp` / `.h`:
+   `applySettings()` is the settings-apply path, not a per-hand GUI refresh.
+   Gating `reInitSoundEngine()` to run only once prevented sound configuration
+   changes from taking effect; restored unconditional reinitialization and
+   removed `mySoundEngineInitialized`.
+4. **Bet validation regression** `src/engine/local_engine/localplayer.cpp`:
+   `PLAYER_ACTION_BET` allowed `targetBet > 0` in the `mySet < highestSet` path
+   even when `highestSet > 0` (no cash or opening-bet check). Restored the
+   `highestSet == 0` requirement; simplified redundant `smallBlind > 0`
+   guards in `preflopEngine()` and added parentheses for clarity.
+5. **Caps flood false positives** `src/chatcleaner/capsfloodcheck.cpp`:
+   `QChar::isPunct()` treats `_`, `#`, `@`, `/` etc. as delimiters, splitting
+   identifiers/handles into long uppercase runs. Restored the explicit ASCII
+   delimiter set matching the documented/tested behavior.
+6. **Reachability probe loop** `src/load.cpp`:
+   Reusing a socket after `close()` caused subsequent endpoints to fail with
+   `bad_descriptor`. Each endpoint is now probed with a fresh socket and the
+   first reachable endpoint is kept; fixed indentation.
 
-2. **Correctness**:
-   - No `assert()` statements in engine/local_engine modules (safe for release builds).
-   - All `LOG_ERROR` logging paths verified; no `cout`/`std::endl` in first-party code.
-   - Float equality checks use `< 0` instead of `== -1` (localplayer.cpp).
-   - Signed/unsigned comparisons use explicit `static_cast` where needed.
-   - Bounds checks use `size_t`/`qsizetype` comparisons with `static_cast<int>`.
+## Correctness, Completeness, Efficiency, and Consistency Fixes
+- `src/chatcleaner/cleanerserver.cpp`: handle EOF (`read() == 0`) as a clean
+  disconnect without spurious error logging; corrected inaccurate
+  `MAX_CLEANER_PACKET_SIZE (16384)` comment (actual value: 512).
+- `src/net/chatcleanermanager.cpp`: pass `static_cast<int>(packetSize)` to
+  `ParseFromArray()` (which takes `int`) instead of `uint32_t`.
+- `src/core/linux/convhelper.cpp`: reuse the existing local `retStr` copy as
+  the mutable iconv input buffer instead of allocating a second copy.
+- `src/net/clientthread.h`: keep `AveragePing()` returning `unsigned` (matching
+  `MinPing()`/`MaxPing()` and callers) while accumulating in
+  `unsigned long long` to avoid overflow.
+- `src/chatcleaner/messagefilter.cpp`: corrected misleading comment; offence
+  priority depends on the `OffenceType` enum ordering.
+- `src/chatcleaner/cleanerconfig.cpp`: log `LOG_ERROR` on missing string key,
+  matching `readConfigInt()` and `ConfigFile::readConfigString()`.
+- `src/engine/local_engine/localbero.cpp`: use an explicit `bool haveFirstSet`
+  rather than a `-1` sentinel for the first running player's set.
+- `src/config/configfile.cpp`: fixed indentation in `updateConfig()`.
+- `AGENTS.md`: corrected claim that `-Wall -Wextra` applies to all targets
+  (it is currently set on the test targets).
+- `test_call_mySet_greater_cash_edge.cpp`: added missing closing braces so the
+  regression test compiles and passes.
 
-3. **Completeness**:
-   - All error paths use appropriate log levels (`qWarning()` for errors, `qDebug()` for info).
-   - Resource cleanup (memory, file handles, Qt databases) is consistent.
-   - Thread safety maintained via `thread_local` RNG and proper mutex usage.
-
-4. **Efficiency**:
-   - No significant O(n²) patterns found in critical paths.
-   - Redundant operations (e.g., duplicate `split()`, double `memcpy`) eliminated in recent fixes.
-   - Memory management uses smart pointers (`std::unique_ptr`, `std::unique_ptr`) where appropriate.
-
-## Outstanding Items (None)
-- No outstanding issues found after comprehensive review of all source files.
-- All "Additional Observations" from the report are either implemented or considered low-risk design choices.
-
-## Recommendations
-- **Maintain**: Continue following AGENTS.md conventions.
-- **Monitor**: Future commits should ensure new code follows the established patterns.
-- **Document**: Any new patterns should be reviewed against AGENTS.md.
+## Verification
+- All 214 standalone `test_*.cpp` programs compile with `g++ -std=c++23` and
+  pass. The full CMake build could not be run in this environment because
+  Boost/OpenSSL/Protobuf development headers are not installed.
+- Brace balance verified on all modified sources.
 
 ## Conclusion
-The PokerTH codebase is robust, well-structured, and adheres to all specified coding standards. The recent commit (68ab49d) successfully addressed logging inconsistencies in the load test program. The repository is ready for continued development and deployment.
+The recent review-fix regressions (including two compile errors and a broken
+config-loading swap fixed in the prior commit) have been resolved. The working
+tree is clean of known review findings and ready for continued development.

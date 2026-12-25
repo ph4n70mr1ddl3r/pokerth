@@ -118,8 +118,11 @@ void CleanerServer::onRead()
 	}
 	qint64 bytesRead = tcpSocket->read(reinterpret_cast<char *>(m_recvBuf) + m_recvBufUsed, sizeof(m_recvBuf) - m_recvBufUsed);
 	bool error = bytesRead < 0;
-	if (!error) {
-		m_recvBufUsed += bytesRead;
+	// bytesRead == 0 means the peer closed the connection cleanly; close the
+	// socket below without logging a spurious packet-handling error.
+	const bool peerClosed = (bytesRead == 0);
+	if (!error && bytesRead > 0) {
+		m_recvBufUsed += static_cast<size_t>(bytesRead);
 		bool valid;
 		do {
 			valid = false;
@@ -164,8 +167,10 @@ void CleanerServer::onRead()
 		} while (valid && !error);
 	}
 
-	if (error) {
-		qWarning() << "Error handling packets from client.";
+	if (error || peerClosed) {
+		if (error) {
+			qWarning() << "Error handling packets from client.";
+		}
 		blockConnection = false;
 		if (tcpSocket) {
 			tcpSocket->disconnect(this);
@@ -302,7 +307,7 @@ void CleanerServer::sendMessageToClient(ChatCleanerMessage &msg)
 		return;
 	}
 	size_t rawSize = msg.ByteSizeLong();
-	// MAX_CLEANER_PACKET_SIZE (16384) is far below uint32_t range, so this check
+	// MAX_CLEANER_PACKET_SIZE (512) is far below uint32_t range, so this check
 	// alone is sufficient to guarantee the static_cast below is loss-free.
 	if (rawSize > MAX_CLEANER_PACKET_SIZE) {
 		qWarning() << "Chat cleaner send packet too large:" << rawSize;
