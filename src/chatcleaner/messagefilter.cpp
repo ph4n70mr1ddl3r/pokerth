@@ -79,9 +79,10 @@ QStringList MessageFilter::check(unsigned gameId, unsigned playerId, QString nic
 	QString returnMessage;
 	QString returnAction;
 
-	// Offence priority: the checks below only escalate the offence if the
-	// current offence is lower than the check's own level. This makes the
-	// relative priority explicit and independent of enum declaration order.
+	// Offence priority follows the OffenceType enum ordering (NONE < BAD_WORD <
+	// TEXT_FLOOD_LINES < CAPS_FLOOD < LETTER_REPEATING < URL): each check only
+	// escalates the offence if its level is higher, so URL has the highest
+	// priority. Reordering the enum would change which offence wins.
 	OffenceType offence = NONE;
 
 	if(myBadWordCheck->run(msg)) offence = BAD_WORD;

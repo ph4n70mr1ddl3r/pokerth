@@ -778,16 +778,15 @@ void gameLobbyDialogImpl::gameAddPlayer(unsigned gameId, unsigned playerId)
 void gameLobbyDialogImpl::gameRemovePlayer(unsigned gameId, unsigned playerId)
 {
 	if (!inGame) {
-			QItemSelectionModel *selection = treeView_GameList->selectionModel();
-			if (selection->hasSelection()) {
-				if(selection->selectedRows().first().data(Qt::UserRole).toUInt() == gameId) {
-					if (!mySession) {
-						LOG_ERROR("gameRemovePlayer - mySession is null");
-						return;
-					}
-					PlayerInfo info(mySession->getClientPlayerInfo(playerId));
-					removePlayer(playerId, QString::fromUtf8(info.playerName.c_str()));
+		QItemSelectionModel *selection = treeView_GameList->selectionModel();
+		if (selection->hasSelection()) {
+			if(selection->selectedRows().first().data(Qt::UserRole).toUInt() == gameId) {
+				if (!mySession) {
+					LOG_ERROR("gameRemovePlayer - mySession is null");
+					return;
 				}
+				PlayerInfo info(mySession->getClientPlayerInfo(playerId));
+				removePlayer(playerId, QString::fromUtf8(info.playerName.c_str()));
 			}
 		}
 	}

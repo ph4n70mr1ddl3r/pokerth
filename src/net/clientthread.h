@@ -80,10 +80,15 @@ public:
 	{
 		return pingValues.empty() ? 0 : *std::max_element(pingValues.begin(), pingValues.end());
 	}
-	unsigned long long
-AveragePing()
+	unsigned AveragePing()
 	{
-		return pingValues.empty() ? 0ULL : (static_cast<unsigned long long>(std::accumulate(pingValues.begin(), pingValues.end(), 0ULL)) / static_cast<unsigned long long>(pingValues.size()));
+		if (pingValues.empty()) {
+			return 0;
+		}
+		// Accumulate in a wider type to avoid overflow; the average of unsigned
+		// sample values always fits in unsigned.
+		const unsigned long long sum = std::accumulate(pingValues.begin(), pingValues.end(), 0ULL);
+		return static_cast<unsigned>(sum / pingValues.size());
 	}
 	void StartPing()
 	{

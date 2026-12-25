@@ -206,7 +206,8 @@ ChatCleanerManager::HandleRead(const boost::system::error_code &ec, size_t bytes
 					try {
 						// Try to decode the packet.
 						boost::shared_ptr<ChatCleanerMessage> recvMsg(ChatCleanerMessage::default_instance().New());
-						if (recvMsg->ParseFromArray(&m_recvBuf[CLEANER_NET_HEADER_SIZE], static_cast<uint32_t>(packetSize))) {
+						// ParseFromArray expects int; packetSize <= MAX_CLEANER_PACKET_SIZE (512).
+						if (recvMsg->ParseFromArray(&m_recvBuf[CLEANER_NET_HEADER_SIZE], static_cast<int>(packetSize))) {
 							m_recvBufUsed -= (packetSize + CLEANER_NET_HEADER_SIZE);
 							if (m_recvBufUsed) {
 								memmove(m_recvBuf, m_recvBuf + packetSize + CLEANER_NET_HEADER_SIZE, m_recvBufUsed);

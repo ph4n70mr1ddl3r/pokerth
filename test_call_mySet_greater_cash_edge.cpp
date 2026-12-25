@@ -111,6 +111,8 @@ int main() {
             failures++;
         }
 
+    }
+
 // --- Scenario 2: mySet > highestSet, myCash == 0, targetBet > 0 (should allow call) ---
     printf("\n--- Scenario 2 (mySet > highestSet, myCash == 0, targetBet > 0: should allow call) ---\n");
     {
@@ -127,6 +129,8 @@ int main() {
             allPassed = false;
             failures++;
         }
+
+    }
 
 // --- Scenario 3: mySet > highestSet, myCash > 0, targetBet > 0 (should still work) ---
     printf("\n--- Scenario 3 (mySet > highestSet, myCash > 0, targetBet > 0: should allow call) ---\n");
@@ -145,6 +149,8 @@ int main() {
             failures++;
         }
 
+    }
+
 // --- Scenario 4: mySet < highestSet, myCash == 0, targetBet == 0 (should reject call) ---
     printf("\n--- Scenario 4 (mySet < highestSet, myCash == 0, targetBet == 0: should reject call) ---\n");
     {
@@ -161,6 +167,8 @@ int main() {
             allPassed = false;
             failures++;
         }
+
+    }
 
 // --- Scenario 5: mySet < highestSet, myCash > 0, targetBet == highestSet - mySet (exact call, should allow) ---
     printf("\n--- Scenario 5 (mySet < highestSet, myCash > 0, targetBet == call amount: should allow call) ---\n");
@@ -179,6 +187,8 @@ int main() {
             failures++;
         }
 
+    }
+
 // --- Scenario 6: mySet < highestSet, myCash > 0, targetBet == myCash (all-in, should allow) ---
     printf("\n--- Scenario 6 (mySet < highestSet, myCash > 0, targetBet == myCash: should allow all-in) ---\n");
     {
@@ -195,6 +205,7 @@ int main() {
             allPassed = false;
             failures++;
         }
+    }
 
     printf("\n");
     if (!allPassed) {

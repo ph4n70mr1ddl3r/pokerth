@@ -1059,25 +1059,22 @@ int LocalPlayer::checkMyAction(int targetAction, int targetBet, int highestSet, 
 	}
 	break;
 	case PLAYER_ACTION_BET: {
-		// Helper: check if bet is valid given cash and blind constraints
-		auto isValidBet = [&]() -> bool {
-			if (highestSet == 0) {
-				return targetBet <= getMyCash() && (smallBlind == 0 || targetBet >= 2 * smallBlind);
-			} else {
-				return targetBet > 0;
-			}
+		// For an opening bet (highestSet == 0), the amount must be affordable
+		// and at least the minimum bet of 2 * smallBlind.
+		auto isValidOpenBet = [&]() -> bool {
+			return targetBet <= getMyCash() && (smallBlind == 0 || targetBet >= 2 * smallBlind);
 		};
 
-		// Handle mySet >= highestSet: player has already put in enough chips
+		// Handle mySet >= highestSet: player has already put in enough chips.
 		if(getMySet() >= highestSet) {
-			// Player has sufficient chips - bet is valid
-			if (isValidBet()) {
-				return 0;
+			// For highestSet > 0, the cash check is relaxed since set chips cover it.
+			if (highestSet == 0) {
+				return isValidOpenBet() ? 0 : 1;
 			}
-			return 1;
+			return targetBet > 0 ? 0 : 1;
 		}
-		// Original logic for mySet < highestSet
-		if (isValidBet()) {
+		// mySet < highestSet: only an opening bet (highestSet == 0) is valid.
+		if (highestSet == 0 && isValidOpenBet()) {
 			return 0;
 		}
 		return 1;
@@ -1224,7 +1221,7 @@ void LocalPlayer::preflopEngine()
 			// Determine raise amount
 			raise = ((static_cast<int>(myOdds)-myNiveau[2])/2)*2*currentHand->getSmallBlind();
 			// All-in with few chips or close raise
-			if(currentHand->getSmallBlind() > 0 && myCash/(currentHand->getSmallBlind() > 0 ? 2*currentHand->getSmallBlind() : 1) <= 6 || raise >= (myCash*4)/5) {
+			if((myCash/(currentHand->getSmallBlind() > 0 ? 2*currentHand->getSmallBlind() : 1) <= 6) || (raise >= (myCash*4)/5)) {
 				raise = myCash;
 			}
 			myAction = PLAYER_ACTION_RAISE;
@@ -1301,7 +1298,7 @@ void LocalPlayer::preflopEngine()
 			// Determine raise amount
 			raise = (mySBluff/(8-min(7,static_cast<int>(currentHand->getActivePlayerList()->size()))))*currentHand->getSmallBlind();
 			// All-in with few chips or close raise
-			if(currentHand->getSmallBlind() > 0 && myCash/(currentHand->getSmallBlind() > 0 ? 2*currentHand->getSmallBlind() : 1) <= 6 || raise >= (myCash*4)/5) {
+			if((myCash/(currentHand->getSmallBlind() > 0 ? 2*currentHand->getSmallBlind() : 1) <= 6) || (raise >= (myCash*4)/5)) {
 				raise = myCash;
 			}
 			myAction = PLAYER_ACTION_RAISE;

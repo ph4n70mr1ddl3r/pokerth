@@ -488,6 +488,7 @@ string CleanerConfig::readConfigString(string varName) const
 
 	size_t i;
 	string tempString("");
+	bool found = false;
 
 	for (i = 0; i < configBufferList.size(); i++)
 	{
@@ -495,7 +496,12 @@ string CleanerConfig::readConfigString(string varName) const
 		if (configBufferList[i].name == varName)
 		{
 			tempString = configBufferList[i].defaultValue;
+			found = true;
 		}
+	}
+
+	if (!found) {
+		LOG_ERROR("CleanerConfig::readConfigString: variable not found: " << varName);
 	}
 
 	return tempString;

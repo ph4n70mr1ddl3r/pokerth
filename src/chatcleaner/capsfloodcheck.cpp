@@ -43,7 +43,13 @@ bool isUpper(QChar c)
 
 bool isPunctuation(QChar c)
 {
-	return c.isPunct();
+	// Keep the explicit ASCII delimiter set: QChar::isPunct() also treats
+	// '_', '#', '@', '/' etc. as punctuation, which would split identifiers,
+	// handles or URLs into one long caps run and cause false positives.
+	return c == QLatin1Char('.') || c == QLatin1Char(',') || c == QLatin1Char(';')
+			|| c == QLatin1Char(':') || c == QLatin1Char('!') || c == QLatin1Char('?')
+			|| c == QLatin1Char(')') || c == QLatin1Char(']') || c == QLatin1Char('}')
+			|| c == QLatin1Char('\'') || c == QLatin1Char('"');
 }
 
 } // namespace
