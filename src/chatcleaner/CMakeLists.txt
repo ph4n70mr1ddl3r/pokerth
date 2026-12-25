@@ -12,6 +12,8 @@ set(POKERTH_CHATCLEANER_SRC chatcleaner.cpp
 
 add_executable(pokerth_chatcleaner "${POKERTH_CHATCLEANER_SRC}" )
 
+target_compile_options(pokerth_chatcleaner PRIVATE -Wall -Wextra)
+
 target_include_directories(pokerth_chatcleaner PUBLIC
     ../net/)
 

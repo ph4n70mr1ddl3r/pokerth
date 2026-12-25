@@ -51,6 +51,7 @@ CMakeCache.txt
 CMakeFiles/
 cmake_install.cmake
 CMakeFiles/
+.cmake/
 *.cmake
 .cmake/
 
@@ -72,3 +73,7 @@ libpokerth_protocol.a
 *.swp
 *.swo
 *~
+
+# Additional build artifact recommendations from AGENTS.md
+*.obj
+*.exe

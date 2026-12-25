@@ -166,7 +166,7 @@ target_link_libraries(pokerth_lib PUBLIC "${OPENSSL_LIBRARIES}")
 target_link_libraries(pokerth_lib PUBLIC CURL::libcurl)
 target_link_libraries(pokerth_lib PUBLIC pokerth_protocol)
 target_link_libraries(pokerth_lib PRIVATE Qt6::Xml Qt6::Sql)
-target_compile_options(pokerth_lib PUBLIC -fexceptions -frtti -Wno-stringop-overflow)
+target_compile_options(pokerth_lib PUBLIC -Wall -Wextra -fexceptions -frtti -Wno-stringop-overflow)
 target_compile_definitions(pokerth_lib PUBLIC ENABLE_IPV6 HAVE_OPENSSL)
 
 
@@ -181,6 +181,8 @@ target_include_directories(pokerth_dbofficial PRIVATE "${Boost_INCLUDE_DIRS}")
 target_include_directories(pokerth_dbofficial PUBLIC src/)
 target_link_libraries(pokerth_dbofficial PRIVATE Qt6::Sql)
 
+target_compile_options(pokerth_dbofficial PRIVATE -Wall -Wextra)
+
 # POKERTH.db
 
 file(GLOB POKERTH_DB_SRC src/db/common/*.cpp)
@@ -189,6 +191,8 @@ add_library(pokerth_db "${POKERTH_DB_SRC}")
 
 target_include_directories(pokerth_db PRIVATE "${Boost_INCLUDE_DIRS}")
 target_include_directories(pokerth_db PUBLIC src/)
+
+target_compile_options(pokerth_db PRIVATE -Wall -Wextra)
 
 
 # POKERTH.protocol
