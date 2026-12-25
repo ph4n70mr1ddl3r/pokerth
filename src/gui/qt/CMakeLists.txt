@@ -67,6 +67,8 @@ else()
     add_executable(pokerth_client "${POKERTH_CLIENT_SRC}")
 endif()
 
+target_compile_options(pokerth_client PRIVATE -Wall -Wextra)
+
 target_include_directories(pokerth_client PRIVATE "${Boost_INCLUDE_DIRS}")
 target_include_directories(pokerth_client PUBLIC ".uics/")
 target_include_directories(pokerth_client PUBLIC

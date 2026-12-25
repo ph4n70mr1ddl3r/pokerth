@@ -39,8 +39,10 @@ cp -r tls/ ./build/
 cp -r data ./build/share/pokerth/
 mkdir -p ./build/bin
 # Create symlink for data directory
-ln -sf ./build/share/pokerth/data ./build/bin/data
+ln -s ./build/share/pokerth/data ./build/bin/data
 ```
+
+**Note:** The official server also requires MariaDB/MySQL to be running with the schema initialized (see `BUILD_GUIDE.md` for the full database setup).
 
 ### Run Server
 
@@ -69,7 +71,7 @@ All source files must include the AGPL header:
 ```cpp
 /*****************************************************************************
  * PokerTH - The open source texas holdem engine                             *
- * Copyright (C) 2006-2012 Felix Hammer, Florian Thauer, Lothar May          *
+ * Copyright (C) 2006-2026 Felix Hammer, Florian Thauer, Lothar May          *
  *                                                                           *
  * This program is free software: you can redistribute it and/or modify      *
  * it under the terms of the GNU Affero General Public License as            *
