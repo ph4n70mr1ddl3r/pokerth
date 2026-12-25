@@ -928,6 +928,8 @@ QStringList startWindowImpl::getPlayerNicksList() const
         // Note: Version-specific handling for old config migration.
         // Version 0.8 had distributed styles paths that caused error messages;
         // this prepares the settings dialog with fallback to correct the issue.
+QString startWindowImpl::checkForFirstStartAfterUpdated()
+{
 	if(myConfig->getConfigState() == OLD) {
 
 		if(POKERTH_VERSION_MAJOR == 0 && POKERTH_VERSION_MINOR == 80) {

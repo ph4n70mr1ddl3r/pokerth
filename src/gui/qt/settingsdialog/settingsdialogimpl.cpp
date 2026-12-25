@@ -41,7 +41,7 @@ enum StyleType { POKERTH_DISTRIBUTED_STYLE, ADDITIONAL_STYLE };
 using namespace std;
 
 settingsDialogImpl::settingsDialogImpl(QWidget *parent, ConfigFile *c, selectAvatarDialogImpl *s)
-	: QDialog(parent), myConfig(c), mySelectAvatarDialogImpl(s)
+	: QDialog(parent), myConfig(c), mySelectAvatarDialogImpl(s), calledIngame(false), languageIsChanged(false), changedLanguageIndex(0)
 {
 #ifdef __APPLE__
 	setWindowModality(Qt::ApplicationModal);

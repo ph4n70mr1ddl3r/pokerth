@@ -8,7 +8,7 @@ if [[ -n "$1" && -n "$2"  ]] ; then
 	
 	# CHECKOUT PokerTH SOURCECODE
 	if [[ -n "$3" ]] ; then
-	  git clone https://github.com/pokerth/pokerth.git . -r $3
+	  git clone https://github.com/pokerth/pokerth.git . -b $3
 	else
 	  git clone https://github.com/pokerth/pokerth.git .
 	fi

@@ -60,6 +60,11 @@ Session::Session(GuiInterface *g, ConfigFile *c, Log *l)
 	: myCurrentGameNum(0), myGui(g), myConfig(c), myLog(l), myGameType(GAME_TYPE_NONE)
 {
 	myQtToolsInterface.reset(CreateQtToolsWrapper());
+	if (!myQtToolsInterface) {
+		LOG_ERROR("Failed to create QtToolsInterface");
+		return 1;
+	}
+}
 }
 
 

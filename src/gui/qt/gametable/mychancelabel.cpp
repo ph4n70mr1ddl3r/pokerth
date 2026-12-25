@@ -66,6 +66,10 @@ MyChanceLabel::~MyChanceLabel() noexcept
 
 void MyChanceLabel::refreshChance(vector< vector<int> > chance, bool fold)
 {
+	if (chance.size() < 2) return;
+	for (size_t i = 0; i < 2; ++i)
+		if (chance[i].size() < 10) return;
+
 	RFChance[0] = chance[0][9];
 	SFChance[0] = chance[0][8];
 	FOAKChance[0] = chance[0][7];

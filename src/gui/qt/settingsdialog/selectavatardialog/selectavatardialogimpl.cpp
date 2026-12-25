@@ -32,6 +32,8 @@
 #include "myavatarlistitem.h"
 #include "mymessagebox.h"
 #include "configfile.h"
+#include <core/avatarmanager.h>
+#include <core/avatarmanager.h>
 
 
 selectAvatarDialogImpl::selectAvatarDialogImpl(QWidget *parent, ConfigFile *c)
@@ -261,7 +263,7 @@ void selectAvatarDialogImpl::isAccepted()
 		QFile lineEditFile(lineEdit->text());
 		if(lineEditFile.exists()) {
 
-			if(lineEditFile.size() <= 30720 ) {
+			if(lineEditFile.size() <= MAX_AVATAR_FILE_SIZE ) {
 				externalAvatar = lineEdit->text();
 				settingsCorrect = true;
 			} else {

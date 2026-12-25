@@ -49,12 +49,6 @@ fi
 
 log "Installing base packages via Homebrew…"
 brew update
-brew install \
-  cmake \
-  ninja \
-  git \
-  python \
-  pkg-config
 
 ########################################
 # 3. pipx

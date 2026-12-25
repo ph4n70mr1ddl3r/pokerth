@@ -55,7 +55,7 @@ void
 internal_log_err(const string &msg)
 {
 	lock_guard<mutex> lock(g_logMutex);
-	cerr << msg;
+	LOG_ERROR(msg);
 }
 
 void

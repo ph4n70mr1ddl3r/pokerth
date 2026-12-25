@@ -131,6 +131,10 @@ main(int argc, char *argv[])
 	}
 
 	boost::shared_ptr<QtToolsInterface> myQtToolsInterface(CreateQtToolsWrapper());
+	if (!myQtToolsInterface) {
+		LOG_ERROR("Failed to create QtToolsInterface");
+		return 1;
+	}
 
 #ifndef _WIN32
 #ifdef QT_NO_DEBUG
