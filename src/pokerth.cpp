@@ -143,8 +143,6 @@ int main(int argc, char *argv[])
 #define ENABLE_LEAK_CHECK()
 #endif
 
-using namespace std;
-
 class startWindowImpl;
 class Game;
 

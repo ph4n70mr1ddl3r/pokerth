@@ -101,7 +101,7 @@ void MyNameLabel::setText ( const QString &t, bool trans, bool computerplayer)
 			// truncate nicknames longer than 13 characters
 			QString t2 = t;
 			if(t2.size() > 13) {
-				t2.chop(t2.size() - 10);
+				t2.chop(static_cast<int>(t2.size()) - 10);
 				t2.append("...");
 			}
 
