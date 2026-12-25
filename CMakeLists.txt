@@ -575,7 +575,6 @@ add_executable(pokerth_test_server_port_upper_bound_bug test_server_port_upper_b
 target_compile_options(pokerth_test_server_port_upper_bound_bug PRIVATE -Wall -Wextra)
 add_test(NAME server_port_upper_bound_bug COMMAND pokerth_test_server_port_upper_bound_bug)
 
-=== NEW BLOCKS ===
 
 # Test: action_bet_myCash_mySet_bug
 add_executable(pokerth_test_action_bet_myCash_mySet_bug test_action_bet_myCash_mySet_bug.cpp)
@@ -1336,7 +1335,6 @@ add_test(NAME validate_listintrange_bug COMMAND pokerth_test_validate_listintran
 add_executable(pokerth_test_websocket_port_upper_bound_bug test_websocket_port_upper_bound_bug.cpp)
 target_compile_options(pokerth_test_websocket_port_upper_bound_bug PRIVATE -Wall -Wextra)
 add_test(NAME websocket_port_upper_bound_bug COMMAND pokerth_test_websocket_port_upper_bound_bug)
-=== TAIL ===
 add_subdirectory(src)
 add_subdirectory(src/chatcleaner)
 add_subdirectory(src/dbofficial)
