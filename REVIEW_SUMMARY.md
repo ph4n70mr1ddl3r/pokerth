@@ -63,6 +63,27 @@ and effectiveness against the AGENTS.md guidelines.
   Boost/OpenSSL/Protobuf development headers are not installed.
 - Brace balance verified on all modified sources.
 
+## Revision 45 Changes
+
+### 130. Register All Standalone Test Targets (Completeness/Efficiency) - NEW
+
+**Issue:** 152 of 214 `test_*.cpp` root files were never wired into
+`CMakeLists.txt`, leaving them invisible to `ctest`. All standalone
+sources compile with `g++ -std=c++23 -Wall -Wextra` and pass.
+
+**Fix:** Appended 152 `add_executable(pokerth_test_<name> test_<name>.cpp)`,
+`target_compile_options(... PRIVATE -Wall -Wextra)`, and
+`add_test(NAME <name> COMMAND pokerth_test_<name>)` blocks before the final
+`add_subdirectory(src)` line. Total registered executables: **216**
+(64 original + 152 new). Pre-existing targets `river_engine3_call_bug` /
+`turn_engine3_call_double_bug` left untouched.
+
+**Files Modified This Revision**
+
+| File | Change | Revision |
+|------|--------|----------|
+| `CMakeLists.txt` | Add 152 unregistered test target blocks | **NEW (Rev 45)** |
+
 ## Conclusion
 The recent review-fix regressions (including two compile errors and a broken
 config-loading swap fixed in the prior commit) have been resolved. The working

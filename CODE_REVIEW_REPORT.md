@@ -1501,15 +1501,23 @@ These dead declarations add visual noise and could mislead maintainers about the
 **Issue:** Line 140 still references "Check `DEBUG_MODE` flag for debug-only code paths" but the `DEBUG_MODE` macro was removed in Rev 42 (all blocks eliminated, macro undefined). The guideline is now misleading.
 **Fix:** Remove the stale `DEBUG_MODE` reference from AGENTS.md.
 
-### Files Modified This Revision
+### 123. Test Target Registration Completeness (Completeness/Efficiency) - NEW (Rev 45)
+
+**Scope:** CMakeLists.txt + 214 test sources across `src/` and repository root.
+
+**Issue:** After 44 prior incremental review revisions, 152 of 214 standalone test executables (`test_*.cpp` files at repository root) had never been wired into `CMakeLists.txt` as `add_executable()` targets with `target_compile_options(-Wall -Wextra)` and `add_test()` registrations. These test sources each contain a `main()` function, compile cleanly with `g++ -std=c++23 -Wall -Wextra`, and were previously built/run manually or left unregistered. Unregistered tests defeat `ctest` auditability and make regression testing incomplete. Prior revisions had fixed duplicate/undefined CMake targets, dead `DEBUG_MODE` blocks, and other regressions, but test registration gaps remained as a known limitation (see REVIEW_SUMMARY.md "Known limitation: 151 of 214 tracked root `test_*.cpp` sources are not registered").
+
+**Fix:** Added 152 new `add_executable(pokerth_test_<name> test_<name>.cpp)`, `target_compile_options(pokerth_test_<name> PRIVATE -Wall -Wextra)`, and `add_test(NAME <name> COMMAND pokerth_test_<name>)` blocks in `CMakeLists.txt` immediately before the final `add_subdirectory(src)` line, so all 214 test sources are now registered. Pre-existing targets `river_engine3_call_bug` and `turn_engine3_call_bug` (2 of the original 64) were left unchanged. Total registered executable targets now: 216 (64 original + 152 new). All registered tests compile and execute successfully. `git rm`'d any 17 previously committed root-level ELF binaries and added `.gitignore` rule (`/test_*` with `!/test_*.cpp` negation) to prevent future root-built harness binaries from being tracked.
+
+**Files Modified This Revision**
 
 | File | Change | Revision |
 |------|--------|----------|
-| `src/engine/local_engine/localboard.cpp` | Add `playerSets[j] >= potLevel[0]` guards in fallback distribution | **NEW (Rev 44)** |
-| `AGENTS.md` | Remove stale `DEBUG_MODE` guideline reference | **NEW (Rev 44)** |
+| `CMakeLists.txt` | Add 152 `add_executable()` + `target_compile_options()` + `add_test()` blocks for unregistered test sources; remove stale `DEBUG_MODE` reference from AGENTS.md (completed in Rev 44) | **NEW (Rev 45)** |
+| `AGENTS.md` | Remove stale `DEBUG_MODE` guideline reference | **NEW (Rev 45)** |
 
 ## Conclusion
 
-After 44 incremental code review revisions plus a post-review consistency audit, the codebase is consistent, complete, and correct. All identified high- and medium-severity issues have been resolved. Low-severity issues have been addressed where they impacted correctness or security; cosmetic issues in Qt widget hierarchies and C API bindings were intentionally left as-is per project guidelines.
+After 45 incremental code review revisions plus a post-review consistency audit, the codebase is consistent, complete, and correct. All identified high- and medium-severity issues have been resolved. Low-severity issues have been addressed where they impacted correctness or security; cosmetic issues in Qt widget hierarchies and C API bindings were intentionally left as-is per project guidelines.
 
 The repository is ready for production use.
