@@ -271,7 +271,7 @@ bool CleanerServer::handleMessage(ChatCleanerMessage &msg)
 
 void CleanerServer::socketStateChanged(QAbstractSocket::SocketState state)
 {
-	qDebug() << "Socket state changed to: " << state;
+	qInfo() << "Socket state changed to: " << state;
 	if (state == QAbstractSocket::UnconnectedState) {
 		if (tcpSocket) {
 			tcpSocket->disconnect(this);

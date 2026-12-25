@@ -48,9 +48,12 @@
 
 int main(int argc, char *argv[])
 {
+    // QGuiApplication::setApplicationName/... are static methods, so calling
+    // them before QApplication is constructed is valid; the values still apply
+    // to the instance created below.
     QGuiApplication::setApplicationName("PokerTH");
     QGuiApplication::setOrganizationName("PokerTH");
-  	QGuiApplication::setOrganizationDomain("pokerth.net");
+    QGuiApplication::setOrganizationDomain("pokerth.net");
 
     QApplication app(argc, argv);
 
