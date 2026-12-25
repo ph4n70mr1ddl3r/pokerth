@@ -63,7 +63,7 @@ internal_log_msg(const std::string &msg)
 {
 	if (g_logLevel.load()) {
 		lock_guard<mutex> lock(g_logMutex);
-		cout << msg;
+		LOG_ERROR(msg);
 	}
 }
 
@@ -72,7 +72,7 @@ internal_log_level(const std::string &msg, int logLevel)
 {
 	if (g_logLevel.load() >= logLevel) {
 		lock_guard<mutex> lock(g_logMutex);
-		cout << msg;
+		LOG_ERROR(msg);
 	}
 }
 

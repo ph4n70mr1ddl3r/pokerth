@@ -167,7 +167,7 @@ void SDLPlayer::closeAudio()
 		sound = nullptr;
 		soundData.clear();
 		Mix_CloseAudio();
-		qDebug() << "Mix_CloseAudio()";
+		qWarning() << "Mix_CloseAudio()";
 		audioEnabled = false;
 	}
 }

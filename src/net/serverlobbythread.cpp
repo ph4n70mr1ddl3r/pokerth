@@ -2583,12 +2583,12 @@ ServerLobbyThread::TimerSaveStatisticsFile(const boost::system::error_code &ec)
 		std::string tmpFileName = statFileName + ".tmp";
 		ofstream o(tmpFileName.c_str(), ios_base::out | ios_base::trunc);
 		if (!o.fail()) {
-			o << SERVER_STATISTICS_STR_TOTAL_PLAYERS " " << statCopy.totalPlayersEverLoggedIn << endl;
-			o << SERVER_STATISTICS_STR_TOTAL_GAMES " " << statCopy.totalGamesEverCreated << endl;
-			o << SERVER_STATISTICS_STR_MAX_PLAYERS " " << statCopy.maxPlayersLoggedIn << endl;
-			o << SERVER_STATISTICS_STR_MAX_GAMES " " << statCopy.maxGamesOpen << endl;
-			o << SERVER_STATISTICS_STR_CUR_PLAYERS " " << statCopy.numberOfPlayersOnServer << endl;
-			o << SERVER_STATISTICS_STR_CUR_GAMES " " << statCopy.numberOfGamesOpen << endl;
+			o << SERVER_STATISTICS_STR_TOTAL_PLAYERS " " << statCopy.totalPlayersEverLoggedIn << '\n';
+			o << SERVER_STATISTICS_STR_TOTAL_GAMES " " << statCopy.totalGamesEverCreated << '\n';
+			o << SERVER_STATISTICS_STR_MAX_PLAYERS " " << statCopy.maxPlayersLoggedIn << '\n';
+			o << SERVER_STATISTICS_STR_MAX_GAMES " " << statCopy.maxGamesOpen << '\n';
+			o << SERVER_STATISTICS_STR_CUR_PLAYERS " " << statCopy.numberOfPlayersOnServer << '\n';
+			o << SERVER_STATISTICS_STR_CUR_GAMES " " << statCopy.numberOfGamesOpen << '\n';
 			o.flush();
 			if (o.good()) {
 				o.close();
