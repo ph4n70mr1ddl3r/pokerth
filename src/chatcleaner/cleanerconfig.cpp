@@ -229,7 +229,7 @@ CleanerConfig::CleanerConfig()
 		if (!confRevision.isNull())
 		{
 			// confRevision->QueryIntAttribute("value", &tempRevision );
-			tempRevision = confRevision.attribute("value").toInt();
+			tempRevision = static_cast<int>(confRevision.attribute("value").toInt());
 		}
 
 		if (tempRevision < configRev)
