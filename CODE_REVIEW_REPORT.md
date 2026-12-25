@@ -1513,8 +1513,7 @@ These dead declarations add visual noise and could mislead maintainers about the
 
 | File | Change | Revision |
 |------|--------|----------|
-| `CMakeLists.txt` | Add 152 `add_executable()` + `target_compile_options()` + `add_test()` blocks for unregistered test sources; remove stale `DEBUG_MODE` reference from AGENTS.md (completed in Rev 44) | **NEW (Rev 45)** |
-| `AGENTS.md` | Remove stale `DEBUG_MODE` guideline reference | **NEW (Rev 45)** |
+| `CMakeLists.txt` | Add 152 `add_executable()` + `target_compile_options()` + `add_test()` blocks for unregistered test sources | **NEW (Rev 45)** |
 
 ## Conclusion
 
