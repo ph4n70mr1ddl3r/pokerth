@@ -88,11 +88,11 @@ startWindowImpl::startWindowImpl(ConfigFile *c, Log *l)
 	QString myAppDataPath = QString::fromUtf8(myConfig->readConfigString("AppDataDir").c_str());
 	this->setWindowIcon(QIcon(myAppDataPath+"gfx/gui/misc/windowicon.png"));
 
-	this->setStatusBar(0);
+	this->setStatusBar(nullptr);
 
 #ifdef GUI_800x480
 #ifdef ANDROID
-	this->setMenuBar(0);
+	this->setMenuBar(nullptr);
 //	this->menubar->clear();
 //	this->menubar->hide();
 
