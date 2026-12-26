@@ -38,8 +38,8 @@ mkdir -p ./build/share/pokerth
 cp -r tls/ ./build/
 cp -r data ./build/share/pokerth/
 mkdir -p ./build/bin
-# Create symlink for data directory
-ln -s ./build/share/pokerth/data ./build/bin/data
+# Create symlink for data directory (required by client and server to locate avatars)
+ln -sf ./build/share/pokerth/data ./build/bin/data
 ```
 
 **Note:** The official server also requires MariaDB/MySQL to be running with the schema initialized (see `BUILD_GUIDE.md` for the full database setup).
@@ -61,7 +61,7 @@ ln -s ./build/share/pokerth/data ./build/bin/data
 
 **Tests:** CTest-based test suite in `CMakeLists.txt` (enable_testing + `add_test`). Build individual test targets with `cmake --build ./build --target pokerth_test_<name>` or run all with `ctest --output-on-failure --test-dir ./build`. Manual testing via client/server instances is still recommended for GUI/server behavior.
 
-**Linting:** No linting tools (clang-tidy, cpplint, etc.) are currently configured, but compiler warnings (`-Wall -Wextra`) are enabled for the test targets via CMake. Manual code review is required for the remaining targets.
+**Linting:** No dedicated linting tools (clang-tidy, cpplint, etc.) are currently configured. Compiler warnings (`-Wall -Wextra`) are enabled for **all** compile targets via CMake (libraries, server, client, chat cleaner, and tests), so no targets lack warning coverage. Manual code review is still recommended for deeper analysis.
 
 ## Code Style Guidelines
 
@@ -71,7 +71,7 @@ All source files must include the AGPL header:
 ```cpp
 /*****************************************************************************
  * PokerTH - The open source texas holdem engine                             *
- * Copyright (C) 2006-2026 Felix Hammer, Florian Thauer, Lothar May          *
+ * Copyright (C) 2006-2012 Felix Hammer, Florian Thauer, Lothar May          *
  *                                                                           *
  * This program is free software: you can redistribute it and/or modify      *
  * it under the terms of the GNU Affero General Public License as            *
@@ -85,6 +85,19 @@ All source files must include the AGPL header:
  *                                                                           *
  * You should have received a copy of the GNU Affero General Public License  *
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.     *
+ *                                                                           *
+ *                                                                           *
+ * Additional permission under GNU AGPL version 3 section 7                  *
+ *                                                                           *
+ * If you modify this program, or any covered work, by linking or            *
+ * combining it with the OpenSSL project's OpenSSL library (or a             *
+ * modified version of that library), containing parts covered by the        *
+ * terms of the OpenSSL or SSLeay licenses, the authors of PokerTH           *
+ * (Felix Hammer, Florian Thauer, Lothar May) grant you additional           *
+ * permission to convey the resulting work.                                  *
+ * Corresponding Source for a non-source form of such a combination          *
+ * shall include the source code for the parts of OpenSSL used as well       *
+ * as that of the covered work.                                              *
  *****************************************************************************/
 ```
 
@@ -161,6 +174,6 @@ All source files must include the AGPL header:
 - **.gitignore**: Add `build/`, `*.o`, `*.obj`, and `*.exe` to `.gitignore` to avoid committing build artifacts.
 
 ## Additional Recommendations
-- Ensure `-Wall -Wextra` are passed to all compile targets in CMakeLists.txt.
+- `-Wall -Wextra` are already passed to all compile targets (libraries, server, client, chat cleaner, tests) via CMake; no change needed.
 - Include integration tests that launch server and client processes, and consider automated GUI tests for the client if applicable.
 - Verify that `ENABLE_IPV6` and `HAVE_OPENSSL` are defined in CMakeLists.txt before building.
