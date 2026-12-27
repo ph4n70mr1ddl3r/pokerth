@@ -38,8 +38,9 @@ mkdir -p ./build/share/pokerth
 cp -r tls/ ./build/
 cp -r data ./build/share/pokerth/
 mkdir -p ./build/bin
-# Create symlink for data directory (required by client and server to locate avatars)
-ln -sf ./build/share/pokerth/data ./build/bin/data
+# Create symlink for data directory (required by client and server to locate avatars).
+# Target must be relative to build/bin (the link's directory), not the cwd.
+ln -sfn ../share/pokerth/data ./build/bin/data
 ```
 
 **Note:** The official server also requires MariaDB/MySQL to be running with the schema initialized (see `BUILD_GUIDE.md` for the full database setup).

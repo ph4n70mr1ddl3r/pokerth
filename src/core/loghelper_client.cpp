@@ -51,11 +51,14 @@ loghelper_init(const std::string & /*logDir*/, int logLevel)
 	g_logLevel.store(logLevel);
 }
 
+// These functions are the backend for the LOG_ERROR/LOG_MSG/LOG_VERBOSE macros
+// in loghelper.h. They must write to the stream directly: calling the macros
+// here would recurse back into these functions (and deadlock on g_logMutex).
 void
 internal_log_err(const string &msg)
 {
 	lock_guard<mutex> lock(g_logMutex);
-	LOG_ERROR(msg);
+	cerr << msg << flush;
 }
 
 void
@@ -63,7 +66,7 @@ internal_log_msg(const std::string &msg)
 {
 	if (g_logLevel.load()) {
 		lock_guard<mutex> lock(g_logMutex);
-		LOG_ERROR(msg);
+		cout << msg << flush;
 	}
 }
 
@@ -72,7 +75,7 @@ internal_log_level(const std::string &msg, int logLevel)
 {
 	if (g_logLevel.load() >= logLevel) {
 		lock_guard<mutex> lock(g_logMutex);
-		LOG_ERROR(msg);
+		cout << msg << flush;
 	}
 }
 

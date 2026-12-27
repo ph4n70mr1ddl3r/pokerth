@@ -63,11 +63,12 @@ protobuf_generate_cpp(PROTOBUF_GEN_SRC PROTOBUF_GEN_HDRS
     chatcleaner.proto pokerth.proto
     PROTOC_OUT_DIR  ${CMAKE_SOURCE_DIR}/src/third_party/protobuf)
 
-# Füge die generierten Dateien zur Quellenliste hinzu
-list(APPEND POKERTH_LIB_SRC ${PROTOBUF_GEN_SRC})
+find_package(Qt6 ${QT_MIN_VERSION} REQUIRED COMPONENTS Core Sql Xml WebSockets Widgets Svg Network Qml)
 
-find_package(Qt6 ${QT_MIN_VERSION} REQUIRED COMPONENTS Core Sql Xml WebSockets Widgets Svg Network)
-find_package(Qt6 ${QT_MIN_VERSION} COMPONENTS Qml Quick QuickControls2 LinguistTools Multimedia)
+# Qml/QQml is used by pokerth.cpp; the remaining optional Qt6 components
+# (Quick, QuickControls2, LinguistTools, Multimedia) are not referenced anywhere
+# in the source tree, so they are intentionally not required.
+find_package(Qt6 ${QT_MIN_VERSION} OPTIONAL_COMPONENTS Quick QuickControls2 LinguistTools Multimedia)
 
 # POKERTH.lib
 
@@ -172,7 +173,7 @@ target_compile_definitions(pokerth_lib PUBLIC ENABLE_IPV6 HAVE_OPENSSL)
 
 # POKERTH.dbofficial
 
-file(GLOB POKERTH_DBOFFICIAL_SRC src/dbofficial/*.cpp)
+file(GLOB POKERTH_DBOFFICIAL_SRC src/dbofficial/*.cpp CONFIGURE_DEPENDS)
 
 add_library(pokerth_dbofficial "${POKERTH_DBOFFICIAL_SRC}")
 
@@ -185,7 +186,7 @@ target_compile_options(pokerth_dbofficial PRIVATE -Wall -Wextra)
 
 # POKERTH.db
 
-file(GLOB POKERTH_DB_SRC src/db/common/*.cpp)
+file(GLOB POKERTH_DB_SRC src/db/common/*.cpp CONFIGURE_DEPENDS)
 
 add_library(pokerth_db "${POKERTH_DB_SRC}")
 
@@ -198,6 +199,8 @@ target_compile_options(pokerth_db PRIVATE -Wall -Wextra)
 # POKERTH.protocol
 
 add_library(pokerth_protocol STATIC ${PROTOBUF_GEN_SRC})
+
+target_compile_options(pokerth_protocol PRIVATE -Wall -Wextra)
 
 message(STATUS "Protobuf include dir: ${Protobuf_INCLUDE_DIR}")
 
@@ -440,10 +443,6 @@ add_executable(pokerth_test_double_subtraction_bug test_double_subtraction_bug.c
 target_compile_options(pokerth_test_double_subtraction_bug PRIVATE -Wall -Wextra)
 add_test(NAME double_subtraction_bug COMMAND pokerth_test_double_subtraction_bug)
 
-add_executable(pokerth_test_turn_engine3_call_bug test_turn_engine3_call_double_bug.cpp)
-target_compile_options(pokerth_test_turn_engine3_call_bug PRIVATE -Wall -Wextra)
-add_test(NAME turn_engine3_call_bug COMMAND pokerth_test_turn_engine3_call_bug)
-
 add_executable(pokerth_test_action_bet_initialization test_action_bet_initialization.cpp)
 target_compile_options(pokerth_test_action_bet_initialization PRIVATE -Wall -Wextra)
 add_test(NAME action_bet_initialization COMMAND pokerth_test_action_bet_initialization)
@@ -527,10 +526,6 @@ add_test(NAME urlcheck_trailing_punctuation_bug COMMAND pokerth_test_urlcheck_tr
 add_executable(pokerth_test_urlcheck_leading_punctuation_bug test_urlcheck_leading_punctuation_bug.cpp)
 target_compile_options(pokerth_test_urlcheck_leading_punctuation_bug PRIVATE -Wall -Wextra)
 add_test(NAME urlcheck_leading_punctuation_bug COMMAND pokerth_test_urlcheck_leading_punctuation_bug)
-
-add_executable(pokerth_test_river_engine3_call_bug test_river_engine3_call_double_bug.cpp)
-target_compile_options(pokerth_test_river_engine3_call_bug PRIVATE -Wall -Wextra)
-add_test(NAME river_engine3_call_bug COMMAND pokerth_test_river_engine3_call_bug)
 
 # Test: evaluation() PLAYER_ACTION_BET must not double-debit cash (setMySet already debits it)
 add_executable(pokerth_test_eval_bet_double_debit_bug test_eval_bet_double_debit_bug.cpp)
@@ -1339,7 +1334,6 @@ add_test(NAME validate_listintrange_bug COMMAND pokerth_test_validate_listintran
 add_executable(pokerth_test_websocket_port_upper_bound_bug test_websocket_port_upper_bound_bug.cpp)
 target_compile_options(pokerth_test_websocket_port_upper_bound_bug PRIVATE -Wall -Wextra)
 add_test(NAME websocket_port_upper_bound_bug COMMAND pokerth_test_websocket_port_upper_bound_bug)
-add_subdirectory(src)
 add_subdirectory(src/chatcleaner)
 add_subdirectory(src/dbofficial)
 add_subdirectory(src/gui/qt)

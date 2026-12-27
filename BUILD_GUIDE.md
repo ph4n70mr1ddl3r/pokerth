@@ -150,7 +150,7 @@ cp -r data ./build/share/pokerth/
 
 # Create data symlink for server (required!)
 mkdir -p ./build/bin
-ln -s ./build/share/pokerth/data ./build/bin/data
+ln -sfn ../share/pokerth/data ./build/bin/data
 ```
 
 ## 6. Run the Official Server

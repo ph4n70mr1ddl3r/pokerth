@@ -1,28 +1,21 @@
 #!/bin/bash
+# Create a Windows release package from the CMake build output.
+# Usage: ./win_create_release.sh <version> <sf-dir-version>
 if [[ -n "$1" && -n "$2" ]] ; then
 
-        if [ ! -f "release/pokerth.exe" ]; then
-                echo "ERROR: release/pokerth.exe not found. Please build the client first."
+        if [ ! -f "build/bin/pokerth_client.exe" ]; then
+                echo "ERROR: build/bin/pokerth_client.exe not found. Please build the client first."
+                echo "Build with: cmake --build ./build --target pokerth_client"
                 exit 1
         fi
-        rm -r ./PokerTH-$1*
-        mkdir ./PokerTH-$1
-        cp release/pokerth.exe ./PokerTH-$1/
-        cp release/pokerth.exe .
-        cp -R ./data ./PokerTH-$1/
-        find ./PokerTH-$1/ -name ".svn" | xargs rm -Rf
-        zip -r PokerTH-$1-windows.zip ./PokerTH-$1
-
-        ~/bitrock-installbuilder/bin/builder build ~/slave/pokerth-release-win32/build/pokerth_bitrock_windows.xml windows
-
-        mv ~/bitrock-installbuilder/output/PokerTH-$1-windows-installer.exe .
-        scp PokerTH-$1-windows-installer.exe PokerTH-$1-windows.zip lotodore,pokerth@frs.sourceforge.net:/home/frs/project/p/po/pokerth/pokerth/$2/
-        md5sum PokerTH-$1-windows-installer.exe
-        rm PokerTH-$1-windows-installer.exe
-        md5sum PokerTH-$1-windows.zip
-        rm PokerTH-$1-windows.zip
-        rm -r ./PokerTH-$1*
-        rm pokerth.exe
+        rm -rf "./PokerTH-$1*"
+        mkdir "./PokerTH-$1"
+        cp build/bin/pokerth_client.exe "./PokerTH-$1/"
+        cp -R ./data "./PokerTH-$1/"
+        zip -r "PokerTH-$1-windows.zip" "./PokerTH-$1"
+        echo "Created: PokerTH-$1-windows.zip"
+        echo "Note: The old Bitrock installer build step has been removed (obsolete)."
+        echo "Upload manually: scp PokerTH-$1-windows.zip user,project@frs.sourceforge.net:/home/frs/project/p/po/pokerth/pokerth/$2/"
 else
-echo "Please use 'win-create-release.sh version sf-dir-version'"
+echo "Please use 'win_create_release.sh version sf-dir-version'"
 fi
