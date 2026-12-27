@@ -86,7 +86,7 @@ fi
 if [ -x "$SERVER_BIN" ]; then
     echo "Starting server..."
     # No cd; run binary from its location
-    "$SERVER_BIN" "$@"
+    cd "$BUILD_DIR" && "$SERVER_BIN" "$@"
     echo "Server started."
 else
     echo "Error: Server binary not found at $SERVER_BIN"
