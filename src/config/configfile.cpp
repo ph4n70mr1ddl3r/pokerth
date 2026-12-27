@@ -54,7 +54,7 @@
 #include <sys/types.h>
 #include <sys/stat.h>
 
-using namespace std;
+// Removed 'using namespace std;' to avoid namespace pollution (AGENTS.md)
 
 // Write config file atomically: write to temp file then rename to prevent
 // data loss if the process crashes between truncation and write completion.
@@ -654,10 +654,10 @@ void ConfigFile::updateConfig(ConfigState myConfigState, int oldRevision)
             noUpdateElemtsList.push_back("CurrentCardDeckStyle");
         }
 
+			QDomElement oldConfig = oldDoc.documentElement().firstChildElement("Configuration");
 			for (i = 0; i < configList.size(); i++)
 			{
-
-				QDomElement oldConf = oldDoc.documentElement().firstChildElement("Configuration").firstChildElement(QString::fromStdString(configList[i].name));
+				QDomElement oldConf = oldConfig.firstChildElement(QString::fromStdString(configList[i].name));
 
 				if (!oldConf.isNull())
 				{ // if element is already there --> take over the saved values
