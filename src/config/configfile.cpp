@@ -54,7 +54,7 @@
 #include <sys/types.h>
 #include <sys/stat.h>
 
-// Removed 'using namespace std;' to avoid namespace pollution (AGENTS.md)
+using namespace std;
 
 // Write config file atomically: write to temp file then rename to prevent
 // data loss if the process crashes between truncation and write completion.
