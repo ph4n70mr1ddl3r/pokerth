@@ -34,9 +34,9 @@
 #endif
 
 #include <core/loghelper.h>
-#include <iostream>
 #include <atomic>
 #include <mutex>
+#include <QDebug>
 
 
 using namespace std;
@@ -54,11 +54,12 @@ loghelper_init(const std::string & /*logDir*/, int logLevel)
 // These functions are the backend for the LOG_ERROR/LOG_MSG/LOG_VERBOSE macros
 // in loghelper.h. They must write to the stream directly: calling the macros
 // here would recurse back into these functions (and deadlock on g_logMutex).
+// Per AGENTS.md, error paths use qWarning(); informational output uses qDebug().
 void
 internal_log_err(const string &msg)
 {
 	lock_guard<mutex> lock(g_logMutex);
-	cerr << msg << flush;
+	qWarning() << QString::fromStdString(msg);
 }
 
 void
@@ -66,7 +67,7 @@ internal_log_msg(const std::string &msg)
 {
 	if (g_logLevel.load()) {
 		lock_guard<mutex> lock(g_logMutex);
-		cout << msg << flush;
+		qDebug() << QString::fromStdString(msg);
 	}
 }
 
@@ -75,7 +76,7 @@ internal_log_level(const std::string &msg, int logLevel)
 {
 	if (g_logLevel.load() >= logLevel) {
 		lock_guard<mutex> lock(g_logMutex);
-		cout << msg << flush;
+		qDebug() << QString::fromStdString(msg);
 	}
 }
 
