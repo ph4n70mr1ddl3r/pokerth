@@ -6,7 +6,7 @@ set -e
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BUILD_DIR="${SCRIPT_DIR}/build"
 SERVER_BIN="${BUILD_DIR}/bin/pokerth_official_server"
-PID_FILE="${XDG_CONFIG_HOME:-${HOME}/.config}/.pokerth/log-files/pokerth.pid"
+PID_FILE="${XDG_CONFIG_HOME:-${HOME}}/.pokerth/log-files/pokerth.pid"
 SERVER_NAME="pokerth_official_server"
 
 echo "=== PokerTH Official Server Restart ==="
@@ -14,7 +14,7 @@ echo "=== PokerTH Official Server Restart ==="
 # Handle stop argument: only stop and exit
 if [ "$1" = "stop" ]; then
     echo "Stopping server (stop requested)..."
-    pids=$(pgrep -x "$SERVER_NAME" 2>/dev/null || true)
+    pids=$(pgrep -x "$SERVER_NAME" 2>/dev/null || pgrep -f "$SERVER_NAME" 2>/dev/null || true)
     for pid in $pids; do
         if kill -0 "$pid" 2>/dev/null; then
             echo "Stopping server (PID: $pid)..."
@@ -33,9 +33,9 @@ if [ "$1" = "stop" ]; then
     exit 0
 fi
 
-# Function to kill process by precise name (pgrep -x matches exact process name)
+# Function to kill process by name (pgrep -x exact name; fall back to -f if name is truncated in /proc comm)
 kill_by_name() {
-    local pids=$(pgrep -x "$SERVER_NAME" 2>/dev/null || true)
+    local pids=$(pgrep -x "$SERVER_NAME" 2>/dev/null || pgrep -f "$SERVER_NAME" 2>/dev/null || true)
     if [ -n "$pids" ]; then
         for pid in $pids; do
             if kill -0 "$pid" 2>/dev/null; then
@@ -85,7 +85,7 @@ fi
 # Start the server
 if [ -x "$SERVER_BIN" ]; then
     echo "Starting server..."
-    cd "$BUILD_DIR"
+    # No cd; run binary from its location
     "$SERVER_BIN" "$@"
     echo "Server started."
 else

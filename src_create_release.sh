@@ -29,7 +29,6 @@ if [[ -n "$1" && -n "$2"  ]] ; then
 	rm -rf bin
 	rm -rf lib	
 
-	cd ..
 	tar -cvjf "PokerTH-$1-src.tar.bz2" "PokerTH-$1-src/"
 	md5sum "PokerTH-$1-src.tar.bz2"
 	echo "Upload manually: scp PokerTH-$1-src.tar.bz2 user,project@frs.sourceforge.net:/home/frs/project/p/po/pokerth/pokerth/$2/"

@@ -8,7 +8,7 @@ if [[ -n "$1" && -n "$2" ]] ; then
                 echo "Build with: cmake --build ./build --target pokerth_client"
                 exit 1
         fi
-        rm -rf "./PokerTH-$1*"
+        rm -rf PokerTH-$1*
         mkdir "./PokerTH-$1"
         cp build/bin/pokerth_client.exe "./PokerTH-$1/"
         cp -R ./data "./PokerTH-$1/"
