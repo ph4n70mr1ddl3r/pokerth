@@ -116,6 +116,7 @@ int main(int argc, char *argv[])
 
 #include <memory>
 #include <boost/shared_ptr.hpp>
+#include <curl/curl.h>
 
 #include "session.h"
 #include "startwindowimpl.h"
@@ -128,7 +129,6 @@ int main(int argc, char *argv[])
 #ifdef _MSC_VER
 #ifdef _DEBUG
 #define _CRTDBG_MAP_ALLOC
-#include <curl/curl.h>
 #include <crtdbg.h>
 
 #define ENABLE_LEAK_CHECK() \
@@ -156,7 +156,7 @@ int main( int argc, char **argv )
     curl_global_init(CURL_GLOBAL_NOTHING);
     struct CurlGlobalCleanup {
         ~CurlGlobalCleanup() { curl_global_cleanup(); }
-    };
+    } curlGlobalCleanup;
 
 #ifdef __APPLE__
 	// The following needs to be done before the application is created, otherwise loading platforms plugin fails.
@@ -179,7 +179,6 @@ int main( int argc, char **argv )
     QLockFile lockFile(lockPath);
     lockFile.setStaleLockTime(30000);
     if (!lockFile.tryLock()) {
-        curl_global_cleanup();
         socket_cleanup();
         return 0;
     }
@@ -190,7 +189,6 @@ int main( int argc, char **argv )
 	try {
 		myConfig = std::make_unique<ConfigFile>(argv[0], false);
 	} catch (...) {
-		curl_global_cleanup();
 		socket_cleanup();
 		throw;
 	}

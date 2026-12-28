@@ -2153,6 +2153,7 @@ void LocalPlayer::evaluation(int bet, int raise)
 		// sonst
 		else {
 			currentHand->getCurrentBeRo()->setMinimumRaise(bet);
+			setMySet(bet);
 			highestSet = mySet;
 
 		}
@@ -2209,7 +2210,7 @@ void LocalPlayer::evaluation(int bet, int raise)
 			// sonst
 			else {
 				currentHand->getCurrentBeRo()->setMinimumRaise(raise);
-				setMySet(raise);
+				setMySet(highestSet+raise-mySet);
 				highestSet = mySet;
 				// lastPlayerAction for card flip order
 				currentHand->setLastActionPlayerID(myUniqueID);

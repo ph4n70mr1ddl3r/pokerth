@@ -207,18 +207,20 @@ void LogFileDialog::showLogFilePreview(ShowLogMode mode)
 {
 	QTreeWidgetItem* selectedItem = ui->treeWidget_logFiles->currentItem();
 
-	if(selectedItem) {
-		if(mode == INIT_VIEW) {
-			ui->comboBox->blockSignals(true);
-			ui->comboBox->clear();
+	if(mode == INIT_VIEW) {
+		ui->comboBox->blockSignals(true);
+		ui->comboBox->clear();
+		if (selectedItem) {
 			QList<int> gameIds = myGuiLog->getGameList(selectedItem->data(0, Qt::UserRole).toString());
 			QList<int>::const_iterator it;
 			for (it = gameIds.constBegin(); it != gameIds.constEnd(); ++it) {
 				ui->comboBox->addItem(QString::number(*it));
 			}
-			ui->comboBox->blockSignals(false);
 		}
+		ui->comboBox->blockSignals(false);
+	}
 
+	if(selectedItem) {
 		myGuiLog->showLog(selectedItem->data(0, Qt::UserRole).toString(), ui->textBrowser_logPreview, ui->comboBox->itemText(ui->comboBox->currentIndex()).toInt());
 	}
 

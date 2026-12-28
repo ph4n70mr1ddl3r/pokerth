@@ -6,9 +6,9 @@ PokerTH is an open-source Texas Hold'em engine and game, written in C++ using th
 
 ### Key Technologies
 *   **Language:** C++ (C++23 standard)
-*   **Framework:** Qt 6 (Core, Sql, Xml, WebSockets, Qml, Quick, Widgets, Network, Multimedia)
+*   **Framework:** Qt 6 (required: Core, Sql, Xml, WebSockets, Widgets, Svg, Network, Qml; optional: Quick, QuickControls2, LinguistTools, Multimedia)
 *   **Build System:** CMake + Ninja
-*   **Networking:** Protocol Buffers (protobuf) for data serialization, Boost.Asio (inferred) for sockets, cURL.
+*   **Networking:** Protocol Buffers (protobuf) for data serialization, Boost.Asio for sockets, cURL.
 *   **Database:** MariaDB/MySQL (for the dedicated server).
 *   **Dependencies:** Boost (iostreams, random, thread, filesystem, program_options), OpenSSL, zlib.
 
@@ -48,7 +48,7 @@ The project uses CMake. A typical build sequence:
 cmake -DCMAKE_BUILD_TYPE:STRING=Release -S . -B ./build -G Ninja
 
 # 2. Build
-cmake --build ./build --config Release --target all --
+cmake --build ./build --target all
 ```
 
 ### Running the Application
@@ -71,7 +71,7 @@ Helper scripts are provided in the root directory:
     The build requires `data/` to be linked or copied to `build/bin/data`. The `BUILD_GUIDE.md` details this step:
     ```bash
     mkdir -p ./build/bin
-    ln -s ../share/pokerth/data ./build/bin/data
+    ln -sfn ../share/pokerth/data ./build/bin/data
     ```
 
 ## Development Conventions

@@ -138,7 +138,7 @@ cd pokerth
 
 ```bash
 cmake -DCMAKE_BUILD_TYPE:STRING=Release -S. -B./build -G Ninja
-cmake --build ./build --config Release --target all --
+cmake --build ./build --target all
 ```
 
 ## 5. Setup Data Files
@@ -270,9 +270,6 @@ Make sure the HTTP server is running to serve the serverlist.xml:
 ls -la ~/pokerth/build/share/pokerth/data/serverlist.xml
 
 # Start the HTTP server (in a separate terminal)
-./serve_serverlist.sh
-
-# Or manually serve it
 cd ~/pokerth/build/share/pokerth/data
 python3 -m http.server 8000
 ```
@@ -303,7 +300,7 @@ rm -rf ~/pokerth/.pokerth_client1
 rm -rf ~/pokerth/.pokerth_client2
 rm -rf ~/pokerth/build
 cmake -DCMAKE_BUILD_TYPE:STRING=Release -S. -B./build -G Ninja
-cmake --build ./build --config Release --target all --
+cmake --build ./build --target all
 
 # Re-setup data files
 mkdir -p ~/pokerth/build/share/pokerth
