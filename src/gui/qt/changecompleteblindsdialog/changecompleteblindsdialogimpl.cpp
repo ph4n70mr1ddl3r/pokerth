@@ -31,6 +31,7 @@
 #include "changecompleteblindsdialogimpl.h"
 #include "mymessagebox.h"
 #include "configfile.h"
+#include <game_defs.h>
 
 
 changeCompleteBlindsDialogImpl::changeCompleteBlindsDialogImpl(QWidget *parent, ConfigFile *c)
@@ -59,9 +60,9 @@ void changeCompleteBlindsDialogImpl::updateSpinBoxInputMinimum(int value)
 void changeCompleteBlindsDialogImpl::addBlindValueToList()
 {
 
-	if(listWidget_blinds->count() == 30) {
+	if(listWidget_blinds->count() >= MAX_NUM_MANUAL_BLINDS) {
 		MyMessageBox::warning(this, tr("Manual Blinds Order"),
-							  tr("You cannot set more than 30 manual blinds."),
+							  tr("You cannot set more than %1 manual blinds.").arg(MAX_NUM_MANUAL_BLINDS),
 							  QMessageBox::Close);
 	} else {
 		listWidget_blinds->addItem(QString::number(spinBox_input->value(),10));
@@ -73,7 +74,7 @@ void changeCompleteBlindsDialogImpl::removeBlindFromList()
 {
 	int row = listWidget_blinds->currentRow();
 	if (row >= 0) {
-		listWidget_blinds->takeItem(row);
+		delete listWidget_blinds->takeItem(row);
 		sortBlindsList();
 	}
 }

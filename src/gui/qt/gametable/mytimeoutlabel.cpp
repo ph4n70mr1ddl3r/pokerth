@@ -35,8 +35,8 @@
 using namespace std;
 
 MyTimeoutLabel::MyTimeoutLabel(QGroupBox* parent)
-	: QLabel(parent), timeOutAnimation(false), timeOutValue(0), timeOutFrame(0), waitFrames(0), timerIntervall(0), isBeep(0), isBeepPlayed(0),
-	  timeOutAnimationWidth(52), decreaseWidthIntervall(0)
+	: QLabel(parent), myW(nullptr), timeOutAnimationTimer(nullptr), timeOutAnimation(false), timeOutAnimationWidth(52),
+	  timeOutValue(0), timeOutFrame(0), waitFrames(0), decreaseWidthIntervall(0), timerIntervall(0), isBeep(false), isBeepPlayed(false)
 {
 
 	timeOutAnimationTimer = new QTimer(this);
@@ -96,7 +96,6 @@ void MyTimeoutLabel::startTimeOutAnimationNow()
 void MyTimeoutLabel::stopTimeOutAnimation()
 {
 
-// 	timeOutAnimationKickOnTimer->stop();
 	timeOutAnimationTimer->stop();
 	timeOutAnimation = false;
 	update();

@@ -33,6 +33,7 @@
 
 #define MIN_NUMBER_OF_PLAYERS		2
 #define MAX_NUMBER_OF_PLAYERS		2
+#define MAX_NUM_MANUAL_BLINDS		30
 
 #define MIN_GUI_SPEED			1
 #define MAX_GUI_SPEED			11

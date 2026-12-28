@@ -1226,7 +1226,7 @@ NetPacketValidator::ValidateGameInfo(const NetGameInfo &gameInfo)
 			&& VALIDATE_UINT_UPPER(gameInfo.playeractiontimeout(), 60)
 			&& VALIDATE_UINT_RANGE(gameInfo.firstsmallblind(), 1, 20000)
 			&& VALIDATE_UINT_RANGE(gameInfo.startmoney(), 1, 1000000)
-			&& VALIDATE_LIST_SIZE(gameInfo.manualblinds(), 0, 30)
+			&& VALIDATE_LIST_SIZE(gameInfo.manualblinds(), 0, MAX_NUM_MANUAL_BLINDS)
 			&& ValidateListIntRange(gameInfo.manualblinds(), 1, 1000000)) {
 
 		retVal = true;

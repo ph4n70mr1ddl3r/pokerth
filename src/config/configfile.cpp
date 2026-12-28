@@ -401,9 +401,9 @@ ConfigFile::ConfigFile(char *argv0, bool readonly) : noWriteAccess(readonly)
 				{
 					confAppDataPath.setAttribute("value", ":/android/android-data/");
 #else
-			if (tempAppDataPath != QString::fromStdString(myQtToolsInterface->getDataPathStdString(myArgv0.c_str())))
-			{
-				confAppDataPath.setAttribute("value", QString::fromStdString(myQtToolsInterface->getDataPathStdString(myArgv0.c_str())));
+				if (tempAppDataPath != QString::fromStdString(myQtToolsInterface->getDataPathStdString(myArgv0.c_str())))
+				{
+					confAppDataPath.setAttribute("value", QString::fromStdString(myQtToolsInterface->getDataPathStdString(myArgv0.c_str())));
 #endif
 					atomicWriteFile(configFileName, xmlDoc.toString());
 				}
@@ -799,6 +799,8 @@ list<int> ConfigFile::readConfigIntList(string varName) const
 	auto it = configIndexMap.find(varName);
 	if (it != configIndexMap.end()) {
 		tempStringList = configBufferList[it->second].defaultListValue;
+	} else {
+		LOG_ERROR("Config key not found: " << varName);
 	}
 
 	istringstream isst;
@@ -838,6 +840,8 @@ list<string> ConfigFile::readConfigStringList(string varName) const
 	auto it = configIndexMap.find(varName);
 	if (it != configIndexMap.end()) {
 		tempStringList = configBufferList[it->second].defaultListValue;
+	} else {
+		LOG_ERROR("Config key not found: " << varName);
 	}
 
 	return tempStringList;

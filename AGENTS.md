@@ -182,7 +182,7 @@ All first-party source files under `src/` (excluding `src/third_party/`) and the
 ### Logging
 - Use the `Log` class from `src/engine/log.h` where a log object is passed around
 - Use `LOG_ERROR`, `LOG_MSG`, and `LOG_VERBOSE` (from `src/core/loghelper.h`) for logging; do not use `cout`/`endl`
-- Use `qWarning()` for Qt error paths; `qDebug()` is for informational output only
+- Use `qWarning()` for Qt error paths; `qDebug()` or `qInfo()` for informational output only
 - Avoid debug-only code paths guarded by compile-time flags; use runtime logging instead
 
 ### Common Issues

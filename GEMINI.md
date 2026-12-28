@@ -10,7 +10,7 @@ PokerTH is an open-source Texas Hold'em engine and game, written in C++ using th
 *   **Build System:** CMake + Ninja
 *   **Networking:** Protocol Buffers (protobuf) for data serialization, Boost.Asio for sockets, cURL.
 *   **Database:** MariaDB/MySQL (for the dedicated server).
-*   **Dependencies:** Boost (iostreams, random, thread, filesystem, program_options), OpenSSL, zlib.
+*   **Dependencies:** Boost (iostreams, random, thread, program_options), OpenSSL, zlib.
 
 ## Directory Structure
 

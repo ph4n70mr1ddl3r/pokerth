@@ -1,4 +1,4 @@
-# Code Review Summary - PokerTH (2026-12-25)
+# Code Review Summary - PokerTH (2026-12-28)
 
 ## Scope
 Review of recent review-fix commits (compile/regression audit) across `src/`,
@@ -84,7 +84,54 @@ sources compile with `g++ -std=c++23 -Wall -Wextra` and pass.
 |------|--------|----------|
 | `CMakeLists.txt` | Add 152 unregistered test target blocks | **NEW (Rev 45)** |
 
+## Revision 46 Changes (2026-12-28)
+
+### Review Findings and Fixes
+- **Compile error** `src/engine/local_engine/localplayer.cpp`: `BIG_BLIND_BUTTON`
+  was declared inside `LocalPlayer::action()` but used in `preflopEngine()`
+  (7 sites). Replaced with `BUTTON_BIG_BLIND`; removed dead `oldMySet`/`bet`
+  locals and leftover bet-initialization block in `action()`.
+- **Thread join semantics** `src/core/thread.cpp`: `Thread::Join()` detached
+  and cleared `m_threadObj` on timeout, so `Session::terminateNetworkClient()`'s
+  retry `Join(THREAD_WAIT_INFINITE)` was a no-op and the client could be
+  destroyed while a detached thread was still running; the server termination
+  poll also reported success after detaching. Join now keeps the handle until
+  actual termination, then joins and resets it (exception-safe detach fallback).
+- **Heads-up UI consistency**: updated 800x480 player-count spinboxes
+  (maximum/value 10 -> 2) to match `MAX_NUMBER_OF_PLAYERS`.
+- **`src/load.cpp`**: fixed `curEndpoint` type (`results_type::iterator`
+  instead of a range), simplified endpoint probing, added session connect
+  error check, and replaced hardcoded 10-player table arithmetic with
+  `MAX_NUMBER_OF_PLAYERS`.
+- **Manual blinds**: added shared `MAX_NUM_MANUAL_BLINDS` in `game_defs.h`
+  used by both dialogs, `NetPacketValidator`, and `ServerGame::CheckSettings()`;
+  changed `count() == 30` to `>=`; deleted items returned by `takeItem()` in
+  both blinds dialogs and guarded/deleted `takeTopLevelItem()` in
+  `gameLobbyDialogImpl::removePlayer()`; removed stale commented constants in
+  `netpacket.h`.
+- **GUI member initialization**: initialized `myW`, `myContextMenuEnabled`, and
+  `myId` in `MyAvatarLabel`; initialized `myW`, fixed initializer order, and
+  removed unused `timeOutAnimationKickOnTimer` in `MyTimeoutLabel`; initialized
+  all `MyCardsPixmapLabel` members and removed dead `stopFlipCards`.
+- **Config/DB consistency**: list readers in `ConfigFile` and `CleanerConfig`
+  now log missing keys like scalar readers; removed dead
+  `ServerDBThread::m_previouslyConnected`; fixed `configfile.cpp` `#else`
+  indentation; removed duplicate `<core/avatarmanager.h>` include.
+- **Test repair**: `test_netpacketvalidator_upper_bound_bug.cpp` source check
+  updated to the actual `static_cast<size_t>(l.size())` loop form and now
+  asserts the old signed loop is absent.
+- **Docs/scripts**: added required Qt dev packages and corrected symlink/demo
+  password in `BUILD_GUIDE.md`; removed unused Boost `filesystem` in
+  `GEMINI.md`; noted `qInfo()` in `AGENTS.md`; removed stale "No cd" comment
+  and post-exit messages from `restart_server.sh`; restored `cd ..` before tar
+  and preserved the generated tarball in `src_create_release.sh`; aligned
+  startwindow doc-comment indentation.
+
+## Verification
+- All 214 standalone `test_*.cpp` programs compile cleanly with
+  `g++ -std=c++23 -Wall -Wextra` and pass.
+
 ## Conclusion
-The recent review-fix regressions (including two compile errors and a broken
-config-loading swap fixed in the prior commit) have been resolved. The working
-tree is clean of known review findings and ready for continued development.
+The Revision 46 findings (including a compile error in `localplayer.cpp` and
+the thread-join lifetime race) have been resolved. The working tree is clean
+of known review findings and ready for continued development.

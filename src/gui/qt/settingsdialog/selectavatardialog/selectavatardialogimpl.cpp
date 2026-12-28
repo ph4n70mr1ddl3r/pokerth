@@ -33,7 +33,6 @@
 #include "mymessagebox.h"
 #include "configfile.h"
 #include <core/avatarmanager.h>
-#include <core/avatarmanager.h>
 
 
 selectAvatarDialogImpl::selectAvatarDialogImpl(QWidget *parent, ConfigFile *c)

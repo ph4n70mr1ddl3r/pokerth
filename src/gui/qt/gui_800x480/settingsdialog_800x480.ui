@@ -1148,10 +1148,10 @@ p, li { white-space: pre-wrap; }
               <number>2</number>
              </property>
              <property name="maximum">
-              <number>10</number>
+              <number>2</number>
              </property>
              <property name="value">
-              <number>10</number>
+              <number>2</number>
              </property>
             </widget>
            </item>
@@ -1442,10 +1442,10 @@ p, li { white-space: pre-wrap; }
               <number>2</number>
              </property>
              <property name="maximum">
-              <number>10</number>
+              <number>2</number>
              </property>
              <property name="value">
-              <number>10</number>
+              <number>2</number>
              </property>
             </widget>
            </item>

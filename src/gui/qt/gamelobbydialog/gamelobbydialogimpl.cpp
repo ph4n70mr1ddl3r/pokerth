@@ -1077,7 +1077,10 @@ void gameLobbyDialogImpl::removePlayer(unsigned playerId, QString)
 	QTreeWidgetItemIterator it(treeWidget_connectedPlayers);
 	while (*it) {
 		if ((*it)->data(0, Qt::UserRole) == playerId) {
-			treeWidget_connectedPlayers->takeTopLevelItem(treeWidget_connectedPlayers->indexOfTopLevelItem(*it));
+			const int row = treeWidget_connectedPlayers->indexOfTopLevelItem(*it);
+			if (row >= 0) {
+				delete treeWidget_connectedPlayers->takeTopLevelItem(row);
+			}
 			break;
 		}
 		++it;

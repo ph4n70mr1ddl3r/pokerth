@@ -85,13 +85,11 @@ fi
 # Start the server
 if [ -x "$SERVER_BIN" ]; then
     echo "Starting server..."
-    # No cd; run binary from its location
-    cd "$BUILD_DIR" && "$SERVER_BIN" "$@"
-    echo "Server started."
+    # Run from the build directory so tls/server.crt resolves relative to it.
+    cd "$BUILD_DIR"
+    "$SERVER_BIN" "$@"
 else
     echo "Error: Server binary not found at $SERVER_BIN"
     echo "Build with: cmake --build ./build --target pokerth_official_server"
     exit 1
 fi
-
-echo "=== Done ==="

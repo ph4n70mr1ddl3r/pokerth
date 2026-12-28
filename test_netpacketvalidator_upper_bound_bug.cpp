@@ -21,8 +21,8 @@
 //
 // The fix
 // -------
-// Change the loop variable type from `int` to `size_t`:
-//     for (size_t i = 0; i < l.size(); i++) {
+// Change the loop variable type from `int` to `size_t` and cast l.size():
+//     for (size_t i = 0; i < static_cast<size_t>(l.size()); i++) {
 //
 // This test models the guard and also checks the real source file so the
 // regression cannot silently return.
@@ -129,8 +129,9 @@ int main()
     } else {
         std::ifstream f(path);
         const std::string src((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
-        const std::string good = "for (size_t i = 0; i < l.size(); i++)";
-        if (src.find(good) == std::string::npos) {
+        const std::string good = "for (size_t i = 0; i < static_cast<size_t>(l.size()); i++)";
+        const std::string bad = "for (int i = 0; i < l.size(); i++)";
+        if (src.find(good) == std::string::npos || src.find(bad) != std::string::npos) {
             std::printf("FAIL: source check: expected '%s' in %s\n", good.c_str(), path.c_str());
             ++failures;
         } else {

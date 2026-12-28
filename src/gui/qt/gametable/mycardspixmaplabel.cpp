@@ -33,7 +33,10 @@
 // using namespace std;
 
 MyCardsPixmapLabel::MyCardsPixmapLabel(QGroupBox* parent)
-	: QLabel(parent), myW(nullptr)
+	: QLabel(parent), myW(nullptr), frameOpacity(1.0), opacityRaiseInterval(0.0), flipCardsScaleIntervall(0.0),
+	  frameFlipCardsAction1Size(1.0), frameFlipCardsAction2Size(0.0), fadeOutTimer(nullptr), flipCardsTimer(nullptr),
+	  isFlipside(false), fadeOutAction(false), flipCardsAction1(false), flipCardsAction2(false), mousePress(false),
+	  fastFlipCardsFront(false)
 {
 
 	this->setMouseTracking(true);
@@ -115,7 +118,6 @@ void MyCardsPixmapLabel::startFlipCards(int speed, const QPixmap &frontPix, cons
 
 	stopFadeOut();
 
-	stopFlipCards = false;
 	isFlipside = false;
 
 	QLabel::setPixmap(frontPix);
@@ -152,7 +154,6 @@ void MyCardsPixmapLabel::stopFlipCardsAnimation()
 	flipCardsTimer->stop();
 	flipCardsAction1 = false;
 	flipCardsAction2 = false;
-	stopFlipCards = true;
 	update();
 }
 

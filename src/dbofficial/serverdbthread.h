@@ -104,7 +104,6 @@ private:
 	mutable boost::mutex m_isConnectedMutex;
 	bool m_isConnected;
 	std::atomic<bool> m_permanentError;
-	std::atomic<bool> m_previouslyConnected;
 };
 
 #endif

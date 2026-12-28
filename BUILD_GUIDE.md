@@ -11,6 +11,9 @@ sudo apt install -y \
     git \
     qt6-base-dev \
     qt6-base-dev-tools \
+    qt6-svg-dev \
+    qt6-websockets-dev \
+    qt6-declarative-dev \
     libqt6xml6 \
     libqt6sql6 \
     libboost-all-dev \
@@ -179,7 +182,7 @@ MSG: Successfully connected to database.
 
 ## 7. Run Clients
 
-**Terminal 3 - First Client (demo1/demo):**
+**Terminal 3 - First Client (demo1/demo1):**
 ```bash
 cd ~/pokerth
 ./run_client1.sh
@@ -243,7 +246,7 @@ ls -la ~/pokerth/build/bin/data/gfx/avatars/default/
 If empty, recreate:
 ```bash
 mkdir -p ~/pokerth/build/bin
-ln -sf ~/pokerth/build/share/pokerth/data ~/pokerth/build/bin/data
+ln -sfn ../share/pokerth/data ~/pokerth/build/bin/data
 ```
 
 ### "Cannot bind/listen on port"
@@ -307,7 +310,7 @@ mkdir -p ~/pokerth/build/share/pokerth
 cp -r ~/pokerth/tls/ ~/pokerth/build/
 cp -r ~/pokerth/data ~/pokerth/build/share/pokerth/
 mkdir -p ~/pokerth/build/bin
-ln -sf ~/pokerth/build/share/pokerth/data ~/pokerth/build/bin/data
+ln -sfn ../share/pokerth/data ~/pokerth/build/bin/data
 ./restart_server.sh
 
 tail -f ~/.pokerth/log-files/server_messages.log

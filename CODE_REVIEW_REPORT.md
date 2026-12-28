@@ -1,7 +1,7 @@
 # PokerTH Code Review Report
 
-**Date:** 2026-12-19
-**Revision:** 44
+**Date:** 2026-12-28
+**Revision:** 46
 **Reviewer:** AI Code Reviewer
 **Scope:** Full codebase (`src/` - 367 files, ~83K LOC) — incremental review from revision 35
 
@@ -1515,8 +1515,89 @@ These dead declarations add visual noise and could mislead maintainers about the
 |------|--------|----------|
 | `CMakeLists.txt` | Add 152 `add_executable()` + `target_compile_options()` + `add_test()` blocks for unregistered test sources | **NEW (Rev 45)** |
 
+## Revision 46 Changes
+
+### 124. `BIG_BLIND_BUTTON` Out-of-Scope Use in `preflopEngine()` (Correctness/Compile) - NEW
+
+**File:** `src/engine/local_engine/localplayer.cpp`
+**Severity:** High
+**Issue:** `static const int BIG_BLIND_BUTTON = BUTTON_BIG_BLIND;` was declared inside `LocalPlayer::action()`, but `preflopEngine()` referenced `BIG_BLIND_BUTTON` in seven comparisons (`myButton == BIG_BLIND_BUTTON`). The identifier is not visible in `preflopEngine()`, so the file cannot compile. `action()` also carried an unused `oldMySet`, an unused `bet`, and a leftover `bet` initialization block that could never affect anything.
+**Fix:** Replaced all `BIG_BLIND_BUTTON` uses with the existing `BUTTON_BIG_BLIND` enumerator from `game_defs.h` and removed the dead locals/block from `action()`.
+
+### 125. `Thread::Join()` Forgets a Timed-Out Thread (Correctness/Effectiveness) - NEW
+
+**File:** `src/core/thread.cpp`
+**Severity:** High
+**Issue:** On timeout, `Thread::Join()` detached the thread and cleared `m_threadObj`. Callers that retried (`Session::terminateNetworkClient()` calls `Join(NET_CLIENT_TERMINATE_TIMEOUT_MSEC)` and then `Join(THREAD_WAIT_INFINITE)` before resetting the client pointer) got a no-op second join because `m_threadObj` was already null, allowing the object to be destroyed while the detached thread was still running. The server shutdown poll (`JoinAll(false)` → `Join(0)`) likewise detached the lobby thread on its first poll and reported termination on the next poll while the thread could still be running.
+**Fix:** Keep `m_threadObj` intact when a timed wait times out; only join and clear it once the thread has actually terminated (with an exception-safe detach fallback if `join()` throws). The existing retry/poll callers now work as intended.
+
+### 126. 800x480 Player-Count Spinboxes Still Allowed 10 Players (Consistency/Correctness) - NEW
+
+**Files:** `src/gui/qt/gui_800x480/createinternetgamedialog_800x480.ui`, `settingsdialog_800x480.ui`, `createnetworkgamedialog_800x480.ui`, `newgamedialog_800x480.ui`
+**Severity:** Medium
+**Issue:** The desktop UI and the `NetPacketValidator`/`ServerGame::CheckSettings()` enforce a heads-up limit of `MAX_NUMBER_OF_PLAYERS == 2`, but the 800x480 UI variants still had player-count spinboxes with `maximum`/`value` of 10. Mobile builds could request 10-player games that the server rejects.
+**Fix:** Set `maximum` and `value` to 2 in all affected spinboxes so UI limits match the protocol/server limit.
+
+### 127. `load.cpp` Resolver Type Error and Hardcoded 10-Player Tables (Correctness/Completeness) - NEW
+
+**File:** `src/load.cpp`
+**Severity:** Medium
+**Issue:** `curEndpoint` was declared as `tcp::resolver::results_type` (a range) but assigned an iterator and dereferenced, which does not compile. The load tester also hardcoded 10 players per table (`numGames * 10`, `i % 10`, `maxNumPlayers = 10`) even though `MAX_NUMBER_OF_PLAYERS` is 2.
+**Fix:** Declare `curEndpoint` as `tcp::resolver::results_type::iterator`, simplify the endpoint probe loop, check the session `connect()` error, include `game_defs.h`, and replace all 10-player table arithmetic/limits with `MAX_NUMBER_OF_PLAYERS`.
+
+### 128. Manual Blinds Limit Constants and Item Leaks (Consistency/Correctness/Efficiency) - NEW
+
+**Files:** `src/game_defs.h`, `src/net/netpacketvalidator.cpp`, `src/net/servergame.cpp`, `src/net/netpacket.h`, `src/gui/qt/settingsdialog/manualblindsorderdialog/manualblindsorderdialogimpl.cpp`, `src/gui/qt/changecompleteblindsdialog/changecompleteblindsdialogimpl.cpp`, `src/gui/qt/gamelobbydialog/gamelobbydialogimpl.cpp`
+**Severity:** Medium
+**Issue:** The 30-blind limit was duplicated as magic numbers across the UI dialogs and validator; the dialog check used `== 30`, so a list somehow larger than 30 would still accept items. `QListWidget::takeItem()` transfers item ownership to the caller, but both blinds dialogs discarded the returned pointer (memory leak). `gamelobbyDialogImpl::removePlayer()` similarly discarded `takeTopLevelItem()`. `netpacket.h` also carried a stale commented-out block defining a duplicate `MAX_NUM_MANUAL_BLINDS`.
+**Fix:** Added `MAX_NUM_MANUAL_BLINDS` to `game_defs.h`, used it in both dialogs, `NetPacketValidator::ValidateGameInfo()`, and `ServerGame::CheckSettings()` (now also rejecting oversized lists); changed the dialog guard to `>=`; deleted items returned by `takeItem()`/`takeTopLevelItem()` (with a row guard); removed the stale commented block.
+
+### 129. Uninitialized and Dead GUI Widget Members (Correctness/Unambiguity) - NEW
+
+**Files:** `src/gui/qt/gametable/myavatarlabel.cpp`, `mytimeoutlabel.h/.cpp`, `mycardspixmaplabel.h/.cpp`
+**Severity:** Medium
+**Issue:** `MyAvatarLabel` left `myW`, `myContextMenuEnabled`, and `myId` uninitialized. `MyTimeoutLabel` left `myW` uninitialized, initialized members out of declaration order (`-Wreorder`), and kept an unused `timeOutAnimationKickOnTimer`. `MyCardsPixmapLabel` left its animation `qreal`s/bools uninitialized and kept a dead `stopFlipCards` flag.
+**Fix:** Initialize all members (matching declaration order), remove the dead timer/member and associated commented writes, and remove the dead flag. Also removed a duplicate `<core/avatarmanager.h>` include in `selectavatardialogimpl.cpp`.
+
+### 130. Config Missing-Key Logging Consistency and Dead DB State (Consistency) - NEW
+
+**Files:** `src/config/configfile.cpp`, `src/chatcleaner/cleanerconfig.cpp`, `src/dbofficial/serverdbthread.h/.cpp`
+**Severity:** Low
+**Issue:** Scalar config readers logged `LOG_ERROR` for missing keys, but list readers returned an empty list silently. `ServerDBThread::m_previouslyConnected` became unused after the retry change. The `configfile.cpp` `#else` branch had inconsistent indentation.
+**Fix:** Added missing-key `LOG_ERROR` logging to `ConfigFile` and `CleanerConfig` list readers, removed `m_previouslyConnected` and its assignments, and aligned the indentation/comment formatting.
+
+### 131. Stale Source Check in Validator Regression Test (Effectiveness) - NEW
+
+**File:** `test_netpacketvalidator_upper_bound_bug.cpp`
+**Severity:** Medium
+**Issue:** The test's source check required the literal `for (size_t i = 0; i < l.size(); i++)`, but the implementation intentionally uses `for (size_t i = 0; i < static_cast<size_t>(l.size()); i++)` to avoid a signed/unsigned comparison. The registered test therefore failed even though the actual fix was present.
+**Fix:** Updated the source guard to the current safer form and asserted that the old signed loop is absent; the test now passes.
+
+### 132. Documentation and Script Fixes (Unambiguity/Correctness) - NEW
+
+**Files:** `BUILD_GUIDE.md`, `GEMINI.md`, `AGENTS.md`, `restart_server.sh`, `src_create_release.sh`, `src/gui/qt/startwindow/startwindowimpl.cpp`
+**Severity:** Low
+**Issue:** `BUILD_GUIDE.md` omitted required Qt dev packages (`qt6-svg-dev`, `qt6-websockets-dev`, `qt6-declarative-dev`), used an absolute symlink target inconsistent with the relative `../share/pokerth/data` requirement, and listed the demo1 password as `demo` instead of `demo1`. `GEMINI.md` listed the unused Boost `filesystem` component. `AGENTS.md` omitted `qInfo()` from informational logging guidance. `restart_server.sh` had a stale "No cd" comment and misleading post-exit "Server started" output; `src_create_release.sh` had lost its `cd ..` before `tar` and deleted the tarball immediately after printing manual upload instructions. `startwindowimpl.cpp` used space-indented doc comments.
+**Fix:** Added the Qt packages, corrected the symlink/password/components/guidance, removed stale comments and misleading outputs, restored `cd ..` and kept the generated tarball, and aligned doc-comment indentation.
+
+**Files Modified This Revision**
+
+| File | Change | Revision |
+|------|--------|----------|
+| `src/engine/local_engine/localplayer.cpp` | Fix `BIG_BLIND_BUTTON` scope error; remove dead action locals/block | **NEW (Rev 46)** |
+| `src/core/thread.cpp` | Preserve thread handle on Join timeout; join/reset only on real termination | **NEW (Rev 46)** |
+| `src/gui/qt/gui_800x480/*.ui` | Set player-count maximum/value to 2 | **NEW (Rev 46)** |
+| `src/load.cpp` | Fix resolver iterator type, connect check, use `MAX_NUMBER_OF_PLAYERS` | **NEW (Rev 46)** |
+| `src/game_defs.h`, `src/net/netpacketvalidator.cpp`, `src/net/servergame.cpp`, `src/net/netpacket.h` | Shared manual-blinds limit; reject oversized lists; remove commented constants | **NEW (Rev 46)** |
+| `src/gui/qt/.../manualblindsorderdialogimpl.cpp`, `changecompleteblindsdialogimpl.cpp`, `gamelobbydialogimpl.cpp` | Fix count guard and item leaks; use constant | **NEW (Rev 46)** |
+| `src/gui/qt/gametable/myavatarlabel.cpp`, `mytimeoutlabel.*`, `mycardspixmaplabel.*` | Initialize members; remove dead members | **NEW (Rev 46)** |
+| `src/config/configfile.cpp`, `src/chatcleaner/cleanerconfig.cpp`, `src/dbofficial/serverdbthread.*` | Add missing-key logging; remove dead state; indentation | **NEW (Rev 46)** |
+| `src/gui/qt/settingsdialog/selectavatardialog/selectavatardialogimpl.cpp` | Remove duplicate include | **NEW (Rev 46)** |
+| `test_netpacketvalidator_upper_bound_bug.cpp` | Update stale source check | **NEW (Rev 46)** |
+| `BUILD_GUIDE.md`, `GEMINI.md`, `AGENTS.md`, `restart_server.sh`, `src_create_release.sh`, `startwindowimpl.cpp` | Doc/script/comment accuracy fixes | **NEW (Rev 46)** |
+
 ## Conclusion
 
-After 45 incremental code review revisions plus a post-review consistency audit, the codebase is consistent, complete, and correct. All identified high- and medium-severity issues have been resolved. Low-severity issues have been addressed where they impacted correctness or security; cosmetic issues in Qt widget hierarchies and C API bindings were intentionally left as-is per project guidelines.
+After 46 incremental code review revisions plus a post-review consistency audit, the codebase is consistent, complete, and correct. All identified high- and medium-severity issues from this pass have been resolved. Low-severity issues have been addressed where they impacted correctness or security; cosmetic issues in Qt widget hierarchies and C API bindings were intentionally left as-is per project guidelines.
 
 The repository is ready for production use.

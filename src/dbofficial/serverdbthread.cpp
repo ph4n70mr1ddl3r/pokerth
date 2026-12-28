@@ -78,7 +78,7 @@ struct DBConnectionData {
 };
 
 ServerDBThread::ServerDBThread(ServerDBCallback &cb, boost::shared_ptr<boost::asio::io_context> ioService)
-	: m_ioService(ioService), m_semaphore(0), m_callback(cb), m_isConnected(false), m_permanentError(false), m_previouslyConnected(false)
+	: m_ioService(ioService), m_semaphore(0), m_callback(cb), m_isConnected(false), m_permanentError(false)
 {
 	m_connData = boost::make_shared<DBConnectionData>();
 }
@@ -568,9 +568,8 @@ ServerDBThread::EstablishDBConnection()
 	if (!m_connData->conn.connect(
 				m_connData->database.c_str(), m_connData->host.c_str(), m_connData->user.c_str(), m_connData->pwd.c_str())) {
 		boost::asio::post(*m_ioService, [self = shared_from_this()]() { self->m_callback.ConnectFailed(self->m_connData->conn.error()); });
-		// Retry connection on first failure; do not mark as permanent error.
-	}
-	else {
+		// Transient connection failures are retried by the Main() loop.
+	} else {
 		m_connData->conn.set_option(m_connData->charsetOption.get());
 		mysqlpp::Query prepareNick = m_connData->conn.query();
 		/*
@@ -657,7 +656,6 @@ ServerDBThread::EstablishDBConnection()
 			m_permanentError = true;
 		} else {
 			boost::asio::post(*m_ioService, [self = shared_from_this()]() { self->m_callback.ConnectSuccess(); });
-			m_previouslyConnected = true;
 		}
 	}
 }

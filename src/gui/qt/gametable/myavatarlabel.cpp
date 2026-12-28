@@ -45,7 +45,8 @@
 using namespace std;
 
 MyAvatarLabel::MyAvatarLabel(QGroupBox* parent)
-	: QLabel(parent), voteRunning(false), transparent(false), myUniqueId(0), myPingState(1), myAvgPing(-1), myMinPing(-1), myMaxPing(-1)
+	: QLabel(parent), myW(nullptr), myContextMenuEnabled(false), voteRunning(false), transparent(false), myId(0), myUniqueId(0),
+	  myPingState(1), myAvgPing(-1), myMinPing(-1), myMaxPing(-1)
 {
 
 	myContextMenu = new QMenu(this);

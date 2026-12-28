@@ -37,6 +37,7 @@
 #include <gsasl.h>
 
 #include <core/loghelper.h>
+#include <game_defs.h>
 #include <sstream>
 #include <memory>
 #include <chrono>
@@ -173,22 +174,24 @@ main(int argc, char *argv[])
 		tcp::resolver resolver(ioService);
 		tcp::resolver::query query(server, port);
 		tcp::resolver::results_type endpoints = resolver.resolve(query);
-		boost::system::error_code error = boost::asio::error::host_not_found;
-		tcp::resolver::results_type curEndpoint;
+		tcp::resolver::results_type::iterator curEndpoint = endpoints.end();
 		// Probe each resolved endpoint with a fresh socket and keep the first
 		// reachable one for the actual session connections.
-		for (auto it = endpoints.begin(); it != endpoints.end() && error; ++it) {
+		for (auto it = endpoints.begin(); it != endpoints.end(); ++it) {
 			tcp::socket probeSocket(ioService);
-			probeSocket.connect(*it, error);
-			if (!error) {
+			boost::system::error_code probeError;
+			probeSocket.connect(*it, probeError);
+			if (!probeError) {
 				curEndpoint = it;
+				break;
 			}
 		}
 
-		if (error) {
+		if (curEndpoint == endpoints.end()) {
 			LOG_ERROR("Connect failed");
 			return 1;
 		}
+		boost::system::error_code error;
 
 		PokerTHMessage_t *msg = nullptr;
 		int errorCode = 0;
@@ -196,19 +199,24 @@ main(int argc, char *argv[])
 		size_t tmpOutSize = 0;
 		string nextGsaslMsg;
 		auto gameId = std::make_unique<unsigned[]>(numGames);
-		std::vector<std::unique_ptr<NetSession>> sessionArray(numGames * 10);
+		std::vector<std::unique_ptr<NetSession>> sessionArray(numGames * MAX_NUMBER_OF_PLAYERS);
 		constexpr int LOGINS_PER_LOOP = 50;
-		for (int t = 0; t < (numGames * 10) / LOGINS_PER_LOOP + 1; t++) {
+		for (int t = 0; t < (numGames * MAX_NUMBER_OF_PLAYERS) / LOGINS_PER_LOOP + 1; ++t) {
 			int startNum = t * LOGINS_PER_LOOP;
 			int endNum = (t + 1) * LOGINS_PER_LOOP;
-			if (endNum > numGames * 10) {
-				endNum = numGames * 10;
+			if (endNum > numGames * MAX_NUMBER_OF_PLAYERS) {
+				endNum = numGames * MAX_NUMBER_OF_PLAYERS;
 			}
 			for (int i = startNum; i < endNum; i++) {
 				sessionArray[i] = std::make_unique<NetSession>(ioService);
 				NetSession *session = sessionArray[i].get();
 
+				error.clear();
 				session->socket.connect(*curEndpoint, error);
+				if (error) {
+					LOG_ERROR("Connect failed: " << error.message());
+					return 1;
+				}
 
 				// Receive server information
 				msg = receiveMessage(session);
@@ -331,9 +339,9 @@ main(int argc, char *argv[])
 		}
 
 		for (int g = 0; g < numGames; g++) {
-			NetSession *session = sessionArray[g * 10].get();
+			NetSession *session = sessionArray[g * MAX_NUMBER_OF_PLAYERS].get();
 			if (!session) {
-				LOG_ERROR("Null session at index " << g * 10);
+				LOG_ERROR("Null session at index " << g * MAX_NUMBER_OF_PLAYERS);
 				return 1;
 			}
 			// Send create game
@@ -354,7 +362,7 @@ main(int argc, char *argv[])
 			JoinNewGame_t *joinNew = &netJoinGame->joinGameAction.choice.joinNewGame;
 			string tmpGameName("_loadtest_do_not_join_" + session->name);
 			joinNew->gameInfo.netGameType		= netGameType_normalGame;
-			joinNew->gameInfo.maxNumPlayers		= 10;
+			joinNew->gameInfo.maxNumPlayers		= MAX_NUMBER_OF_PLAYERS;
 			joinNew->gameInfo.raiseIntervalMode.present	= raiseIntervalMode_PR_raiseEveryHands;
 			joinNew->gameInfo.raiseIntervalMode.choice.raiseEveryHands = 1;
 			joinNew->gameInfo.endRaiseMode		= endRaiseMode_keepLastBlind;
@@ -393,19 +401,19 @@ main(int argc, char *argv[])
 			ASN_STRUCT_FREE(asn_DEF_PokerTHMessage, msg);
 		}
 
-		for (int t = 0; t < (numGames * 10) / LOGINS_PER_LOOP + 1; t++) {
+		for (int t = 0; t < (numGames * MAX_NUMBER_OF_PLAYERS) / LOGINS_PER_LOOP + 1; ++t) {
 			int startNum = t * LOGINS_PER_LOOP;
 			int endNum = (t + 1) * LOGINS_PER_LOOP;
-			if (endNum > numGames * 10) {
-				endNum = numGames * 10;
+			if (endNum > numGames * MAX_NUMBER_OF_PLAYERS) {
+				endNum = numGames * MAX_NUMBER_OF_PLAYERS;
 			}
 			for (int i = startNum; i < endNum; i++) {
-				if (i % 10 == 0) {
+				if (i % MAX_NUMBER_OF_PLAYERS == 0) {
 					continue;
 				}
 				NetSession *session = sessionArray[i].get();
 
-				LOG_ERROR("Player " << session->name << " joining game " << (i / 10)+1);
+				LOG_ERROR("Player " << session->name << " joining game " << (i / MAX_NUMBER_OF_PLAYERS)+1);
 				msg = static_cast<PokerTHMessage_t*>(calloc(1, sizeof(PokerTHMessage_t)));
 				if (!msg) {
 					LOG_ERROR("Failed to allocate join game request message");
@@ -420,7 +428,7 @@ main(int argc, char *argv[])
 											tmpGamePassword.length());
 				netJoinGame->joinGameAction.present = joinGameAction_PR_joinExistingGame;
 				JoinExistingGame_t *joinExisting = &netJoinGame->joinGameAction.choice.joinExistingGame;
-				joinExisting->gameId = gameId[i / 10];
+				joinExisting->gameId = gameId[i / MAX_NUMBER_OF_PLAYERS];
 				if (!sendMessage(session, msg)) {
 					LOG_ERROR("Join game failed");
 					return 1;
@@ -428,7 +436,7 @@ main(int argc, char *argv[])
 				msg = nullptr;
 			}
 			for (int i = startNum; i < endNum; i++) {
-				if (i % 10 == 0) {
+				if (i % MAX_NUMBER_OF_PLAYERS == 0) {
 					continue;
 				}
 				NetSession *session = sessionArray[i].get();
@@ -455,7 +463,7 @@ main(int argc, char *argv[])
 		}
 		bool terminated = false;
 		while (!terminated) {
-			for (int i = 0; i < numGames * 10; i++) {
+			for (int i = 0; i < numGames * MAX_NUMBER_OF_PLAYERS; i++) {
 				NetSession *session = sessionArray[i].get();
 
 				size_t bytes_readable = session->socket.available();

@@ -119,7 +119,6 @@ private:
 	bool fadeOutAction;
 	bool flipCardsAction1;
 	bool flipCardsAction2;
-	bool stopFlipCards;
 
 	bool mousePress;
 	bool fastFlipCardsFront;

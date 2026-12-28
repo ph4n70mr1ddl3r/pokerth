@@ -1332,7 +1332,8 @@ ServerGame::CheckSettings(const GameData &data, const string &password, ServerMo
 	if (data.raiseIntervalMode == RAISE_ON_MINUTES && data.raiseSmallBlindEveryMinutesValue < 1) {
 		retVal = false;
 	}
-	if (data.raiseMode == MANUAL_BLINDS_ORDER && data.manualBlindsList.empty()) {
+	if (data.raiseMode == MANUAL_BLINDS_ORDER
+			&& (data.manualBlindsList.empty() || data.manualBlindsList.size() > static_cast<size_t>(MAX_NUM_MANUAL_BLINDS))) {
 		retVal = false;
 	}
 	if (data.afterManualBlindsMode == AFTERMB_RAISE_ABOUT && data.afterMBAlwaysRaiseValue < 1) {

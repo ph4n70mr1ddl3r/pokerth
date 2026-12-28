@@ -117,7 +117,6 @@ Thread::Join(unsigned msecTimeout)
 		if (!m_threadObj)
 			return true;
 		threadToJoin = m_threadObj;
-		m_threadObj.reset();
 	}
 
 	bool tmpIsTerminated;
@@ -131,10 +130,21 @@ Thread::Join(unsigned msecTimeout)
 	}
 
 	if (tmpIsTerminated) {
-		if (threadToJoin)
-			threadToJoin->join();
-	} else if (threadToJoin) {
-		threadToJoin->detach();
+		if (threadToJoin) {
+			try {
+				threadToJoin->join();
+			} catch (...) {
+				LOG_ERROR("Exception in thread join");
+				try {
+					threadToJoin->detach();
+				} catch (...) {
+					LOG_ERROR("Exception in thread detach");
+				}
+			}
+		}
+		boost::mutex::scoped_lock lock(m_threadObjMutex);
+		if (m_threadObj == threadToJoin)
+			m_threadObj.reset();
 	}
 
 	return tmpIsTerminated;

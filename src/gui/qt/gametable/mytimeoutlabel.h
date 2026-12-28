@@ -70,7 +70,6 @@ private:
 
 	gameTableImpl *myW;
 	QTimer *timeOutAnimationTimer;
-	QTimer *timeOutAnimationKickOnTimer;
 
 // 	boost::shared_ptr<SDLPlayer> mySDLPlayer;
 

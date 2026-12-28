@@ -553,6 +553,7 @@ list<string> CleanerConfig::readConfigStringList(string varName) const
 
 	size_t i;
 	list<string> tempStringList;
+	bool found = false;
 
 	for (i = 0; i < configBufferList.size(); i++)
 	{
@@ -560,7 +561,12 @@ list<string> CleanerConfig::readConfigStringList(string varName) const
 		if (configBufferList[i].name == varName)
 		{
 			tempStringList = configBufferList[i].defaultListValue;
+			found = true;
 		}
+	}
+
+	if (!found) {
+		LOG_ERROR("CleanerConfig::readConfigStringList: variable not found: " << varName);
 	}
 
 	return tempStringList;
@@ -572,6 +578,7 @@ list<int> CleanerConfig::readConfigIntList(string varName) const
 	size_t i;
 	list<string> tempStringList;
 	list<int> tempIntList;
+	bool found = false;
 
 	for (i = 0; i < configBufferList.size(); i++)
 	{
@@ -579,7 +586,12 @@ list<int> CleanerConfig::readConfigIntList(string varName) const
 		if (configBufferList[i].name == varName)
 		{
 			tempStringList = configBufferList[i].defaultListValue;
+			found = true;
 		}
+	}
+
+	if (!found) {
+		LOG_ERROR("CleanerConfig::readConfigIntList: variable not found: " << varName);
 	}
 
 	istringstream isst;
