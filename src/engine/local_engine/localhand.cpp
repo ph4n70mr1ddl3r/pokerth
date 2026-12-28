@@ -83,8 +83,8 @@ LocalHand::LocalHand(boost::shared_ptr<EngineFactory> f, GuiInterface *g, boost:
 	for(it=activePlayerList->begin(); it!=activePlayerList->end(); ++it, k++) {
 
 		// Bounds check: ensure card array indices are in range.
-		// k is bounded by activePlayerList->size() (max MAX_NUMBER_OF_PLAYERS),
-		// so max card index is 2*(size-1)+1+5, well within NumCards (52).
+		// k is bounded by activePlayerList->size(), so max card index is
+		// well within NumCards (52).
 		if (k >= activePlayerList->size() || 2*k+1+5 >= (size_t)NumCards) {
 			throw LocalException(__FILE__, __LINE__, ERR_SEAT_NOT_FOUND);
 		}
@@ -184,7 +184,7 @@ void LocalHand::assignButtons()
 		throw LocalException(__FILE__, __LINE__, ERR_SEAT_NOT_FOUND);
 	}
 
-	for(i=0; i<seatsList->size(); i++) {
+	for(i=0; i<static_cast<int>(seatsList->size()); i++) {
 
 		++dealerPositionIt;
 		if(dealerPositionIt == seatsList->end()) dealerPositionIt = seatsList->begin();

@@ -34,6 +34,7 @@
 #include <core/loghelper.h>
 #include <third_party/protobuf/chatcleaner.pb.h>
 #include <tools.h>
+#include <limits>
 
 #include <sstream>
 
@@ -295,7 +296,7 @@ void
 ChatCleanerManager::SendMessageToServer(ChatCleanerMessage &msg)
 {
 	size_t rawSize = msg.ByteSizeLong();
-	if (rawSize > MAX_CLEANER_PACKET_SIZE) {
+	if (rawSize > MAX_CLEANER_PACKET_SIZE || rawSize > std::numeric_limits<uint32_t>::max()) {
 		LOG_ERROR("Chat cleaner send packet too large: " << rawSize);
 		return;
 	}
