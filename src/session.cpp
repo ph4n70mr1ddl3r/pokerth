@@ -357,8 +357,7 @@ void Session::terminateNetworkServer()
 	if (!myNetServer)
 		return; // already terminated
 	myNetServer->SignalTerminationAll();
-	if (!myNetServer->JoinAll(true))
-		myNetServer->JoinAll(true);
+	myNetServer->JoinAll(true);
 	myNetServer.reset();
 #endif
 }

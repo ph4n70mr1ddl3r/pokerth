@@ -209,7 +209,8 @@ void ChatTools::clearChat()
 void ChatTools::checkInputLength(QString string)
 {
 
-	if(myLineEdit && string.toUtf8().length() > 120) myLineEdit->setMaxLength(string.length());
+	constexpr int MAX_CHAT_LENGTH = 120;
+	if(myLineEdit && string.toUtf8().length() > MAX_CHAT_LENGTH) myLineEdit->setMaxLength(string.length());
 }
 
 void ChatTools::fillChatLinesHistory(QString fillString)

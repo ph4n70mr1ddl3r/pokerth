@@ -128,6 +128,7 @@ int main(int argc, char *argv[])
 #ifdef _MSC_VER
 #ifdef _DEBUG
 #define _CRTDBG_MAP_ALLOC
+#include <curl/curl.h>
 #include <crtdbg.h>
 
 #define ENABLE_LEAK_CHECK() \
@@ -153,6 +154,9 @@ int main( int argc, char **argv )
     //_CrtSetBreakAlloc(49937);
     socket_startup();
     curl_global_init(CURL_GLOBAL_NOTHING);
+    struct CurlGlobalCleanup {
+        ~CurlGlobalCleanup() { curl_global_cleanup(); }
+    };
 
 #ifdef __APPLE__
 	// The following needs to be done before the application is created, otherwise loading platforms plugin fails.
@@ -175,12 +179,21 @@ int main( int argc, char **argv )
     QLockFile lockFile(lockPath);
     lockFile.setStaleLockTime(30000);
     if (!lockFile.tryLock()) {
+        curl_global_cleanup();
+        socket_cleanup();
         return 0;
     }
 #endif
 
 	//create defaultconfig
-	auto myConfig = std::make_unique<ConfigFile>(argv[0], false);
+	std::unique_ptr<ConfigFile> myConfig;
+	try {
+		myConfig = std::make_unique<ConfigFile>(argv[0], false);
+	} catch (...) {
+		curl_global_cleanup();
+		socket_cleanup();
+		throw;
+	}
 	auto myLog = std::make_unique<Log>(myConfig.get());
 
 	// set PlastiqueStyle even for mac-version to prevent artefacts on styled widgets
@@ -277,7 +290,6 @@ int main( int argc, char **argv )
 	// a.setActivationWindow(&mainWin, true);
 #endif
 	int retVal = a.exec();
-	curl_global_cleanup();
 	socket_cleanup();
 	return retVal;
 }

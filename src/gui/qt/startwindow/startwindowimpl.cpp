@@ -248,8 +248,8 @@ void startWindowImpl::callGameLobbyDialog()
 void startWindowImpl::joinGameLobby()
 {
 
-	// Stop local game.
-	myGuiInterface->getMyW()->stopTimer();
+	if (myGuiInterface && myGuiInterface->getMyW())
+		myGuiInterface->getMyW()->stopTimer();
 
 	mySession->terminateNetworkClient();
 

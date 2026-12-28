@@ -96,7 +96,12 @@ receiveMessage(NetSession *session)
 				LOG_ERROR("Receive buffer too small for message");
 				return nullptr;
 			}
-			session->recBufPos += session->socket.receive(boost::asio::buffer(session->recBuf.c_array() + session->recBufPos, BUF_SIZE - session->recBufPos));
+			std::size_t n = session->socket.receive(boost::asio::buffer(session->recBuf.c_array() + session->recBufPos, BUF_SIZE - session->recBufPos));
+			if (n == 0) {
+				LOG_ERROR("EOF on socket while receiving message");
+				return nullptr;
+			}
+			session->recBufPos += n;
 		}
 	} while (msg == nullptr);
 	return msg;
