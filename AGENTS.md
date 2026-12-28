@@ -62,7 +62,7 @@ ln -sfn ../share/pokerth/data ./build/bin/data
 
 **Tests:** CTest-based test suite in `CMakeLists.txt` (enable_testing + `add_test`). Build individual test targets with `cmake --build ./build --target pokerth_test_<name>` or run all with `ctest --output-on-failure --test-dir ./build`. Manual testing via client/server instances is still recommended for GUI/server behavior.
 
-**Linting:** No dedicated linting tools (clang-tidy, cpplint, etc.) are currently configured. Compiler warnings (`-Wall -Wextra`) are enabled for **all** compile targets via CMake (libraries, server, client, chat cleaner, and tests), so no targets lack warning coverage. Manual code review is still recommended for deeper analysis.
+**Linting:** No dedicated linting tools (clang-tidy, cpplint, etc.) are currently configured. Compiler warnings (`-Wall -Wextra`) are enabled for **all** compile targets via CMake (libraries, server, client, chat cleaner, and tests) – as verified against `CMakeLists.txt` and sub‑directories (`pokerth_lib`, `pokerth_dbofficial`, `pokerth_db`, `pokerth_protocol`, `pokerth_official_server`, `pokerth_chatcleaner`, `pokerth_client`, and all test targets) – so no targets lack warning coverage. Manual code review is still recommended for deeper analysis.
 
 ## Code Style Guidelines
 
@@ -172,7 +172,7 @@ All source files must include the AGPL header:
 - **Avatar directory missing**: Ensure the data symlink (`./build/bin/data`) points to the `data` directory and that the `data` directory contains the avatar files before starting the server.
 - **Port in use**: If the server fails to start because the port is already bound, stop any existing instance (e.g., by checking the PID file or running `./restart_server.sh`) before restarting.
 - **Database**: MariaDB/MySQL must be running and the schema initialized; refer to BUILD_GUIDE.md for details.
-- **.gitignore**: Add `build/`, `*.o`, `*.obj`, and `*.exe` to `.gitignore` to avoid committing build artifacts.
+- **.gitignore**: The required patterns are already present: `build*/` (covers `build/`), `*.o`, `*.obj`, and `*.exe`. Do not commit build artifacts.
 
 ## Additional Recommendations
 - `-Wall -Wextra` are already passed to all compile targets (libraries, server, client, chat cleaner, tests) via CMake; no change needed.
