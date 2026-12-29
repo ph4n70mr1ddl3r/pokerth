@@ -184,7 +184,7 @@ void LocalHand::assignButtons()
 		throw LocalException(__FILE__, __LINE__, ERR_SEAT_NOT_FOUND);
 	}
 
-	for(i=0; i<static_cast<int>(seatsList->size()); i++) {
+	for(i=0; i<seatsList->size(); i++) {
 
 		++dealerPositionIt;
 		if(dealerPositionIt == seatsList->end()) dealerPositionIt = seatsList->begin();
@@ -341,7 +341,7 @@ void LocalHand::switchRounds()
 
 			for(it_c=runningPlayerList->begin(); it_c!=runningPlayerList->end(); ++it_c) {
 
-				if((*it_c)->getMySet() >= myBeRo[currentRound]->getHighestSet()) {
+				if((*it_c)->getMySet() >= getCurrentBeRo()->getHighestSet()) {
 					allInCondition = true;
 					myBoard->setAllInCondition(true);
 				}
@@ -350,9 +350,9 @@ void LocalHand::switchRounds()
 
 			// exception
 			// no.1: if in first Preflop Round next player is small blind and only all-in-big-blind with less than smallblind amount and other all-in players with less than small blind are nonfold too -> preflop is over
-			PlayerListConstIterator smallBlindIt_c = getRunningPlayerIt(myBeRo[currentRound]->getSmallBlindPositionId());
-			PlayerListConstIterator bigBlindIt_c = getActivePlayerIt(myBeRo[currentRound]->getBigBlindPositionId());
-			if(smallBlindIt_c!=runningPlayerList->end() &&  bigBlindIt_c!=activePlayerList->end() && currentRound == GAME_STATE_PREFLOP && myBeRo[currentRound]->getFirstRound()) {
+			PlayerListConstIterator smallBlindIt_c = getRunningPlayerIt(getCurrentBeRo()->getSmallBlindPositionId());
+			PlayerListConstIterator bigBlindIt_c = getActivePlayerIt(getCurrentBeRo()->getBigBlindPositionId());
+			if(smallBlindIt_c!=runningPlayerList->end() &&  bigBlindIt_c!=activePlayerList->end() && currentRound == GAME_STATE_PREFLOP && getCurrentBeRo()->getFirstRound()) {
 				// determine player who are all in with less than small blind amount
 				int tempCounter = 0;
 				for(it_c=activePlayerList->begin(); it_c!=activePlayerList->end(); ++it_c) {

@@ -59,8 +59,8 @@
 // to show the fix does not affect it.
 //
 // Compile:
-//   g++ -O2 -std=c++23 -o /tmp/test_turn_river_bet_missing_cash_deduction \
-//       test_turn_river_bet_missing_cash_deduction.cpp && \
+//   g++ -O2 -std=c++23 -o /tmp/test_turn_river_bet_missing_cash_deduction
+//       test_turn_river_bet_missing_cash_deduction.cpp
 //   /tmp/test_turn_river_bet_missing_cash_deduction
 
 #include <cstdio>

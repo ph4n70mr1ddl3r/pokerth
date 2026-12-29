@@ -40,6 +40,7 @@
 #include <db/serverdbnoaction.h>
 #include <db/serverdbgeneric.h>
 #include <game.h>
+#include <game_defs.h>
 #include <localenginefactory.h>
 #include <tools.h>
 #include <configfile.h>
@@ -97,6 +98,17 @@ ServerGame::Exit()
 	m_voteKickTimer.cancel();
 	m_stateTimer1.cancel();
 	m_stateTimer2.cancel();
+	// If the game is removed while still running (e.g. admin remove or all
+	// players gone), finish it so results are stored and the game object is
+	// released. InternalEndGame() has already cleared m_game on normal completion.
+	bool hasRunningGame = false;
+	{
+		boost::mutex::scoped_lock lock(m_gameMutex);
+		hasRunningGame = (m_game != nullptr);
+	}
+	if (hasRunningGame) {
+		InternalEndGame();
+	}
 	// Skip SetState if already in Final state (RemoveAllSessions sets it first)
 	{
 		boost::mutex::scoped_lock lock(m_curStateMutex);
@@ -332,7 +344,7 @@ ServerGame::InternalStartGame()
 		if (GetGameData().gameType == GAME_TYPE_RANKING)
 			m_database = GetLobbyThread().GetDatabase();
 		else if (m_creatorPlayerDBId != 0)
-			m_database = boost::make_shared<ServerDBGeneric>(*GetLobbyThread()->GetInternalServerCallback(), GetLobbyThread()->GetIOService());
+			m_database = boost::make_shared<ServerDBGeneric>(GetLobbyThread().GetInternalServerCallback(), GetLobbyThread().GetIOServicePtr());
 		else
 			m_database = boost::make_shared<ServerDBNoAction>();
 
@@ -1332,9 +1344,18 @@ ServerGame::CheckSettings(const GameData &data, const string &password, ServerMo
 	if (data.raiseIntervalMode == RAISE_ON_MINUTES && data.raiseSmallBlindEveryMinutesValue < 1) {
 		retVal = false;
 	}
-	if (data.raiseMode == MANUAL_BLINDS_ORDER
-			&& (data.manualBlindsList.empty() || data.manualBlindsList.size() > static_cast<size_t>(MAX_NUM_MANUAL_BLINDS))) {
-		retVal = false;
+	if (data.raiseMode == MANUAL_BLINDS_ORDER) {
+		if (data.manualBlindsList.empty()
+				|| data.manualBlindsList.size() > static_cast<size_t>(MAX_NUM_MANUAL_BLINDS)) {
+			retVal = false;
+		} else {
+			for (int blind : data.manualBlindsList) {
+				if (blind < 1 || blind > 1000000) {
+					retVal = false;
+					break;
+				}
+			}
+		}
 	}
 	if (data.afterManualBlindsMode == AFTERMB_RAISE_ABOUT && data.afterMBAlwaysRaiseValue < 1) {
 		retVal = false;

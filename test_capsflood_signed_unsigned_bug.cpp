@@ -15,7 +15,6 @@
 
 int main()
 {
-    int failures = 0;
     printf("Testing capfloodcheck.cpp signed/unsigned comparison fix\n\n");
 
     bool allPassed = true;

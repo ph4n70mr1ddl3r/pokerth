@@ -218,6 +218,7 @@ ConfigFile::ConfigFile(char *argv0, bool readonly) : noWriteAccess(readonly)
 	configList.push_back(ConfigInfo("DontHideAvatarsOfIgnored", CONFIG_TYPE_INT, "0"));
 	configList.push_back(ConfigInfo("DisableChatEmoticons", CONFIG_TYPE_INT, "0"));
 	configList.push_back(ConfigInfo("AntiPeekMode", CONFIG_TYPE_INT, "0"));
+	configList.push_back(ConfigInfo("EngineVersion", CONFIG_TYPE_INT, "0")); // 0 = legacy AI engine, non-zero = "*3" AI engine
 	configList.push_back(ConfigInfo("AlternateFKeysUserActionMode", CONFIG_TYPE_INT, "0"));
 	configList.push_back(ConfigInfo("EnableBetInputFocusSwitch", CONFIG_TYPE_INT, "0"));
 	configList.push_back(ConfigInfo("FlipsideTux", CONFIG_TYPE_INT, "1"));
@@ -857,6 +858,8 @@ void ConfigFile::writeConfigInt(string varName, int varCont)
 	if (it != configIndexMap.end()) {
 		intToString << varCont;
 		configBufferList[it->second].defaultValue = intToString.str();
+	} else {
+		LOG_ERROR("Config key not found: " << varName);
 	}
 }
 
@@ -879,6 +882,8 @@ void ConfigFile::writeConfigIntList(string varName, list<int> varCont)
 		}
 
 		configBufferList[it->second].defaultListValue = stringList;
+	} else {
+		LOG_ERROR("Config key not found: " << varName);
 	}
 }
 
@@ -889,6 +894,8 @@ void ConfigFile::writeConfigString(string varName, string varCont)
 	auto it = configIndexMap.find(varName);
 	if (it != configIndexMap.end()) {
 		configBufferList[it->second].defaultValue = varCont;
+	} else {
+		LOG_ERROR("Config key not found: " << varName);
 	}
 }
 
@@ -899,6 +906,8 @@ void ConfigFile::writeConfigStringList(string varName, list<string> varCont)
 	auto it = configIndexMap.find(varName);
 	if (it != configIndexMap.end()) {
 		configBufferList[it->second].defaultListValue = varCont;
+	} else {
+		LOG_ERROR("Config key not found: " << varName);
 	}
 }
 

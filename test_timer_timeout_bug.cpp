@@ -52,7 +52,7 @@ struct MockSessionManager {
 // Simulate the OLD (buggy) TimerTimeout behavior
 // Old code: calls DoStart() but does NOT explicitly report successful start
 // The TODO 'report successful start! -> new callback?!' indicates this was unclear
-static void TimerTimeout_Buggy(MockServerGame& server, MockSessionManager& sessionMgr) {
+static void TimerTimeout_Buggy(MockServerGame& /*server*/, MockSessionManager& sessionMgr) {
     // On timeout: start anyway
     sessionMgr.ResetAllReadyFlags();
     // TODO: report successful start! -> new callback?!
@@ -63,7 +63,7 @@ static void TimerTimeout_Buggy(MockServerGame& server, MockSessionManager& sessi
 
 // Simulate the NEW (fixed) TimerTimeout behavior
 // New code: calls DoStart() AND explicitly reports successful start
-static void TimerTimeout_Fixed(MockServerGame& server, MockSessionManager& sessionMgr) {
+static void TimerTimeout_Fixed(MockServerGame& /*server*/, MockSessionManager& sessionMgr) {
     // On timeout: start anyway
     sessionMgr.ResetAllReadyFlags();
     // FIX: report successful start
@@ -73,7 +73,7 @@ static void TimerTimeout_Fixed(MockServerGame& server, MockSessionManager& sessi
 
 // Simulate the NEW (fixed) TimerTimeout with GameStartInitialMessage
 // New code: sends GameStartInitialMessage AND reports successful start
-static void TimerTimeout_FixedWithMessage(MockServerGame& server, MockSessionManager& sessionMgr) {
+static void TimerTimeout_FixedWithMessage(MockServerGame& /*server*/, MockSessionManager& sessionMgr) {
     // On timeout: start anyway
     sessionMgr.ResetAllReadyFlags();
     // FIX: send GameStartInitialMessage to report successful start

@@ -82,8 +82,6 @@ static void runFixedTest(const char* name, MockLocalPlayer& p, int cashBefore, i
 
 int main()
 {
-    int failures = 0;
-
     printf("Testing PLAYER_ACTION_BET myCash/mySet update bug in action():\n\n");
 
     // Track which scenarios passed

@@ -46,7 +46,7 @@ enum ConfigType { CONFIG_TYPE_INT, CONFIG_TYPE_STRING, CONFIG_TYPE_INT_LIST, CON
 
 // Revision number of the configuration defaults. Bump this whenever the list
 // of config keys/semantics changes so that existing user configs are migrated.
-inline constexpr int CONFIG_REVISION = 104;
+inline constexpr int CONFIG_REVISION = 105;
 
 #ifndef _CISTRUCT_H
 #define _CISTRUCT_H

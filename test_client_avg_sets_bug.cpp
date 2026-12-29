@@ -45,7 +45,7 @@ static int getMyAverageSets_buggy(const MockClientPlayer& p) {
 }
 
 // New (fixed) ClientPlayer::getMyAverageSets - divides by count
-static int getMyAverageSets_fixed(const MockClientPlayer& p) {
+[[maybe_unused]] static int getMyAverageSets_fixed(const MockClientPlayer& p) {
     return (p.myAverageSets[0]+p.myAverageSets[1]+p.myAverageSets[2]+p.myAverageSets[3])/
            (p.myAverageSetsCount > 0 ? p.myAverageSetsCount : 4);
 }
@@ -59,7 +59,6 @@ int main()
     // --- Scenario 1: After 0 calls to setMyAverageSets ---
     printf("--- Scenario 1 (0 calls, all sets = 0) ---\n");
     MockClientPlayer p1;
-    int avg1_buggy = getMyAverageSets_buggy(p1);
     int avg1_fixed = p1.getMyAverageSets();  // calls the fixed version
     printf("  getMyAverageSets(): %d (expected 0)\n", avg1_fixed);
     if (avg1_fixed != 0) {
@@ -78,7 +77,7 @@ int main()
     printf("  getMyAverageSets(): %d (expected 10, old buggy would be 2)\n", avg2_fixed);
     // With the fix: count=1, so divide by 1 -> 10
     // With the bug: always divide by 4 -> (10+0+0+0)/4 = 2
-    if (avg2_fixed == 10) {
+    if (avg2_fixed == 10 && avg2_buggy == 2) {
         printf("  PASS: fixed version correctly divides by count=1\n");
     } else {
         printf("  FAIL: expected 10, got %d\n", avg2_fixed);
@@ -95,7 +94,7 @@ int main()
     printf("  getMyAverageSets(): %d (expected 15, old buggy would be 7)\n", avg3_fixed);
     // With the fix: count=2, so divide by 2 -> (0+0+10+20)/2 = 15
     // With the bug: always divide by 4 -> (0+0+10+20)/4 = 7
-    if (avg3_fixed == 15) {
+    if (avg3_fixed == 15 && avg3_buggy == 7) {
         printf("  PASS: fixed version correctly divides by count=2\n");
     } else {
         printf("  FAIL: expected 15, got %d\n", avg3_fixed);
@@ -113,7 +112,7 @@ int main()
     printf("  getMyAverageSets(): %d (expected 20, old buggy would be 15)\n", avg4_fixed);
     // With the fix: count=3, so divide by 3 -> (0+10+20+30)/3 = 20
     // With the bug: always divide by 4 -> (0+10+20+30)/4 = 15
-    if (avg4_fixed == 20) {
+    if (avg4_fixed == 20 && avg4_buggy == 15) {
         printf("  PASS: fixed version correctly divides by count=3\n");
     } else {
         printf("  FAIL: expected 20, got %d\n", avg4_fixed);
@@ -135,7 +134,7 @@ int main()
     // With the fix: count=4 (capped), so divide by 4 -> (20+30+40+50)/4 = 35
     // With the bug: always divide by 4 -> (20+30+40+50)/4 = 35
     // Both give the same result when count reaches 4
-    if (avg5_fixed == 35) {
+    if (avg5_fixed == 35 && avg5_buggy == 35) {
         printf("  PASS: fixed version correctly divides by count=4\n");
     } else {
         printf("  FAIL: expected 35, got %d\n", avg5_fixed);

@@ -68,7 +68,7 @@ static void currentImplementation(MockPlayer& p, int betValue, int tempCash) {
 }
 
 // Simulate the FIXED gameTableImpl::mySet() - remove redundant setMyCash
-static void fixedImplementation(MockPlayer& p, int betValue, int tempCash) {
+static void fixedImplementation(MockPlayer& p, int betValue, int /*tempCash*/) {
     p.setMySet(betValue);  // setMySet handles both mySet and myCash correctly
     // NO redundant setMyCash call
 }
@@ -82,7 +82,6 @@ int main()
     // --- Scenario 1: Normal bet (betValue < tempCash) ---
     printf("--- Scenario 1: Normal bet (betValue=20, tempCash=100) ---\n");
     MockPlayer p1;
-    int cashBefore1 = p1.getMyCash();
 
     printf("  Before: myCash = %d, mySet = %d\n", p1.getMyCash(), p1.getMySet());
 

@@ -54,14 +54,13 @@ struct HandInterface {
 
 // Mock Config
 struct MockConfig {
-    int readConfigInt(const char* key) { return 0; } // EngineVersion=0
+    int readConfigInt(const char* /*key*/) { return 0; } // EngineVersion=0
 };
 
 // Simulate the OLD (buggy) action() behavior - EngineVersion=0
 // Old code: calls preflopEngine() but does NOT update myLastRelativeSet
-static void action_Buggy(PlayerInterface& player) {
+static void action_Buggy(PlayerInterface& /*player*/) {
     // BUG: preflopEngine() called but myLastRelativeSet NOT updated
-    int oldSet = player.mySet;
     // preflopEngine() would modify mySet but myLastRelativeSet is NOT updated
     // myLastRelativeSet retains its previous value - BUG!
     printf("  Buggy: preflopEngine() called, myLastRelativeSet NOT updated (stale value)\n");

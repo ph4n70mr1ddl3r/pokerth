@@ -48,6 +48,7 @@
 #define MAX_FILE_DATA_SIZE			256
 #define MAX_PACKET_SIZE				384
 #define MAX_CHAT_TEXT_SIZE			128
+#define MAX_SERVER_PASSWORD_SIZE	128
 
 // This is just a wrapper class for the protocol buffer.
 class NetPacket

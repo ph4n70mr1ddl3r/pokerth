@@ -36,7 +36,7 @@ static int processFixed(MockLocalPlayer& p) {
 }
 
 // Simulate the OLD (buggy) PLAYER_ACTION_BET case - uses bet (undeclared)
-static int processBuggy(MockLocalPlayer& p) {
+[[maybe_unused]] static int processBuggy(MockLocalPlayer& p) {
     // mySet is set to bet amount
     p.mySet = 30;
 

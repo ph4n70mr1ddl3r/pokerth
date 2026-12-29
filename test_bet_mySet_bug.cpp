@@ -75,8 +75,6 @@ static void runFixedTest(const char* name, MockLocalPlayer& p, int cashBefore, i
 
 int main()
 {
-    int failures = 0;
-
     printf("Testing myCash/mySet update bug in flopEngine3/turnEngine3/riverEngine3:\n\n");
 
     // Track which scenarios passed

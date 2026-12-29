@@ -35,7 +35,7 @@ struct MockLocalPlayer {
 };
 
 // Buggy action() PLAYER_ACTION_CALL all-in: mySet += myCash (adds to current mySet)
-static void actionCallAllInBuggy(MockLocalPlayer& p, int oldMySet, int toCall, int myCash) {
+static void actionCallAllInBuggy(MockLocalPlayer& p, int /*oldMySet*/, int toCall, int myCash) {
     if (toCall > myCash) {
         // All-in: can't cover full call
         p.setMySet(p.getMySet() + myCash);  // BUG: adds to current mySet

@@ -24,7 +24,7 @@ struct BeRoInterface
 
 // Mock LocalException for test purposes
 struct LocalException : public std::runtime_error {
-    LocalException(const char* file, int line, int err, const char* msg = "")
+    LocalException(const char* /*file*/, int /*line*/, int /*err*/, const char* msg = "")
         : std::runtime_error(msg) {}
 };
 
@@ -57,7 +57,6 @@ static BeRoInterface* getCurrentBeRo_Fixed(int currentRound, const std::vector<B
 // ---------------------------------------------------------------------------
 
 int main() {
-    int failures = 0;
     bool allPassed = true;
 
     printf("Testing signed/unsigned comparison bug in getCurrentBeRo()\n\n");
@@ -71,7 +70,7 @@ int main() {
 
     // Buggy: should pass (0 < 5, check passes)
     try {
-        auto result1_buggy = getCurrentBeRo_Buggy(0, beRo1);
+        (void)getCurrentBeRo_Buggy(0, beRo1);
         printf("  Buggy: returned BeRo (correct - check passed for round 0)\n");
     } catch (const LocalException& e) {
         printf("  Buggy: threw exception (UNEXPECTED for round 0)\n");
@@ -80,7 +79,7 @@ int main() {
 
     // Fixed: should pass
     try {
-        auto result1_fixed = getCurrentBeRo_Fixed(0, beRo1);
+        (void)getCurrentBeRo_Fixed(0, beRo1);
         printf("  Fixed: returned BeRo (correct)\n");
     } catch (const LocalException& e) {
         printf("  Fixed: threw exception (UNEXPECTED for round 0)\n");
@@ -101,7 +100,7 @@ int main() {
     // We expect the buggy code to NOT throw (which is the bug)
     bool buggyDidNotThrow2 = true;
     try {
-        auto result2_buggy = getCurrentBeRo_Buggy(-1, beRo2);
+        (void)getCurrentBeRo_Buggy(-1, beRo2);
         printf("  Buggy: returned BeRo (BUG CONFIRMED: no negative check, UB risk)\n");
     } catch (const LocalException& e) {
         printf("  Buggy: threw exception (bug NOT present - unexpected)\n");
@@ -111,11 +110,20 @@ int main() {
     // Fixed: should throw (negative check works)
     bool fixedThrows2 = false;
     try {
-        auto result2_fixed = getCurrentBeRo_Fixed(-1, beRo2);
+        (void)getCurrentBeRo_Fixed(-1, beRo2);
         printf("  Fixed: returned BeRo (BUG: should have thrown!)\n");
     } catch (const LocalException& e) {
         printf("  Fixed: threw exception (correct - negative check works)\n");
         fixedThrows2 = true;
+    }
+
+    if (!buggyDidNotThrow2) {
+        printf("  FAIL: buggy code unexpectedly threw for negative round\n");
+        allPassed = false;
+    }
+    if (!fixedThrows2) {
+        printf("  FAIL: fixed code did not throw for negative round\n");
+        allPassed = false;
     }
 
     // Cleanup
@@ -130,7 +138,7 @@ int main() {
 
     // Buggy: 10 >= 5 is true, so it throws (happens to work correctly for positive overflow)
     try {
-        auto result3_buggy = getCurrentBeRo_Buggy(10, beRo3);
+        (void)getCurrentBeRo_Buggy(10, beRo3);
         printf("  Buggy: returned BeRo (UNEXPECTED - should have thrown 10 >= 5)\n");
         allPassed = false;
     } catch (const LocalException& e) {
@@ -139,7 +147,7 @@ int main() {
 
     // Fixed: should throw (size_t comparison works)
     try {
-        auto result3_fixed = getCurrentBeRo_Fixed(10, beRo3);
+        (void)getCurrentBeRo_Fixed(10, beRo3);
         printf("  Fixed: returned BeRo (UNEXPECTED - should have thrown)\n");
         allPassed = false;
     } catch (const LocalException& e) {
@@ -158,7 +166,7 @@ int main() {
 
     // Buggy: should pass (3 < 5, check passes)
     try {
-        auto result4_buggy = getCurrentBeRo_Buggy(3, beRo4);
+        (void)getCurrentBeRo_Buggy(3, beRo4);
         printf("  Buggy: returned BeRo (correct - check passed for round 3)\n");
     } catch (const LocalException& e) {
         printf("  Buggy: threw exception (UNEXPECTED for round 3)\n");
@@ -167,7 +175,7 @@ int main() {
 
     // Fixed: should pass
     try {
-        auto result4_fixed = getCurrentBeRo_Fixed(3, beRo4);
+        (void)getCurrentBeRo_Fixed(3, beRo4);
         printf("  Fixed: returned BeRo (correct)\n");
     } catch (const LocalException& e) {
         printf("  Fixed: threw exception (UNEXPECTED for round 3)\n");

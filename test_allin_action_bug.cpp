@@ -35,6 +35,7 @@ int localplayer_checkMyAction(int targetAction, int targetBet, int highestSet, i
         case 5: // PLAYER_ACTION_ALLIN:
             if(mySet >= highestSet) return 0;
             else if(targetBet == myCash && myCash > 0) return 0;
+            return 1;
         default:
             return 1;
     }

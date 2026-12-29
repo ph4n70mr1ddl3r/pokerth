@@ -50,7 +50,7 @@
 //   out = static_cast<unsigned int>(parsed);
 //
 // Compile:
-//   g++ -std=c++23 -Wall -Wextra -o /tmp/test_mysqlpp_uint_narrowing_bug \
+//   g++ -std=c++23 -Wall -Wextra -o /tmp/test_mysqlpp_uint_narrowing_bug
 //       test_mysqlpp_uint_narrowing_bug.cpp
 //   /tmp/test_mysqlpp_uint_narrowing_bug
 

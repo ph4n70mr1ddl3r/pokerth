@@ -24,7 +24,7 @@ struct MockLocalPlayer {
     }
 
     // BUGGY version: divides by 1 when count == 0
-    static int getMyAverageSets_buggy(const MockLocalPlayer& p) {
+    [[maybe_unused]] static int getMyAverageSets_buggy(const MockLocalPlayer& p) {
         return (p.myAverageSets[0]+p.myAverageSets[1]+p.myAverageSets[2]+p.myAverageSets[3])/
                (p.myAverageSetsCount > 0 ? p.myAverageSetsCount : 1);
     }
@@ -53,7 +53,6 @@ int main()
     // --- Scenario 1: After 0 calls to setMyAverageSets ---
     printf("--- Scenario 1 (0 calls, all sets = 0) ---\n");
     MockLocalPlayer p1;
-    int avg1_buggy = MockLocalPlayer::getMyAverageSets_buggy(p1);
     int avg1_fixed = MockLocalPlayer::getMyAverageSets_fixed(p1);
     printf("  getMyAverageSets() (fixed): %d (expected 0)\n", avg1_fixed);
     if (avg1_fixed != 0) {
@@ -67,7 +66,6 @@ int main()
     printf("\n--- Scenario 2 (1 call, sets = {10, 0, 0, 0}) ---\n");
     MockLocalPlayer p2;
     p2.setMyAverageSets(10);
-    int avg2_buggy = MockLocalPlayer::getMyAverageSets_buggy(p2);
     int avg2_fixed = MockLocalPlayer::getMyAverageSets_fixed(p2);
     printf("  getMyAverageSets() (fixed): %d (expected 10, buggy would be 2)\n", avg2_fixed);
     // With the fix: count=1, so divide by 1 -> 10
@@ -84,7 +82,6 @@ int main()
     MockLocalPlayer p3;
     p3.setMyAverageSets(10);  // first call: sets = {0, 0, 0, 10}, count=1
     p3.setMyAverageSets(20);  // second call: sets = {0, 0, 10, 20}, count=2
-    int avg3_buggy = MockLocalPlayer::getMyAverageSets_buggy(p3);
     int avg3_fixed = MockLocalPlayer::getMyAverageSets_fixed(p3);
     printf("  getMyAverageSets() (fixed): %d (expected 15, buggy would be 7)\n", avg3_fixed);
     // With the fix: count=2, so divide by 2 -> (0+0+10+20)/2 = 15
@@ -102,7 +99,6 @@ int main()
     p4.setMyAverageSets(10);  // count=1
     p4.setMyAverageSets(20);  // count=2
     p4.setMyAverageSets(30);  // count=3
-    int avg4_buggy = MockLocalPlayer::getMyAverageSets_buggy(p4);
     int avg4_fixed = MockLocalPlayer::getMyAverageSets_fixed(p4);
     printf("  getMyAverageSets() (fixed): %d (expected 20, buggy would be 15)\n", avg4_fixed);
     // With the fix: count=3, so divide by 3 -> (0+10+20+30)/3 = 20
@@ -122,7 +118,6 @@ int main()
     p5.setMyAverageSets(30);  // count=3
     p5.setMyAverageSets(40);  // count=4
     p5.setMyAverageSets(50);  // count stays at 4 (capped)
-    int avg5_buggy = MockLocalPlayer::getMyAverageSets_buggy(p5);
     int avg5_fixed = MockLocalPlayer::getMyAverageSets_fixed(p5);
     printf("  getMyAverageSets() (fixed): %d (expected 35, buggy would be 35)\n", avg5_fixed);
     // With the fix: count=4, so divide by 4 -> (20+30+40+50)/4 = 35
@@ -131,7 +126,7 @@ int main()
     if (avg5_fixed == 35) {
         printf("  PASS: fixed version correctly divides by count=4\n");
     } else {
-        printf("  FAIL: expected 25, got %d\n", avg5_fixed);
+        printf("  FAIL: expected 35, got %d\n", avg5_fixed);
         failures++;
     }
 

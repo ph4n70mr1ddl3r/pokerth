@@ -16,7 +16,7 @@ struct LocalPlayer {
 };
 
 // Actual checkMyAction from localplayer.cpp (simplified)
-int checkMyActionCall(int targetAction, int targetBet, int highestSet, int minimumRaise, int smallBlind, LocalPlayer* player) {
+int checkMyActionCall(int targetAction, int targetBet, int highestSet, int /*minimumRaise*/, int /*smallBlind*/, LocalPlayer* player) {
     if (targetAction == 2) { // PLAYER_ACTION_CALL
         if (player->getMySet() >= highestSet) {
             // Player has already put in enough chips (mySet >= highestSet).

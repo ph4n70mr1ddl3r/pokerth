@@ -16,7 +16,7 @@
 
 // Mock LocalException for test purposes
 struct LocalException : public std::runtime_error {
-    LocalException(const char* file, int line, int err, const char* msg = "")
+    LocalException(const char* /*file*/, int /*line*/, int /*err*/, const char* msg = "")
         : std::runtime_error(msg) {}
 };
 

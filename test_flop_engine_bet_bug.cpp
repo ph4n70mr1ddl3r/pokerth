@@ -81,7 +81,6 @@ static void runFixedTest(const char* name, MockLocalPlayer& p, int cashBefore, i
 
 int main()
 {
-    int failures = 0;
 
     printf("Testing PLAYER_ACTION_BET bug in flopEngine3/turnEngine3/riverEngine3:\n\n");
 

@@ -64,10 +64,10 @@ static int rank5(const int* five) {
     int count[13] = {0};
     for (int i = 0; i < 5; i++) count[rank[i]]++;
     int quads = 0, trips = 0, pairs = 0;
-    int quadRank = 0, tripRank = 0, highPair = 0, lowPair = 0;
+    int highPair = 0, lowPair = 0;
     for (int r = 0; r < 13; r++) {
-        if (count[r] == 4) { quads++; quadRank = r; }
-        else if (count[r] == 3) { trips++; tripRank = r; }
+        if (count[r] == 4) { quads++; }
+        else if (count[r] == 3) { trips++; }
         else if (count[r] == 2) { pairs++; if (r > highPair) { lowPair = highPair; highPair = r; } else if (r > lowPair) lowPair = r; }
     }
     if (quads) return 7;
@@ -80,10 +80,9 @@ static int rank5(const int* five) {
     return 0; // high card
 }
 
-static int trueHandClass(const int* cards, int n) {
+static int trueHandClass(const int* cards, int /*n*/) {
     // n == 7. Enumerate all 5-card subsets, take max class.
     int best = 0;
-    int idx[7] = {0,1,2,3,4,5,6};
     // combinations of 5 from 7
     for (int a = 0; a < 7; a++)
     for (int b = a+1; b < 7; b++)
@@ -302,6 +301,8 @@ int main() {
         printf("\nTEST PASSED: cardsValue classification matches independent evaluator on all hands\n");
         return 0;
     }
-    printf("\nTEST FAILED: cardsValue misclassifies hands (first: cv=%d true=%d)\n", firstMyClass, firstTrueClass);
+    printf("\nTEST FAILED: cardsValue misclassifies hands (first: cv=%d true=%d cards=", firstMyClass, firstTrueClass);
+    for (int i = 0; i < 7; i++) printf("%d ", firstMisMatchCards[i]);
+    printf(")\n");
     return 1;
 }

@@ -100,7 +100,7 @@ public:
     }
 
     // Set the parameters.
-    void Listen(unsigned serverPort, bool ipv6, const std::string &/*logDir*/,
+    bool Listen(unsigned serverPort, bool ipv6, const std::string &/*logDir*/,
                         boost::shared_ptr<ServerLobbyThread> lobbyThread) override
     {
         m_lobbyThread = lobbyThread;
@@ -110,10 +110,13 @@ public:
         } catch (const PokerTHException &e) {
             LOG_ERROR(e.what());
             GetCallback().SignalNetServerError(e.GetErrorId(), e.GetOsErrorCode());
-        } catch (const std::exception&) {
-            LOG_ERROR("Cannot bind/listen on port.");
+            return false;
+        } catch (const std::exception &e) {
+            LOG_ERROR("Cannot bind/listen on port: " << e.what());
             GetCallback().SignalNetServerError(ERR_SOCK_BIND_FAILED, 0);
+            return false;
         }
+        return true;
     }
 
     void Close() noexcept override

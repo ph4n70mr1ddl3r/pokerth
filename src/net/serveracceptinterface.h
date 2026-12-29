@@ -43,7 +43,7 @@ class ServerAcceptInterface
 public:
 	virtual ~ServerAcceptInterface() noexcept;
 
-	virtual void Listen(unsigned serverPort, bool ipv6, const std::string &logDir,
+	virtual bool Listen(unsigned serverPort, bool ipv6, const std::string &logDir,
 						boost::shared_ptr<ServerLobbyThread> lobbyThread) = 0;
 
 	virtual void Close() = 0;

@@ -34,7 +34,7 @@ private:
 
 // Mock LocalException for test purposes
 struct LocalException : public std::runtime_error {
-    LocalException(const char* file, int line, int err, const char* msg = "")
+    LocalException(const char* /*file*/, int /*line*/, int /*err*/, const char* msg = "")
         : std::runtime_error(msg) {}
 };
 
@@ -130,34 +130,26 @@ int main() {
         br.Add(200);  // out of range
         br.Add(25);
 
-        // Buggy: should fail (200 > 100), but due to signed/unsigned issue might pass
-        bool buggyDidNotThrow2 = true;
+        // Buggy: demonstration of old behavior
         try {
             bool result2_buggy = ValidateListIntRange_Buggy(br, 1, 100);
-            if (result2_buggy) {
-                printf("  Buggy: returned true (BUG CONFIRMED: out-of-range value not detected)\n");
-                buggyDidNotThrow2 = true;
-            } else {
-                printf("  Buggy: returned false (out-of-range detected, unexpectedly)\n");
-                buggyDidNotThrow2 = false;
-            }
+            printf("  Buggy: returned %s\n", result2_buggy ? "true" : "false");
         } catch (const LocalException& e) {
             printf("  Buggy: threw exception\n");
-            buggyDidNotThrow2 = false;
         }
 
         // Fixed: should fail (200 > 100)
-        bool fixedThrows2 = false;
         try {
             bool result2_fixed = ValidateListIntRange_Fixed(br, 1, 100);
             if (!result2_fixed) {
                 printf("  Fixed: returned false (correct - out-of-range value detected)\n");
-                fixedThrows2 = true;
             } else {
                 printf("  Fixed: returned true (BUG: should have detected out-of-range)\n");
+                allPassed = false;
             }
         } catch (const LocalException& e) {
             printf("  Fixed: threw exception\n");
+            allPassed = false;
         }
     }
 
@@ -221,9 +213,11 @@ int main() {
                 printf("  Fixed: returned false (correct - all values out of range)\n");
             } else {
                 printf("  Fixed: returned true (BUG: should have detected out-of-range)\n");
+                allPassed = false;
             }
         } catch (const LocalException& e) {
             printf("  Fixed: threw exception\n");
+            allPassed = false;
         }
     }
 

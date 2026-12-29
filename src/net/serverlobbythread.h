@@ -123,6 +123,8 @@ public:
 
 	[[nodiscard]] SenderHelper &GetSender();
 	[[nodiscard]] boost::asio::io_context &GetIOService();
+	[[nodiscard]] boost::shared_ptr<boost::asio::io_context> GetIOServicePtr() const;
+	[[nodiscard]] InternalServerCallback &GetInternalServerCallback();
 	[[nodiscard]] boost::shared_ptr<ServerDBInterface> GetDatabase();
 	[[nodiscard]] ServerBanManager &GetBanManager();
 

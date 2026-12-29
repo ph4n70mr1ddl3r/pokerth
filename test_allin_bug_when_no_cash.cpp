@@ -17,7 +17,7 @@
 
 // Mock LocalException for test purposes
 struct LocalException : public std::runtime_error {
-    LocalException(const char* file, int line, int err, const char* msg = "")
+    LocalException(const char* /*file*/, int /*line*/, int /*err*/, const char* msg = "")
         : std::runtime_error(msg) {}
 };
 
@@ -39,7 +39,7 @@ private:
 
 // Simulated code from localplayer.cpp line 1102-1107
 // Old (buggy) code pattern:
-int checkMyAction_Allin_Buggy(int targetAction, int targetBet, int highestSet, LocalPlayer* player) {
+int checkMyAction_Allin_Buggy(int targetAction, int targetBet, int /*highestSet*/, LocalPlayer* player) {
     if (targetAction == 5) { // PLAYER_ACTION_ALLIN
         if (targetBet == player->getMyCash() && player->getMyCash() > 0) {
             // Player is going all-in with their cash.

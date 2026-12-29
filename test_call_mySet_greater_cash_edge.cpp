@@ -18,7 +18,7 @@
 
 // Mock LocalException for test purposes
 struct LocalException : public std::runtime_error {
-    LocalException(const char* file, int line, int err, const char* msg = "")
+    LocalException(const char* /*file*/, int /*line*/, int /*err*/, const char* msg = "")
         : std::runtime_error(msg) {}
 };
 
@@ -40,7 +40,7 @@ private:
 
 // Simulated code from localplayer.cpp line 1072-1089
 // Fixed code pattern:
-int checkMyAction_Fixed(int targetAction, int targetBet, int highestSet, int minimumRaise, int smallBlind, LocalPlayer* player) {
+int checkMyAction_Fixed(int targetAction, int targetBet, int highestSet, int /*minimumRaise*/, int /*smallBlind*/, LocalPlayer* player) {
     if (targetAction == 1) { // PLAYER_ACTION_CALL
         if (player->getMySet() >= highestSet) {
             // Player has already put in enough chips (mySet >= highestSet).
@@ -64,7 +64,7 @@ int checkMyAction_Fixed(int targetAction, int targetBet, int highestSet, int min
 }
 
 // Old (buggy) code pattern (hypothetical, for comparison)
-int checkMyAction_Buggy(int targetAction, int targetBet, int highestSet, int minimumRaise, int smallBlind, LocalPlayer* player) {
+int checkMyAction_Buggy(int targetAction, int targetBet, int highestSet, int /*minimumRaise*/, int /*smallBlind*/, LocalPlayer* player) {
     if (targetAction == 1) { // PLAYER_ACTION_CALL
         if (player->getMySet() >= highestSet && player->getMyCash() > 0) {
             // Buggy: requires positive cash even when mySet >= highestSet

@@ -43,7 +43,7 @@ public:
 	ServerAcceptWebHelper(ServerCallback &serverCallback, boost::shared_ptr<boost::asio::io_context> ioService,
 						  const std::string &webSocketResource, const std::string &webSocketOrigin, const bool &websocketTls );
 
-	virtual void Listen(unsigned serverPort, bool ipv6, const std::string &logDir,
+	virtual bool Listen(unsigned serverPort, bool ipv6, const std::string &logDir,
 						boost::shared_ptr<ServerLobbyThread> lobbyThread) override;
 
 	virtual void Close() override;

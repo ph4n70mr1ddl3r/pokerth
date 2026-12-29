@@ -40,6 +40,7 @@ using namespace std;
 #define VALIDATE_UINT_RANGE(__val, __minval, __maxval) ((__val) >= (__minval) && (__val) <= (__maxval))
 #define VALIDATE_UINT_UPPER(__val, __maxval) ((__val) <= (__maxval))
 #define VALIDATE_LIST_SIZE(__l, __minsize, __maxsize) ((__l).size() >= (__minsize) && (__l).size() <= (__maxsize))
+#define VALIDATE_MONEY(__val) VALIDATE_UINT_UPPER(__val, 1000000000u)
 
 static bool
 ValidateListIntRange(const ::google::protobuf::RepeatedField< ::google::protobuf::uint32 > &l, ::google::protobuf::uint32 minval, ::google::protobuf::uint32 maxval)
@@ -52,6 +53,19 @@ ValidateListIntRange(const ::google::protobuf::RepeatedField< ::google::protobuf
 		}
 	}
 	return retVal;
+}
+
+static bool
+ValidatePlayerResult(const PlayerResult &result)
+{
+	return result.playerid() != 0
+		&& VALIDATE_UINT_UPPER(result.resultcard1(), 51)
+		&& VALIDATE_UINT_UPPER(result.resultcard2(), 51)
+		&& VALIDATE_LIST_SIZE(result.besthandposition(), 0, 5)
+		&& ValidateListIntRange(result.besthandposition(), 0, 6)
+		&& VALIDATE_MONEY(result.moneywon())
+		&& VALIDATE_MONEY(result.playermoney())
+		&& (!result.has_cardsvalue() || VALIDATE_MONEY(result.cardsvalue()));
 }
 
 NetPacketValidator::NetPacketValidator()
@@ -176,7 +190,7 @@ NetPacketValidator::ValidateInitMessage(const NetPacket &packet)
 		if (VALIDATE_IS_UINT16(msg.requestedversion().majorversion())
 				&& VALIDATE_IS_UINT16(msg.requestedversion().minorversion())
 				&& (!msg.has_mylastsessionid() || msg.mylastsessionid().size() == 16)
-				&& (!msg.has_authserverpassword() || VALIDATE_STRING_SIZE(msg.authserverpassword(), 1, 64))
+				&& (!msg.has_authserverpassword() || VALIDATE_STRING_SIZE(msg.authserverpassword(), 1, MAX_SERVER_PASSWORD_SIZE))
 				&& (!msg.has_nickname() || VALIDATE_STRING_SIZE(msg.nickname(), 1, 64))
 				&& (!msg.has_clientuserdata() || VALIDATE_STRING_SIZE(msg.clientuserdata(), 1, 256))
 				&& (!msg.has_avatarhash() || msg.avatarhash().size() == 16)) {
@@ -265,6 +279,7 @@ NetPacketValidator::ValidateAvatarHeaderMessage(const NetPacket &packet)
 	if (packet.GetMsg()->has_avatarheadermessage()) {
 		const AvatarHeaderMessage &msg = packet.GetMsg()->avatarheadermessage();
 		if (msg.requestid() != 0
+				&& VALIDATE_UINT_RANGE(msg.avatartype(), 1, 3)
 				&& VALIDATE_UINT_RANGE(msg.avatarsize(), 32, 30720)) {
 
 			retVal = true;
@@ -700,7 +715,10 @@ NetPacketValidator::ValidateHandStartMessage(const NetPacket &packet)
 		const HandStartMessage &msg = packet.GetMsg()->handstartmessage();
 		if (msg.gameid() != 0
 				&& VALIDATE_UINT_RANGE(msg.smallblind(), 1, 100000000)
-				&& VALIDATE_LIST_SIZE(msg.seatstates(), 2, MAX_NUMBER_OF_PLAYERS)) {
+				&& VALIDATE_LIST_SIZE(msg.seatstates(), 2, MAX_NUMBER_OF_PLAYERS)
+				&& (!msg.has_plaincards()
+					|| (VALIDATE_UINT_UPPER(msg.plaincards().plaincard1(), 51)
+						&& VALIDATE_UINT_UPPER(msg.plaincards().plaincard2(), 51)))) {
 
 			retVal = true;
 		}
@@ -714,7 +732,8 @@ NetPacketValidator::ValidatePlayersTurnMessage(const NetPacket &packet)
 	bool retVal = false;
 	if (packet.GetMsg()->has_playersturnmessage()) {
 		const PlayersTurnMessage &msg = packet.GetMsg()->playersturnmessage();
-		if (msg.gameid() != 0 && msg.playerid() != 0 ) {
+		if (msg.gameid() != 0 && msg.playerid() != 0
+				&& VALIDATE_UINT_RANGE(msg.gamestate(), 0, 5)) {
 			retVal = true;
 		}
 	}
@@ -729,6 +748,8 @@ NetPacketValidator::ValidateMyActionRequestMessage(const NetPacket &packet)
 		const MyActionRequestMessage &msg = packet.GetMsg()->myactionrequestmessage();
 		if (msg.gameid() != 0
 				&& msg.handnum() != 0
+				&& VALIDATE_UINT_RANGE(msg.gamestate(), 0, 5)
+				&& VALIDATE_UINT_RANGE(msg.myaction(), 0, 6)
 				&& VALIDATE_UINT_UPPER(msg.myrelativebet(), 10000000)) {
 
 			retVal = true;
@@ -756,7 +777,13 @@ NetPacketValidator::ValidatePlayersActionDoneMessage(const NetPacket &packet)
 	bool retVal = false;
 	if (packet.GetMsg()->has_playersactiondonemessage()) {
 		const PlayersActionDoneMessage &msg = packet.GetMsg()->playersactiondonemessage();
-		if (msg.gameid() != 0 && msg.playerid() != 0) {
+		if (msg.gameid() != 0 && msg.playerid() != 0
+				&& VALIDATE_UINT_RANGE(msg.gamestate(), 0, 5)
+				&& VALIDATE_UINT_RANGE(msg.playeraction(), 0, 6)
+				&& VALIDATE_MONEY(msg.totalplayerbet())
+				&& VALIDATE_MONEY(msg.playermoney())
+				&& VALIDATE_MONEY(msg.highestset())
+				&& VALIDATE_MONEY(msg.minimumraise())) {
 			retVal = true;
 		}
 	}
@@ -818,8 +845,16 @@ NetPacketValidator::ValidateAllInShowCardsMessage(const NetPacket &packet)
 		const AllInShowCardsMessage &msg = packet.GetMsg()->allinshowcardsmessage();
 		if (msg.gameid() != 0
 				&& VALIDATE_LIST_SIZE(msg.playersallin(), 1, MAX_NUMBER_OF_PLAYERS)) {
-
 			retVal = true;
+			for (int i = 0; i < msg.playersallin_size(); i++) {
+				const AllInShowCardsMessage::PlayerAllIn &p = msg.playersallin(i);
+				if (p.playerid() == 0
+						|| !VALIDATE_UINT_UPPER(p.allincard1(), 51)
+						|| !VALIDATE_UINT_UPPER(p.allincard2(), 51)) {
+					retVal = false;
+					break;
+				}
+			}
 		}
 	}
 	return retVal;
@@ -833,8 +868,13 @@ NetPacketValidator::ValidateEndOfHandShowCardsMessage(const NetPacket &packet)
 		const EndOfHandShowCardsMessage &msg = packet.GetMsg()->endofhandshowcardsmessage();
 		if (msg.gameid() != 0
 				&& VALIDATE_LIST_SIZE(msg.playerresults(), 1, MAX_NUMBER_OF_PLAYERS)) {
-
 			retVal = true;
+			for (int i = 0; i < msg.playerresults_size(); i++) {
+				if (!ValidatePlayerResult(msg.playerresults(i))) {
+					retVal = false;
+					break;
+				}
+			}
 		}
 	}
 	return retVal;
@@ -846,7 +886,9 @@ NetPacketValidator::ValidateEndOfHandHideCardsMessage(const NetPacket &packet)
 	bool retVal = false;
 	if (packet.GetMsg()->has_endofhandhidecardsmessage()) {
 		const EndOfHandHideCardsMessage &msg = packet.GetMsg()->endofhandhidecardsmessage();
-		if (msg.gameid() != 0 && msg.playerid() != 0) {
+		if (msg.gameid() != 0 && msg.playerid() != 0
+				&& VALIDATE_MONEY(msg.moneywon())
+				&& VALIDATE_MONEY(msg.playermoney())) {
 			retVal = true;
 		}
 	}
@@ -870,7 +912,8 @@ NetPacketValidator::ValidateAfterHandShowCardsMessage(const NetPacket &packet)
 {
 	bool retVal = false;
 	if (packet.GetMsg()->has_afterhandshowcardsmessage()) {
-		retVal = true;
+		const AfterHandShowCardsMessage &msg = packet.GetMsg()->afterhandshowcardsmessage();
+		retVal = ValidatePlayerResult(msg.playerresult());
 	}
 	return retVal;
 }

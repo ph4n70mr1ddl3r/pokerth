@@ -33,6 +33,7 @@
 #include <net/ircthread.h>
 #include <net/socket_msg.h>
 #include <core/pokerthexception.h>
+#include <core/loghelper.h>
 #ifdef _WIN32
 #include <libircclient/libircclient.h>
 #else

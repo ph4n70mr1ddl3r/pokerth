@@ -59,7 +59,7 @@ int main()
     preflopEngine_fixed(p1);
 
     printf("  Fixed: myCash=%d (expected %d after single subtraction), mySet=%d\n",
-           p1.myCash, cashBefore1 - 70);
+           p1.myCash, cashBefore1 - 70, p1.mySet);
     // toCall = highestSet - oldMySet = 100 - 30 = 70
     if (p1.myCash == cashBefore1 - 70 && p1.mySet == 100) {
         printf("  PASS: Single subtraction works correctly, no double subtraction\n");
@@ -82,7 +82,7 @@ int main()
     preflopEngine_fixed(p2);
 
     printf("  Fixed: myCash=%d (expected %d after single subtraction), mySet=%d\n",
-           p2.myCash, cashBefore2 - 70);
+           p2.myCash, cashBefore2 - 70, p2.mySet);
     if (p2.myCash == cashBefore2 - 70 && p2.mySet == 100) {
         printf("  PASS: Single subtraction works correctly\n");
     } else {
@@ -99,13 +99,12 @@ int main()
     p3.myOddsHigh = true;
 
     int cashBefore3 = p3.myCash;
-    int toCall3 = 100 - 50;  // 50
 
     // Only second switch executes
     preflopEngine_fixed(p3);
 
     printf("  Fixed: myCash=%d (expected %d after subtraction), mySet=%d\n",
-           p3.myCash, cashBefore3 - 50);
+           p3.myCash, cashBefore3 - 50, p3.mySet);
     // toCall = 50, myCash was 30, so 30 < 50, but the code does myCash -= toCall
     // which would make myCash = -20, but then the final myCash = max(0, myCash) clamps it
     if (p3.myCash == -20) {

@@ -39,7 +39,7 @@ int main()
             printf("  PASS: mySet = oldMySet + myCash = %d (oldMySet=%d, myCash=%d)\n",
                    expectedMySet, oldMySet, myCash);
         } else {
-            printf("  FAIL: expected mySet=%d, got incorrect accumulation\n");
+            printf("  FAIL: expected mySet=%d, got incorrect accumulation\n", expectedMySet);
             failures++;
         }
     }

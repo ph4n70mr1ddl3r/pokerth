@@ -604,6 +604,12 @@ ClientThread::Main()
 			std::filesystem::remove(tmpServerListPath, removeEc);
 		}
 		GetCallback().SignalNetClientError(e.GetErrorId(), e.GetOsErrorCode());
+	} catch (const std::exception &e) {
+		LOG_ERROR("Unexpected exception in client thread: " << e.what());
+		GetCallback().SignalNetClientError(ERR_SOCK_INTERNAL, 0);
+	} catch (...) {
+		LOG_ERROR("Unknown exception in client thread");
+		GetCallback().SignalNetClientError(ERR_SOCK_INTERNAL, 0);
 	}
 	// Close the socket.
 	boost::system::error_code ec;
@@ -1175,14 +1181,33 @@ ClientThread::SetState(ClientState &newState)
 	}
 	try {
 		newStatePtr->Enter(shared_from_this());
-	} catch (...) {
-		// Roll back on Enter failure - transition to Final state.
+	} catch (const PokerTHException &e) {
+		// Roll back on Enter failure - transition to Final state and report the
+		// error to the GUI instead of leaving the thread running silently.
 		// Do NOT re-enter oldState since it was already Exit()ed above.
-		LOG_ERROR("ClientThread SetState: Enter() failed, transitioning to Final state");
+		LOG_ERROR("ClientThread SetState: Enter() failed: " << e.what());
 		{
 			boost::mutex::scoped_lock lock(m_curStateMutex);
 			m_curState = &ClientStateFinal::Instance();
 		}
+		GetCallback().SignalNetClientError(e.GetErrorId(), e.GetOsErrorCode());
+		m_ioService->stop();
+	} catch (const std::exception &e) {
+		LOG_ERROR("ClientThread SetState: Enter() failed: " << e.what());
+		{
+			boost::mutex::scoped_lock lock(m_curStateMutex);
+			m_curState = &ClientStateFinal::Instance();
+		}
+		GetCallback().SignalNetClientError(ERR_SOCK_INTERNAL, 0);
+		m_ioService->stop();
+	} catch (...) {
+		LOG_ERROR("ClientThread SetState: Enter() failed with unknown exception");
+		{
+			boost::mutex::scoped_lock lock(m_curStateMutex);
+			m_curState = &ClientStateFinal::Instance();
+		}
+		GetCallback().SignalNetClientError(ERR_SOCK_INTERNAL, 0);
+		m_ioService->stop();
 	}
 }
 

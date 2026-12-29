@@ -96,19 +96,19 @@ int main()
         const char* name = "bot player 101 is NOT valid (fixed)";
         bool buggy = std::find(buggyValid.begin(), buggyValid.end(), 101) != buggyValid.end();
         bool fixed = std::find(fixedValid.begin(), fixedValid.end(), 101) != fixedValid.end();
-        check(name, !fixed);  // fixed should consider bots invalid
+        check(name, buggy && !fixed);  // fixed should consider bots invalid
     }
     {
         const char* name = "bot player 102 is NOT valid (fixed)";
         bool buggy = std::find(buggyValid.begin(), buggyValid.end(), 102) != buggyValid.end();
         bool fixed = std::find(fixedValid.begin(), fixedValid.end(), 102) != fixedValid.end();
-        check(name, !fixed);  // fixed should consider bots invalid
+        check(name, buggy && !fixed);  // fixed should consider bots invalid
     }
     {
         const char* name = "bot player 103 is NOT valid (fixed)";
         bool buggy = std::find(buggyValid.begin(), buggyValid.end(), 103) != buggyValid.end();
         bool fixed = std::find(fixedValid.begin(), fixedValid.end(), 103) != fixedValid.end();
-        check(name, !fixed);  // fixed should consider bots invalid
+        check(name, buggy && !fixed);  // fixed should consider bots invalid
     }
 
     // Non-existent player should not be valid in either version

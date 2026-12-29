@@ -48,7 +48,7 @@ static void action_fixed(MockLocalPlayer& p) {
 
 // Simulate the BUGGY PLAYER_ACTION_BET case (before fix)
 // Does myCash -= bet but does NOT update mySet = oldMySet + bet
-static void action_buggy(MockLocalPlayer& p) {
+[[maybe_unused]] static void action_buggy(MockLocalPlayer& p) {
     if (p.bet > 0) {
         if(p.bet > p.myCash) {
             p.mySet += p.myCash;
@@ -78,7 +78,6 @@ int main()
     printf("--- Scenario 1 (mySet=50, myCash=100, oldMySet=30, bet=20) ---\n");
     MockLocalPlayer p1;
     resetPlayer(p1, 50, 100, 30, 20);
-    int cashBefore1 = p1.myCash;
 
     printf("  Before action: myCash=%d, mySet=%d, oldMySet=%d\n",
            p1.myCash, p1.mySet, p1.oldMySet);
@@ -97,7 +96,6 @@ int main()
     printf("\n--- Scenario 2 (mySet=30, myCash=100, oldMySet=0, bet=25) ---\n");
     MockLocalPlayer p2;
     resetPlayer(p2, 30, 100, 0, 25);
-    int cashBefore2 = p2.myCash;
 
     printf("  Before action: myCash=%d, mySet=%d, oldMySet=%d\n",
            p2.myCash, p2.mySet, p2.oldMySet);
@@ -116,7 +114,6 @@ int main()
     printf("\n--- Scenario 3 (mySet=40, myCash=200, oldMySet=25, bet=35) ---\n");
     MockLocalPlayer p3;
     resetPlayer(p3, 40, 200, 25, 35);
-    int cashBefore3 = p3.myCash;
 
     printf("  Before action: myCash=%d, mySet=%d, oldMySet=%d\n",
            p3.myCash, p3.mySet, p3.oldMySet);
@@ -135,7 +132,6 @@ int main()
     printf("\n--- Scenario 4 (mySet=0, myCash=100, oldMySet=10, bet=0) ---\n");
     MockLocalPlayer p4;
     resetPlayer(p4, 0, 100, 10, 0);
-    int cashBefore4 = p4.myCash;
 
     printf("  Before action: myCash=%d, mySet=%d, oldMySet=%d\n",
            p4.myCash, p4.mySet, p4.oldMySet);

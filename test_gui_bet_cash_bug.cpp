@@ -27,7 +27,7 @@ struct MockPlayer {
 };
 
 // Simulate the BUGGY gameTableImpl::mySet() - only sets mySet, doesn't deduct myCash
-static void action_buggy(MockPlayer& p, int betValue, int tempCash) {
+static void action_buggy(MockPlayer& p, int betValue, int /*tempCash*/) {
     // BUG: Only sets mySet, doesn't deduct myCash
     p.setMySet(betValue);
     // BUG: myCash is NOT updated - should be tempCash - betValue
@@ -107,7 +107,6 @@ int main()
     // --- Scenario 3: Edge case - betValue = 0 ---
     printf("\n--- Scenario 3: Zero bet (betValue=0, tempCash=100) ---\n");
     MockPlayer p3;
-    int cashBefore3 = p3.getMyCash();
 
     action_buggy(p3, 0, 100);
     printf("  Buggy: myCash = %d (expected 100, no change for zero bet)\n",

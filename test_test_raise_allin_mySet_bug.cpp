@@ -36,7 +36,7 @@ struct MockLocalPlayer {
 };
 
 // Buggy action() PLAYER_ACTION_RAISE all-in: mySet += myCash (adds to current mySet)
-static void actionRaiseAllInBuggy(MockLocalPlayer& p, int oldMySet, int myCash) {
+static void actionRaiseAllInBuggy(MockLocalPlayer& p, int /*oldMySet*/, int myCash) {
     if (myCash > 0) {
         // All-in: can't cover full bet
         p.setMySet(p.getMySet() + myCash);  // BUG: adds to current mySet

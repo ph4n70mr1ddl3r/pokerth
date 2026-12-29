@@ -58,7 +58,7 @@ static void logBuggyDealerAction(int countActivePlayer, int smallBlindPosition, 
 
 // Simulate the NEW (fixed) logNewHandMsg logic from log.cpp
 // New code: log dealerPosition for all cases, including Heads-Up
-static void logFixedDealerAction(int countActivePlayer, int smallBlindPosition, int dealerPosition,
+static void logFixedDealerAction(int countActivePlayer, int /*smallBlindPosition*/, int dealerPosition,
                                   LogActionTracker& tracker) {
     tracker.reset();
     if (countActivePlayer == 2) {
@@ -91,7 +91,6 @@ int main() {
     }
 
     int smallBlindPosition = 1;   // seat 1 is small blind
-    int bigBlindPosition = 2;     // seat 2 is big blind
     int dealerPosition = 0;       // dealer button at position 0
 
     // Test OLD (buggy) behavior

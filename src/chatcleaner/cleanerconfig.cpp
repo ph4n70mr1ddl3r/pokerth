@@ -29,6 +29,7 @@
  * as that of the covered work.                                              *
  *****************************************************************************/
 #include "cleanerconfig.h"
+#include <core/loghelper.h>
 #include <QtCore>
 #include <QDomDocument>
 #include <QDomElement>
@@ -627,6 +628,7 @@ void CleanerConfig::writeConfigInt(string varName, int varCont)
 
 	size_t i;
 	ostringstream intToString;
+	bool found = false;
 
 	for (i = 0; i < configBufferList.size(); i++)
 	{
@@ -635,7 +637,12 @@ void CleanerConfig::writeConfigInt(string varName, int varCont)
 		{
 			intToString << varCont;
 			configBufferList[i].defaultValue = intToString.str();
+			found = true;
 		}
+	}
+
+	if (!found) {
+		LOG_ERROR("CleanerConfig::writeConfigInt: variable not found: " << varName);
 	}
 }
 
@@ -645,6 +652,7 @@ void CleanerConfig::writeConfigIntList(string varName, list<int> varCont)
 	size_t i;
 	ostringstream intToString;
 	list<string> stringList;
+	bool found = false;
 
 	for (i = 0; i < configBufferList.size(); i++)
 	{
@@ -661,7 +669,12 @@ void CleanerConfig::writeConfigIntList(string varName, list<int> varCont)
 			}
 
 			configBufferList[i].defaultListValue = stringList;
+			found = true;
 		}
+	}
+
+	if (!found) {
+		LOG_ERROR("CleanerConfig::writeConfigIntList: variable not found: " << varName);
 	}
 }
 
@@ -669,6 +682,7 @@ void CleanerConfig::writeConfigStringList(string varName, list<string> varCont)
 {
 
 	size_t i;
+	bool found = false;
 
 	for (i = 0; i < configBufferList.size(); i++)
 	{
@@ -677,7 +691,12 @@ void CleanerConfig::writeConfigStringList(string varName, list<string> varCont)
 		{
 
 			configBufferList[i].defaultListValue = varCont;
+			found = true;
 		}
+	}
+
+	if (!found) {
+		LOG_ERROR("CleanerConfig::writeConfigStringList: variable not found: " << varName);
 	}
 }
 
@@ -685,12 +704,18 @@ void CleanerConfig::writeConfigString(string varName, string varCont)
 {
 
 	size_t i;
+	bool found = false;
 	for (i = 0; i < configBufferList.size(); i++)
 	{
 		if (configBufferList[i].name == varName)
 		{
 			configBufferList[i].defaultValue = varCont;
+			found = true;
 		}
+	}
+
+	if (!found) {
+		LOG_ERROR("CleanerConfig::writeConfigString: variable not found: " << varName);
 	}
 }
 std::string CleanerConfig::stringToUtf8(const std::string &myString)

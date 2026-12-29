@@ -46,7 +46,7 @@ struct MockLocalPlayer {
 };
 
 // Buggy checkMyAction PLAYER_ACTION_BET: old strict condition (smallBlind > 0 && targetBet >= 2*smallBlind)
-static int checkMyActionBuggy(int targetAction, int targetBet, int highestSet, int minimumRaise, int smallBlind) {
+static int checkMyActionBuggy(int targetAction, int targetBet, int highestSet, int /*minimumRaise*/, int smallBlind) {
     switch(targetAction) {
     case 3: // PLAYER_ACTION_BET
         if(highestSet == 0 && targetBet <= 100 && (smallBlind > 0 && targetBet >= 2*smallBlind)) {
@@ -59,7 +59,7 @@ static int checkMyActionBuggy(int targetAction, int targetBet, int highestSet, i
 }
 
 // Fixed checkMyAction PLAYER_ACTION_BET: current condition (smallBlind == 0 || targetBet >= 2*smallBlind)
-static int checkMyActionFixed(int targetAction, int targetBet, int highestSet, int minimumRaise, int smallBlind) {
+static int checkMyActionFixed(int targetAction, int targetBet, int highestSet, int /*minimumRaise*/, int smallBlind) {
     switch(targetAction) {
     case 3: // PLAYER_ACTION_BET
         if(highestSet == 0 && targetBet <= 100 && (smallBlind == 0 || targetBet >= 2*smallBlind)) {

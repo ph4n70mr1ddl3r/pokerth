@@ -35,7 +35,7 @@ private:
 
 // Mock LocalException for test purposes
 struct LocalException : public std::runtime_error {
-    LocalException(const char* file, int line, int err, const char* msg = "")
+    LocalException(const char* /*file*/, int /*line*/, int /*err*/, const char* msg = "")
         : std::runtime_error(msg) {}
 };
 
@@ -49,6 +49,8 @@ struct LocalException : public std::runtime_error {
 // Old code: for (int i = 0; i < l.size(); i++) {
 //               if (!VALIDATE_UINT_RANGE(l.Get(i), minval, maxval)) ... }
 // Old code uses int i, which triggers signed/unsigned comparison warning
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wsign-compare"
 static bool ValidateListIntRange_Buggy(const RepeatedField &l, uint32_t minval, uint32_t maxval)
 {
     bool retVal = true;
@@ -60,6 +62,7 @@ static bool ValidateListIntRange_Buggy(const RepeatedField &l, uint32_t minval, 
     }
     return retVal;
 }
+#pragma GCC diagnostic pop
 
 // NEW (fixed) ValidateListIntRange implementation
 // New code: for (size_t i = 0; i < l.size(); i++) {
@@ -78,7 +81,7 @@ static bool ValidateListIntRange_Fixed(const RepeatedField &l, uint32_t minval, 
 }
 
 // Simulated original implementation from netpacketvalidator.cpp (with static_cast<int>)
-static bool ValidateListIntRange_WithCast(const RepeatedField &l, uint32_t minval, uint32_t maxval)
+[[maybe_unused]] static bool ValidateListIntRange_WithCast(const RepeatedField &l, uint32_t minval, uint32_t maxval)
 {
     bool retVal = true;
     for (int i = 0; i < static_cast<int>(l.size()); i++) {  // BUG: truncation on large vectors

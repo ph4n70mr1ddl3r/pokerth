@@ -39,6 +39,7 @@
 #include "engine_msg.h"
 
 #include <algorithm>
+#include <climits>
 
 
 using namespace std;

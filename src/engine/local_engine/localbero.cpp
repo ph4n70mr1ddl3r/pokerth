@@ -40,10 +40,9 @@
 using namespace std;
 
 LocalBeRo::LocalBeRo(HandInterface* hi, unsigned dP, int sB, GameState gS)
-	: BeRoInterface(), myHand(hi), myBeRoID(gS), dealerPosition(dP), smallBlindPosition(0), smallBlindPositionId(0), bigBlindPositionId(0), smallBlind(sB), highestSet(0), minimumRaise(2*sB), fullBetRule(false), firstRound(true), firstRunGui(true), currentPlayersTurnId(0), firstRoundLastPlayersTurnId(0), logBoardCardsDone(false)
+	: BeRoInterface(), myHand(hi), myBeRoID(gS), dealerPosition(dP), smallBlindPosition(0), smallBlindPositionId(0), bigBlindPositionId(0), smallBlind(sB), highestSet(0), minimumRaise(2*sB), fullBetRule(false), firstRun(true), firstRunGui(true), firstRound(true), currentPlayersTurnId(0), firstRoundLastPlayersTurnId(0), logBoardCardsDone(false)
 {
 	currentPlayersTurnIt = myHand->getRunningPlayerList()->begin();
-	lastPlayersTurnIt = myHand->getRunningPlayerList()->begin();
 
 	PlayerListConstIterator it_c;
 
@@ -103,7 +102,8 @@ void LocalBeRo::run()
 		myHand->getGuiInterface()->dealBeRoCards(myBeRoID);
 	} else {
 
-		if(firstRound) {
+		if(firstRun) {
+			firstRun = false;
 
 			if(myHand->getAllInCondition()) {
 				// All-in: skip betting entirely, let the round end on next check.
@@ -180,14 +180,8 @@ void LocalBeRo::run()
 
 
 		// check if all running players have same sets (else allHighestSet = false)
-		bool haveFirstSet = false;
-		int firstMySet = 0;
 		for( it_c = myHand->getRunningPlayerList()->begin(); it_c != myHand->getRunningPlayerList()->end(); ++it_c) {
-			int playerSet = (*it_c)->getMySet();
-			if (!haveFirstSet) {
-				firstMySet = playerSet;
-				haveFirstSet = true;
-			} else if (firstMySet != playerSet) {
+			if(getHighestSet() != (*it_c)->getMySet()) {
 				allHighestSet = false;
 				break;
 			}

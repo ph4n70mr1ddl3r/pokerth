@@ -38,7 +38,7 @@ static int action_fixed(MockLocalPlayer& p) {
 
 // Simulate the BUGGY preflopEngine PLAYER_ACTION_BET case
 // bet is always 0, so myCash and mySet are never updated
-static int action_buggy(MockLocalPlayer& p) {
+[[maybe_unused]] static int action_buggy(MockLocalPlayer& p) {
     // bet is 0, so the if(bet > 0) check fails and no updates happen
     (void)p;  // suppress unused warning
     return 0;

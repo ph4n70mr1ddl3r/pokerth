@@ -1596,8 +1596,169 @@ These dead declarations add visual noise and could mislead maintainers about the
 | `test_netpacketvalidator_upper_bound_bug.cpp` | Update stale source check | **NEW (Rev 46)** |
 | `BUILD_GUIDE.md`, `GEMINI.md`, `AGENTS.md`, `restart_server.sh`, `src_create_release.sh`, `startwindowimpl.cpp` | Doc/script/comment accuracy fixes | **NEW (Rev 46)** |
 
+## Revision 47 Changes (2026-12-29)
+
+### 133. Missing `core/loghelper.h` Includes (Correctness/Compile) - NEW
+
+**Files:** `src/chatcleaner/cleanerconfig.cpp`, `src/net/ircthread.cpp`
+**Severity:** High
+**Issue:** Both files use `LOG_ERROR` but did not include `<core/loghelper.h>` directly or transitively, so `pokerth_chatcleaner` and the IRC path could not compile.
+**Fix:** Added the missing includes.
+
+### 134. `ServerGame::InternalStartGame()` ServerDBGeneric Construction Compile Error (Correctness/Compile) - NEW
+
+**Files:** `src/net/servergame.cpp`, `src/net/serverlobbythread.h/.cpp`
+**Severity:** High
+**Issue:** `GetLobbyThread()->GetInternalServerCallback()` used `->` on a reference and called a nonexistent method, and passed `io_context&` where `ServerDBGeneric` expects a `shared_ptr<io_context>`. `pokerth_official_server` failed to compile.
+**Fix:** Added `ServerLobbyThread::GetInternalServerCallback()` and `GetIOServicePtr()` accessors and used them in `ServerGame::InternalStartGame()`.
+
+### 135. Client Shutdown Deadlock with GUI Update Synchronization (Correctness/High) - NEW
+
+**File:** `src/session.cpp`
+**Severity:** High
+**Issue:** `Session::terminateNetworkClient()` called a blocking `Join(THREAD_WAIT_INFINITE)` from the GUI thread. The network thread may be blocked in `GuiInterface::waitForGuiUpdateDone()`, which waits for a queued GUI slot (`signalGuiUpdateDone`) to run; blocking the GUI thread prevents that slot from running and deadlocks shutdown.
+**Fix:** Join in 50 ms slices while pumping queued non-input events (`QCoreApplication::processEvents(QEventLoop::ExcludeUserInputEvents)`) when called from the GUI thread, so pending GUI updates complete and the worker exits.
+
+### 136. `LocalBeRo::run()` Repeated First Actor Due to Merged `firstRun`/`firstRound` Flags (Correctness/Critical) - NEW
+
+**Files:** `src/engine/local_engine/localbero.cpp/.h`
+**Severity:** High
+**Issue:** `firstRound` was used both as the one-shot initialisation flag and as the orbit-completion tracker, and `setFirstRun()/getFirstRun()` aliased `firstRunGui`. In the non-all-in path the one-shot flag was never cleared, so every `run()` call reset `currentPlayersTurnId` to the anchor and advanced to the same first actor again; postflop streets could not progress past that player.
+**Fix:** Restored the separate `firstRun` flag (cleared unconditionally on first entry), kept `firstRound` for orbit tracking, and kept `firstRunGui` for the card-deal callback. Preflop now uses the dedicated `firstRun` field.
+
+### 137. `LocalBeRo::run()` `allHighestSet` Comparison Ignored `getHighestSet()` (Correctness/High) - NEW
+
+**File:** `src/engine/local_engine/localbero.cpp`
+**Severity:** High
+**Issue:** Comparing running players pairwise leaves `allHighestSet == true` when only one running player remains (e.g. after an opponent goes all-in) even if that player's set is below `highestSet`, ending the street prematurely. `LocalBeRoPreflop` already compared each set against `getHighestSet()`.
+**Fix:** Restored `getHighestSet() != player->getMySet()` in the base class.
+
+### 138. `checkMyAction()` Accepted Unvalidated Amounts when `mySet >= highestSet` (Correctness/Security) - NEW
+
+**File:** `src/engine/local_engine/localplayer.cpp`
+**Severity:** High
+**Issue:** The server trusts the client-supplied relative bet after `checkMyAction()`. The relaxed branches accepted arbitrary positive calls, bets with `highestSet > 0`, raises without a cash check, and all-ins with arbitrary amounts whenever `mySet >= highestSet`, allowing crafted clients to relabel raises/all-ins and bypass minimum-raise/cash checks.
+**Fix:** Restored strict validation: CALL requires the exact call amount (or zero when already covered), BET requires `highestSet == 0` with minimum bet and cash checks, RAISE requires cash and a resulting set at least `minimumRaise` above `highestSet`, and ALLIN must commit all remaining cash (or be a no-op when broke and already covered). Updated the stale doc comment.
+
+### 139. GUI Bet/Raise Delta Mismatch (Correctness) - NEW
+
+**File:** `src/gui/qt/gametable/gametableimpl.cpp`
+**Severity:** High
+**Issue:** After `setMySet()` was restored to delta accumulation, `mySet()` still subtracted `mySet` from the spinbox delta and treated `myCash + mySet` as a delta cap, and `getMyBetAmount()` capped against `myCash + mySet`. This produced wrong raise totals and all-in detection.
+**Fix:** Pass the spinbox delta directly to `setMySet()`, trigger all-in when the delta reaches `myCash`, and cap displayed bet/raise amounts at `myCash` (matching upstream semantics).
+
+### 140. Show-Cards Fallback Revealed Every Non-Folded Hand (Correctness) - NEW
+
+**File:** `src/engine/local_engine/localboard.cpp`, `test_showcards.cpp`
+**Severity:** Medium
+**Issue:** The `!playerAdded` fallback added every active non-folded player to `playerNeedToShowCards`, exposing losing hands at non-all-in showdowns. The level-based filter intentionally omits players who cannot win a pot.
+**Fix:** Removed the blanket fallback (restoring upstream selection logic) and rewrote `test_showcards.cpp` to assert that only required players are shown and losing/folded players stay hidden.
+
+### 141. `previousPlayerID` Used Seat Index Instead of Unique ID (Correctness) - NEW
+
+**File:** `src/engine/local_engine/localplayer.cpp`
+**Severity:** Medium
+**Issue:** `LocalPlayer::action()` stored `myID` (seat index) in `previousPlayerID`, while `LocalHand::switchRounds()` looks it up via `getRunningPlayerIt()/getActivePlayerIt()` which compare `getMyUniqueID()`. Network server games with non-contiguous unique IDs silently logged/highlighted the wrong player.
+**Fix:** Store `myUniqueID` instead.
+
+### 142. Engine Bounds, Warnings, Dead Code, and Stale Comments (Correctness/Efficiency/Consistency) - NEW
+
+**Files:** `src/engine/local_engine/localplayer.cpp/.h`, `localhand.cpp`, `src/engine/game.cpp`
+**Severity:** Low/Medium
+**Issue:** Three legacy engines divided by `getActivePlayerList()->size()` without a zero guard; `game.cpp` used `INT_MAX` without `<climits>`; `localhand.cpp` compared `size_t` with `static_cast<int>(size)`; `flopEngine3()` placed `myCash`/`myLastRelativeSet` inside the non-fold `else` with a stray brace; stale comments referenced removed `turnCardsValue()`; unused `oldMySet` locals, `FlopValues[]`, `flopCardsValue()`, `turnCardsValue()`, and `lastPlayersTurnIt` remained (the dead legacy functions also had a latent out-of-bounds write).
+**Fix:** Added zero guards, the `<climits>` include, fixed the loop type, corrected `flopEngine3()` brace placement, updated stale docs, removed unused locals/dead tables/functions/field, and replaced direct `myBeRo[currentRound]` indexing in `switchRounds()` with the bounds-checked `getCurrentBeRo()`.
+
+### 143. Client/Lobby Thread Exception Cleanup and State Error Reporting (Correctness) - NEW
+
+**Files:** `src/net/clientthread.cpp`, `src/net/serverlobbythread.cpp`
+**Severity:** Medium
+**Issue:** `ClientThread::Main()` and `ServerLobbyThread::Main()` only caught `PokerTHException`; any `std::exception`/unknown exception skipped socket/thread/DB cleanup. `ClientThread::SetState()` swallowed all `Enter()` exceptions, leaving the client in Final state without notifying the GUI and with the io_context still running.
+**Fix:** Added catch-all handlers so cleanup always runs, and made `SetState()` report `PokerTHException`/generic errors via `SignalNetClientError()` and stop the io_context.
+
+### 144. Protocol Validator Gaps and Inconsistent Limits (Completeness/Correctness) - NEW
+
+**Files:** `src/net/netpacketvalidator.cpp`, `src/net/netpacket.h`, `src/net/serverlobbythread.cpp`
+**Severity:** Medium/High
+**Issue:** The validator capped `authServerPassword` at 64 while the server allows 128; avatar type was not bounded; `HandStart` plain cards, `PlayersActionDone` action/game state and money fields, `AllInShowCards` card ids, `PlayerResult` cards/best-hand positions/money/cardsValue, and `EndOfHandHideCards` money fields lacked range checks; the WebSocket receive buffer dropped oversized/invalid packets without closing the session while TCP closed.
+**Fix:** Added a shared `MAX_SERVER_PASSWORD_SIZE`, validated the listed enums/cards/money fields with safe upper bounds, and made `WebReceiveBuffer` close sessions on oversized or validator-rejected packets (matching `AsioReceiveBuffer`).
+
+### 145. Running Game Removal Skipped End-of-Game Persistence (Correctness) - NEW
+
+**File:** `src/net/servergame.cpp`
+**Severity:** Medium
+**Issue:** `ServerGame::Exit()` cancelled timers and entered Final state without calling `InternalEndGame()` when a game was removed while still running, skipping ranking storage, `m_game` release, and per-game state resets.
+**Fix:** `Exit()` now calls `InternalEndGame()` when `m_game` is still present; normal completion already clears `m_game`, avoiding double DB updates.
+
+### 146. Server Listener Failures Swallowed and Startup Exceptions Unhandled (Correctness/Completeness) - NEW
+
+**Files:** `src/net/serveracceptinterface.h`, `serveraccepthelper.h`, `serveracceptwebhelper.h/.cpp`, `servermanager.cpp`, `src/pokerth_server.cpp`
+**Severity:** Medium
+**Issue:** TCP listen failures were only sent to a null server callback (dedicated server) and startup continued with no listener; WebSocket listen errors threw while TCP swallowed them; `pokerth_server` did not catch startup exceptions, skipping PID cleanup.
+**Fix:** Both accept helpers now return `bool`, catch/log listen errors, and `ServerManager::Init()` throws `ServerException` on bind failure; `pokerth_server.cpp` catches startup exceptions, logs them, removes the PID file, cleans up, and returns exit code 1.
+
+### 147. Missing `EngineVersion` Config Key and Config Write Logging (Correctness/Consistency) - NEW
+
+**Files:** `src/config/configfile.cpp/.h`, `src/chatcleaner/cleanerconfig.cpp`
+**Severity:** Medium
+**Issue:** `LocalPlayer::action()` reads `EngineVersion`, but the key was not registered in `ConfigFile`; every action logged a missing-key error and `*3` engine selection was unreachable. `writeConfig*()` silently ignored unknown keys while readers logged errors.
+**Fix:** Registered `EngineVersion` (default `"0"` preserves legacy behavior; non-zero enables the `*3` engines), bumped `CONFIG_REVISION` to 105 so existing configs are migrated, and added missing-key `LOG_ERROR` logging to `ConfigFile`/`CleanerConfig` write functions.
+
+### 148. Build Guide Corrections (Completeness/Correctness) - NEW
+
+**File:** `BUILD_GUIDE.md`
+**Severity:** Medium
+**Issue:** The guide did not state the Qt 6.7+ requirement (Ubuntu 24.04 ships Qt 6.4.2, which fails `find_package(Qt6 6.7.0)`), omitted the Qt MySQL SQL driver package `libqt6sql6-mysql` required by `QMYSQL`, and omitted the `updatePointsForGame` stored procedure prepared by the server at connect time.
+**Fix:** Added the Qt 6.7+ note with `CMAKE_PREFIX_PATH` guidance, added `libqt6sql6-mysql`, and added a no-op `updatePointsForGame` procedure to the setup schema.
+
+### 149. Standalone Test Warning Cleanup and Effectiveness Fixes (Consistency/Effectiveness) - NEW
+
+**Files:** 47 root `test_*.cpp` harnesses (including `test_showcards.cpp`)
+**Severity:** Medium
+**Issue:** The full suite emitted 70+ `-Wall -Wextra` warnings (unused parameters/variables, unused static mock functions, implicit fallthroughs, multi-line comment warnings, printf format mismatches with undefined behavior). Several tests computed results without asserting them (`buggyDidNotThrow2`/`fixedThrows2`), and one test's model accepted every non-folded player in show-cards selection.
+**Fix:** Fixed all warning sources, corrected printf arguments and fallthroughs, strengthened ineffective assertions, removed dead test locals/mocks, and updated `test_showcards.cpp` for the corrected show-list logic. All 214 standalone tests now compile cleanly with `-Wall -Wextra` and pass.
+
+### 150. Removed Obsolete Uncompilable `load.cpp` (Completeness/Efficiency) - NEW
+
+**Files:** `src/load.cpp` (deleted), `AGENTS.md`
+**Severity:** Medium
+**Issue:** `src/load.cpp` included a nonexistent `third_party/asn1/PokerTHMessage.h`, depended on GSASL (removed from the build), spoke an obsolete protocol version, and was not referenced by any CMake/qmake target, making it dead and unbuildable code.
+**Fix:** Removed the file and updated the `AGENTS.md` file-organization list.
+
+### 151. Server Join Failure Logging and Stale Comment/SQL Cleanup (Consistency) - NEW
+
+**Files:** `src/net/servermanager.cpp`, `src/session.cpp`, `src/dbofficial/serverdbthread.cpp`, `src/net/servergame.cpp`, `src/gui/qt/startwindow/startwindowimpl.cpp`
+**Severity:** Low
+**Issue:** Join timeouts during server termination were ignored silently; `serverdbthread.cpp` retained a commented-out duplicate prepared statement; `servergame.cpp` relied on a transitive include for `game_defs.h`; `startwindowimpl.cpp` had misaligned doc comments.
+**Fix:** Added timeout error logging, removed the stale commented SQL, added the direct include, and normalized the doc comments.
+
+**Files Modified This Revision**
+
+| File | Change | Revision |
+|------|--------|----------|
+| `src/chatcleaner/cleanerconfig.cpp`, `src/net/ircthread.cpp` | Add missing `core/loghelper.h` includes; config write logging | **NEW (Rev 47)** |
+| `src/net/servergame.cpp`, `src/net/serverlobbythread.h/.cpp` | Fix `ServerDBGeneric` compile error; add accessors; end-of-game cleanup on `Exit()`; manual blind value checks | **NEW (Rev 47)** |
+| `src/session.cpp` | Pump GUI events while joining client thread; log server join timeout | **NEW (Rev 47)** |
+| `src/engine/local_engine/localbero.*` | Separate `firstRun` flag; restore `highestSet` comparison; remove unused iterator | **NEW (Rev 47)** |
+| `src/engine/local_engine/localplayer.cpp/.h` | Strict `checkMyAction()`; unique ID for `previousPlayerID`; guards; dead code/comment cleanup | **NEW (Rev 47)** |
+| `src/engine/local_engine/localboard.cpp`, `localhand.cpp`, `src/engine/game.cpp` | Remove show-cards fallback; checked BeRo access; loop/include fixes | **NEW (Rev 47)** |
+| `src/gui/qt/gametable/gametableimpl.cpp` | Fix bet/raise delta and cap semantics | **NEW (Rev 47)** |
+| `src/net/netpacketvalidator.cpp`, `netpacket.h` | Protocol range/card/money validation; shared password limit | **NEW (Rev 47)** |
+| `src/net/webreceivebuffer.cpp` | Close sessions on oversized/invalid WebSocket packets | **NEW (Rev 47)** |
+| `src/net/serveracceptinterface.h`, `serveraccepthelper.h`, `serveracceptwebhelper.*`, `servermanager.cpp`, `src/pokerth_server.cpp` | Fatal listener failure handling and startup exception cleanup | **NEW (Rev 47)** |
+| `src/net/clientthread.cpp` | Catch-all cleanup; report `SetState()` failures | **NEW (Rev 47)** |
+| `src/config/configfile.cpp/.h`, `cleanerconfig.cpp` | Register `EngineVersion`; bump config revision; write-key logging | **NEW (Rev 47)** |
+| `src/dbofficial/serverdbthread.cpp`, `src/gui/qt/startwindow/startwindowimpl.cpp` | Remove stale commented SQL; comment alignment | **NEW (Rev 47)** |
+| `BUILD_GUIDE.md`, `AGENTS.md`, `CMakeLists.txt`, `test_showcards.cpp` | Qt 6.7+/driver/procedure docs; removed load.cpp reference/test comment; rewritten show-cards test | **NEW (Rev 47)** |
+| 47 root `test_*.cpp` harnesses | Eliminate all warnings; fix format UB and ineffective assertions | **NEW (Rev 47)** |
+| `src/load.cpp` | Deleted obsolete unbuildable tool | **NEW (Rev 47)** |
+
+### Review Notes (Rev 47)
+
+- **Verification:** All 214 standalone `test_*.cpp` programs compile with `g++ -std=c++23 -O2 -Wall -Wextra` with zero warnings and pass; comment/string-aware brace balance is 0/min-0 for all modified first-party sources (except the pre-existing false positive in `configfile.cpp`); CMake test/target registration remains 214/214 consistent. A full CMake build could not be run because Boost/Qt development headers are unavailable in this environment.
+- **Known residual issues (not changed):** `ClientThread` io_context handlers capture `shared_from_this()` and can keep a disconnected `ClientThread` alive (ownership cycle); GUI-thread `SendPlayerAction()` reads game state concurrently with network-thread mutations; the server manager's worst-case join-timeout path still cannot safely destroy the io_service while the lobby thread is stuck. These need a broader ownership/synchronization refactor.
+
 ## Conclusion
 
-After 46 incremental code review revisions plus a post-review consistency audit, the codebase is consistent, complete, and correct. All identified high- and medium-severity issues from this pass have been resolved. Low-severity issues have been addressed where they impacted correctness or security; cosmetic issues in Qt widget hierarchies and C API bindings were intentionally left as-is per project guidelines.
+Revision 47 fixed two compile-breaking errors (`cleanerconfig.cpp`/`ircthread.cpp` missing loghelper include and the `ServerGame::InternalStartGame()` `ServerDBGeneric` construction), a client shutdown deadlock, critical LocalBeRo turn-order/`allHighestSet` bugs, overly permissive action validation, GUI bet sizing, show-card leakage, protocol validator gaps, and test-suite warning/effectiveness issues. Remaining known architectural residuals are documented above.
 
-The repository is ready for production use.
+The repository is ready for continued development.

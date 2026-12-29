@@ -337,9 +337,6 @@ public:
 	void turnEngine3();
 	void riverEngine3();
 
-	int flopCardsValue(int*);
-	int turnCardsValue(int*);
-
 	void calcMyOdds();
 
 	void evaluation(int, int);

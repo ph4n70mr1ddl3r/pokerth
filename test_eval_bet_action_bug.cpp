@@ -47,7 +47,7 @@ static int evaluation_double_debit(MockLocalPlayer& p) {
 
 // Simulate the BUGGY evaluation() PLAYER_ACTION_BET case
 // where setMySet is NOT called (just direct assignment)
-static int evaluation_buggy(MockLocalPlayer& p) {
+[[maybe_unused]] static int evaluation_buggy(MockLocalPlayer& p) {
     if (p.bet > 0) {
         p.mySet = p.bet;
         // myCash -= bet;  // BUG: missing - but setMySet handles this

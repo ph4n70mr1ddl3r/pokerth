@@ -16,6 +16,7 @@ sudo apt install -y \
     qt6-declarative-dev \
     libqt6xml6 \
     libqt6sql6 \
+    libqt6sql6-mysql \
     libboost-all-dev \
     libcurl4-openssl-dev \
     libprotobuf-dev \
@@ -25,6 +26,12 @@ sudo apt install -y \
     mariadb-server \
     mariadb-client
 ```
+
+> **Qt 6.7+ is required** (`QT_MIN_VERSION` in `CMakeLists.txt`). Ubuntu 24.04 ships
+> Qt 6.4.2, which is too old for CMake's `find_package(Qt6 6.7.0 ...)` check. If your
+> distribution does not provide Qt 6.7 or newer (for example Ubuntu 25.10 does), install
+> Qt 6.7+ via the Qt online installer or `aqtinstall` and pass its prefix to CMake:
+> `cmake -DCMAKE_PREFIX_PATH=/path/to/Qt/6.8.0/gcc_64 ...`.
 
 ## 2. Setup Database
 
@@ -111,6 +118,16 @@ CREATE TABLE admin_player (
     admin_idplayer INT NOT NULL,
     FOREIGN KEY (admin_idplayer) REFERENCES player(player_id)
 );
+
+-- The official server prepares CALL updatePointsForGame(?) when connecting.
+-- This schema has no ranking point columns, so provide a no-op procedure
+-- (implement scoring here if you use an external ranking system).
+DELIMITER //
+CREATE PROCEDURE updatePointsForGame(IN gameId INT)
+BEGIN
+    -- Nothing to update in the base schema.
+END//
+DELIMITER ;
 
 -- Create demo accounts (passwords are stored as AES_ENCRYPT with empty key)
 INSERT INTO player (username, password, blocked, active) VALUES 

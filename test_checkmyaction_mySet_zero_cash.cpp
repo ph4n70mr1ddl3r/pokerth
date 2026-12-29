@@ -81,7 +81,6 @@ int main()
     MockPlayer p3(50, 1000);
     int highestSet3 = 50;
     int result_fixed3 = checkMyActionCallFixed(p3, highestSet3);
-    int result_buggy3 = checkMyActionCallBuggy(p3, highestSet3);
     
     if (result_fixed3 == 0) {
         printf("  PASS: Fixed code allows call\n");

@@ -183,16 +183,24 @@ main(int argc, char *argv[])
 	}
 	myServerGuiInterface->setSession(session);
 
-	myServerGuiInterface->getSession()->startNetworkServer(true);
-	while (!g_pokerthTerminate) {
-		Thread::Msleep(100);
-		if (myServerGuiInterface->getSession()->pollNetworkServerTerminated())
-			g_pokerthTerminate = true;
-	}
+	int exitCode = 0;
 	try {
-		myServerGuiInterface->getSession()->terminateNetworkServer();
+		myServerGuiInterface->getSession()->startNetworkServer(true);
 	} catch (const std::exception &e) {
-		LOG_ERROR("Exception during network termination: " << e.what());
+		LOG_ERROR("Failed to start network server: " << e.what());
+		exitCode = 1;
+	}
+	if (exitCode == 0) {
+		while (!g_pokerthTerminate) {
+			Thread::Msleep(100);
+			if (myServerGuiInterface->getSession()->pollNetworkServerTerminated())
+				g_pokerthTerminate = true;
+		}
+		try {
+			myServerGuiInterface->getSession()->terminateNetworkServer();
+		} catch (const std::exception &e) {
+			LOG_ERROR("Exception during network termination: " << e.what());
+		}
 	}
 
 	if (!pidFile.empty()) {
@@ -209,6 +217,6 @@ main(int argc, char *argv[])
 
 	LOG_MSG("Terminating PokerTH dedicated server.");
 	socket_cleanup();
-	return 0;
+	return exitCode;
 }
 

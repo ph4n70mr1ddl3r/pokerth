@@ -84,7 +84,6 @@ int main()
     p2.mySet = 30;
     p2.myCash = 100;
     
-    int cashBefore2 = p2.myCash;
 
     // Buggy implementation
     p2.setMySet_buggy(150);
@@ -102,7 +101,7 @@ int main()
     p2.mySet = 30;
     p2.setMySet_fixed(150);
     printf("  Fixed: myCash=%d (expected 0), mySet=%d (expected %d=%d+100)\n",
-           p2.myCash, p2.mySet, 30 + 100);
+           p2.myCash, p2.mySet, 30 + 100, 30);
     if (p2.myCash == 0 && p2.mySet == 130) {
         printf("  PASS: Fixed code correctly handles all-in case\n");
     } else {
@@ -116,7 +115,6 @@ int main()
     p3.mySet = 30;
     p3.myCash = 100;
     
-    int cashBefore3 = p3.myCash;
 
     // Buggy implementation
     p3.setMySet_buggy(0);
@@ -147,7 +145,6 @@ int main()
     p4.mySet = 10;
     p4.myCash = 50;
     
-    int cashBefore4 = p4.myCash;
 
     // Fixed implementation (with capping)
     p4.setMySet_fixed(200);

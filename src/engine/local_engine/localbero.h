@@ -120,15 +120,6 @@ protected:
 		return currentPlayersTurnIt;
 	}
 
-	void setLastPlayersTurnIt(PlayerListIterator theValue)
-	{
-		lastPlayersTurnIt = theValue;
-	}
-	[[nodiscard]] PlayerListIterator getLastPlayersTurnIt() const
-	{
-		return lastPlayersTurnIt;
-	}
-
 	void setHighestSet(int theValue)
 	{
 		highestSet = theValue;
@@ -140,11 +131,11 @@ protected:
 
 	void setFirstRun(bool theValue)
 	{
-		firstRunGui = theValue;
+		firstRun = theValue;
 	}
 	[[nodiscard]] bool getFirstRun() const
 	{
-		return firstRunGui;
+		return firstRun;
 	}
 
 	void setFirstRound(bool theValue)
@@ -213,10 +204,10 @@ private:
 	int minimumRaise = 0;
 	bool fullBetRule = false;
 
-	bool firstRound = true;
+	bool firstRun = true;
 	bool firstRunGui = false;
+	bool firstRound = true;
 	PlayerListIterator currentPlayersTurnIt;
-	PlayerListIterator lastPlayersTurnIt;
 
 	unsigned currentPlayersTurnId = 0;
 	unsigned firstRoundLastPlayersTurnId = 0;

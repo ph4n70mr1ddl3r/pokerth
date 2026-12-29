@@ -53,54 +53,62 @@ ServerAcceptWebHelper::ServerAcceptWebHelper(ServerCallback &serverCallback, boo
 	
 }
 
-void
+bool
 ServerAcceptWebHelper::Listen(unsigned serverPort, bool /*ipv6*/, const std::string &/*logDir*/, boost::shared_ptr<ServerLobbyThread> lobbyThread)
 {
-	if (serverPort < 1024 || serverPort > 65535)
-		throw ServerException(__FILE__, __LINE__, ERR_SOCK_INVALID_PORT, 0);
+	if (serverPort < 1024 || serverPort > 65535) {
+		LOG_ERROR("Invalid WebSocket port: " << serverPort);
+		GetCallback().SignalNetServerError(ERR_SOCK_INVALID_PORT, 0);
+		return false;
+	}
 
 	const unsigned short port = static_cast<unsigned short>(serverPort);
 
 	m_lobbyThread = lobbyThread;
 
-
-	if(m_tls) {
-		// Set logging settings
+	try {
+		if(m_tls) {
+			// Set logging settings
 #ifdef QT_NO_DEBUG
-		m_webSocketTlsServer->clear_access_channels(websocketpp::log::alevel::all);
+			m_webSocketTlsServer->clear_access_channels(websocketpp::log::alevel::all);
 #else
-		m_webSocketTlsServer->set_access_channels(websocketpp::log::alevel::all);
+			m_webSocketTlsServer->set_access_channels(websocketpp::log::alevel::all);
 #endif
 
-		m_webSocketTlsServer->init_asio(m_ioService.get());
+			m_webSocketTlsServer->init_asio(m_ioService.get());
 
-		m_webSocketTlsServer->set_validate_handler([this](auto && conn_hdl) { return validate(conn_hdl); });
-		m_webSocketTlsServer->set_open_handler([this](auto && conn_hdl) { on_open(conn_hdl); });
-		m_webSocketTlsServer->set_close_handler([this](auto && conn_hdl) { on_close(conn_hdl); });
-		m_webSocketTlsServer->set_message_handler([this](auto && conn_hdl, auto && msg_ptr) { on_message(conn_hdl, msg_ptr); });
-		m_webSocketTlsServer->set_tls_init_handler([this](auto && conn_hdl) { return on_tls_init(conn_hdl); });
+			m_webSocketTlsServer->set_validate_handler([this](auto && conn_hdl) { return validate(conn_hdl); });
+			m_webSocketTlsServer->set_open_handler([this](auto && conn_hdl) { on_open(conn_hdl); });
+			m_webSocketTlsServer->set_close_handler([this](auto && conn_hdl) { on_close(conn_hdl); });
+			m_webSocketTlsServer->set_message_handler([this](auto && conn_hdl, auto && msg_ptr) { on_message(conn_hdl, msg_ptr); });
+			m_webSocketTlsServer->set_tls_init_handler([this](auto && conn_hdl) { return on_tls_init(conn_hdl); });
 
-		m_webSocketTlsServer->listen(port);
-		m_webSocketTlsServer->start_accept();
-	}else{
-		// Set logging settings
+			m_webSocketTlsServer->listen(port);
+			m_webSocketTlsServer->start_accept();
+		}else{
+			// Set logging settings
 #ifdef QT_NO_DEBUG
-		m_webSocketServer->clear_access_channels(websocketpp::log::alevel::all);
+			m_webSocketServer->clear_access_channels(websocketpp::log::alevel::all);
 #else
-		m_webSocketServer->set_access_channels(websocketpp::log::alevel::all);
+			m_webSocketServer->set_access_channels(websocketpp::log::alevel::all);
 #endif
 
-		m_webSocketServer->init_asio(m_ioService.get());
+			m_webSocketServer->init_asio(m_ioService.get());
 
-		m_webSocketServer->set_validate_handler([this](auto && conn_hdl) { return validate(conn_hdl); });
-		m_webSocketServer->set_open_handler([this](auto && conn_hdl) { on_open(conn_hdl); });
-		m_webSocketServer->set_close_handler([this](auto && conn_hdl) { on_close(conn_hdl); });
-		m_webSocketServer->set_message_handler([this](auto && conn_hdl, auto && msg_ptr) { on_message(conn_hdl, msg_ptr); });
+			m_webSocketServer->set_validate_handler([this](auto && conn_hdl) { return validate(conn_hdl); });
+			m_webSocketServer->set_open_handler([this](auto && conn_hdl) { on_open(conn_hdl); });
+			m_webSocketServer->set_close_handler([this](auto && conn_hdl) { on_close(conn_hdl); });
+			m_webSocketServer->set_message_handler([this](auto && conn_hdl, auto && msg_ptr) { on_message(conn_hdl, msg_ptr); });
 
-		m_webSocketServer->listen(port);
-		m_webSocketServer->start_accept();
+			m_webSocketServer->listen(port);
+			m_webSocketServer->start_accept();
+		}
+	} catch (const std::exception &e) {
+		LOG_ERROR("Cannot bind/listen WebSocket port " << serverPort << ": " << e.what());
+		GetCallback().SignalNetServerError(ERR_SOCK_BIND_FAILED, 0);
+		return false;
 	}
-
+	return true;
 }
 
 void

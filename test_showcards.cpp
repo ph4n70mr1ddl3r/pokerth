@@ -1,29 +1,22 @@
-// Test for LocalBoard::determinePlayerNeedToShowCards() show-list completeness bug.
+// Test for LocalBoard::determinePlayerNeedToShowCards() show-list selection.
 //
-// Bug: In LocalBoard::determinePlayerNeedToShowCards(), the level-iteration loop
-// compares each active non-folded player against the existing level groups. Two
-// branches fall through without adding the player or breaking:
-//   - player value > level value, but not the last level  (continue searching)
-//   - player value < level value, but player bet <= level bet (continue searching)
-// When a player's hand value falls strictly between two existing level groups AND
-// their bet amount does not exceed the higher group's bet, both branches fall
-// through for every level, the inner loop ends without a break, and the player is
-// silently omitted from playerNeedToShowCards. An active, non-folded player at
-// showdown can thus have their cards never revealed.
+// At a non-all-in showdown, only players that need to reveal cards (the last
+// aggressor and players whose hand/contribution level can win a pot) must be
+// added to playerNeedToShowCards. Losing players with a lower hand value and
+// no larger contribution must not be revealed.
 //
-// Fix: Track whether the player was added during the level iteration; if not,
-// add them to the show list after the loop so every active non-folded player is
-// accounted for at showdown.
-//
-// This test replicates both strategies with mock players and verifies that a
-// player with an intermediate hand value is omitted by the buggy logic but
-// included by the fixed logic, while all previously-included players remain.
+// This test replicates the level-iteration logic from
+// src/engine/local_engine/localboard.cpp with mock players and verifies:
+//   - last aggressor and the best hand are included
+//   - lower-valued players that cannot win a pot are excluded
+//   - folded players are skipped
+//   - equal-valued players are all included
+//   - a player with a higher contribution than a lower level is included
 
 #include <cstdio>
 #include <cstdlib>
 #include <algorithm>
 #include <list>
-#include <vector>
 
 enum PlayerAction {
     PLAYER_ACTION_NONE = 0,
@@ -50,20 +43,18 @@ struct MockPlayer {
     int getMyRoundStartCash() const { return roundStartCash; }
     int getMyCash() const { return cash; }
     PlayerAction getMyAction() const { return action; }
-    int getMySet() const { return std::max(0, roundStartCash - cash); }
 };
 
 // Replicates LocalBoard::determinePlayerNeedToShowCards() non-all-in path.
 // lastActionPlayer is the first element of players.
 static void determinePlayerNeedToShowCards(const std::list<MockPlayer>& players,
-                                           std::list<unsigned>& showList, bool applyFix) {
+                                           std::list<unsigned>& showList) {
     showList.clear();
     if (players.empty()) return;
 
     auto it_c = players.begin();
     const MockPlayer& lastAction = *it_c;
 
-    // level list: (cardsValue, setAmount)
     struct Level { int first; int second; };
     std::list<Level> level;
 
@@ -79,49 +70,42 @@ static void determinePlayerNeedToShowCards(const std::list<MockPlayer>& players,
         const MockPlayer& p = *it_c;
 
         if (p.getMyAction() != PLAYER_ACTION_FOLD) {
-            bool playerAdded = false;
             for (level_it = level.begin(); level_it != level.end(); ++level_it) {
-                if (p.getMyCardsValueInt() > (*level_it).first) {
+                int pvalue = p.getMyCardsValueInt();
+                int pbet = std::max(0, p.getMyRoundStartCash() - p.getMyCash());
+                if (pvalue > (*level_it).first) {
                     next_level_it = level_it;
                     ++next_level_it;
                     if (next_level_it == level.end()) {
                         showList.push_back(static_cast<unsigned>(p.getMyUniqueID()));
-                        playerAdded = true;
                         Level tmp;
-                        tmp.first = p.getMyCardsValueInt();
-                        tmp.second = std::max(0, p.getMyRoundStartCash() - p.getMyCash());
+                        tmp.first = pvalue;
+                        tmp.second = pbet;
                         level.push_back(tmp);
                         break;
                     }
                 } else {
-                    if (p.getMyCardsValueInt() == (*level_it).first) {
+                    if (pvalue == (*level_it).first) {
                         next_level_it = level_it;
                         ++next_level_it;
-                        int pset = std::max(0, p.getMyRoundStartCash() - p.getMyCash());
-                        if (next_level_it == level.end() || pset > (*next_level_it).second) {
+                        if (next_level_it == level.end() || pbet > (*next_level_it).second) {
                             showList.push_back(static_cast<unsigned>(p.getMyUniqueID()));
-                            playerAdded = true;
-                            if (pset > (*level_it).second) {
-                                (*level_it).second = pset;
+                            if (pbet > (*level_it).second) {
+                                (*level_it).second = pbet;
                             }
                         }
                         break;
                     } else {
-                        int pset = std::max(0, p.getMyRoundStartCash() - p.getMyCash());
-                        if (pset > (*level_it).second) {
+                        if (pbet > (*level_it).second) {
                             showList.push_back(static_cast<unsigned>(p.getMyUniqueID()));
-                            playerAdded = true;
                             Level tmp;
-                            tmp.first = p.getMyCardsValueInt();
-                            tmp.second = pset;
+                            tmp.first = pvalue;
+                            tmp.second = pbet;
                             level.insert(level_it, tmp);
                             break;
                         }
                     }
                 }
-            }
-            if (applyFix && !playerAdded) {
-                showList.push_back(static_cast<unsigned>(p.getMyUniqueID()));
             }
         }
         ++it_c;
@@ -131,102 +115,84 @@ static void determinePlayerNeedToShowCards(const std::list<MockPlayer>& players,
     showList.unique();
 }
 
+static bool contains(const std::list<unsigned>& l, unsigned id) {
+    return std::find(l.begin(), l.end(), id) != l.end();
+}
+
 int main() {
     int failures = 0;
 
-    // --- Scenario: intermediate-value player omitted by buggy logic ---
-    // P0 (last action): value 50, set 50
-    // P1: value 200, set 200
-    // P2: value 150 (between P0 and P1), set 100 (<= P1's level bet 200) -> omitted
-    // P3: value 20 (below all), set 5 -> omitted too
+    // --- Scenario 1: last aggressor + best hand shown; losing players hidden ---
+    // P10 (last action): value 50, contributed 50
+    // P20: value 200, contributed 200
+    // P30: value 150, contributed 100 (loses to P20, cannot win a pot)
+    // P40: value 20, contributed 5 (loses to everyone)
     {
         std::list<MockPlayer> players;
-        players.push_back(MockPlayer(10, 50, 100, 50, PLAYER_ACTION_CALL));   // last action
-        players.push_back(MockPlayer(20, 200, 200, 0,  PLAYER_ACTION_CALL));
+        players.push_back(MockPlayer(10, 50, 100, 50, PLAYER_ACTION_CALL));
+        players.push_back(MockPlayer(20, 200, 200, 0, PLAYER_ACTION_CALL));
         players.push_back(MockPlayer(30, 150, 150, 50, PLAYER_ACTION_CALL));
-        players.push_back(MockPlayer(40, 20,  50,  45, PLAYER_ACTION_CALL));
+        players.push_back(MockPlayer(40, 20, 50, 45, PLAYER_ACTION_CALL));
 
-        std::list<unsigned> buggy, fixed;
-        determinePlayerNeedToShowCards(players, buggy, false);
-        determinePlayerNeedToShowCards(players, fixed, true);
+        std::list<unsigned> showList;
+        determinePlayerNeedToShowCards(players, showList);
 
-        printf("Scenario (intermediate-value player omitted):\n");
-        printf("  Buggy show list: ");
-        for (unsigned id : buggy) printf("%u ", id);
-        printf("\n");
-        printf("  Fixed show list: ");
-        for (unsigned id : fixed) printf("%u ", id);
-        printf("\n");
-
-        bool buggyOmitsP2 = (std::find(buggy.begin(), buggy.end(),30u) == buggy.end());
-        bool buggyOmitsP3 = (std::find(buggy.begin(), buggy.end(),40u) == buggy.end());
-        bool fixedIncludesAll = (fixed.size() == players.size());
-        bool fixedHasP2 = (std::find(fixed.begin(), fixed.end(),30u) != fixed.end());
-        bool fixedHasP3 = (std::find(fixed.begin(), fixed.end(),40u) != fixed.end());
-        bool keepsP0P1 = (std::find(buggy.begin(), buggy.end(),10u) != buggy.end() && std::find(buggy.begin(), buggy.end(),20u) != buggy.end());
-
-        printf("  Buggy omits P2(150): %s\n", buggyOmitsP2 ? "PASS (bug confirmed)" : "FAIL");
-        printf("  Buggy omits P3(20):  %s\n", buggyOmitsP3 ? "PASS (bug confirmed)" : "FAIL");
-        printf("  Fixed includes all active players: %s\n", fixedIncludesAll ? "PASS" : "FAIL");
-        printf("  Fixed keeps P0/P1: %s\n", keepsP0P1 ? "PASS" : "FAIL");
-
-        if (!buggyOmitsP2 || !buggyOmitsP3 || !fixedIncludesAll || !fixedHasP2 || !fixedHasP3 || !keepsP0P1) {
-            printf("  FAILED!\n");
-            failures++;
-        }
+        printf("Scenario 1 (show only required players): count=%zu\n", showList.size());
+        bool ok = showList.size() == 2
+                  && contains(showList, 10) && contains(showList, 20)
+                  && !contains(showList, 30) && !contains(showList, 40);
+        printf("  %s\n", ok ? "PASS" : "FAIL");
+        if (!ok) failures++;
     }
 
-    // --- Scenario: folded players must never be added ---
-    {
-        std::list<MockPlayer> players;
-        players.push_back(MockPlayer(10, 100, 100, 0, PLAYER_ACTION_CALL)); // last action
-        players.push_back(MockPlayer(20, 90,  100, 0, PLAYER_ACTION_FOLD));  // folded -> skip
-        players.push_back(MockPlayer(30, 80,  100, 0, PLAYER_ACTION_CALL));
-
-        std::list<unsigned> buggy, fixed;
-        determinePlayerNeedToShowCards(players, buggy, false);
-        determinePlayerNeedToShowCards(players, fixed, true);
-
-        printf("\nScenario (folded player skipped):\n");
-        printf("  Buggy: ");
-        for (unsigned id : buggy) printf("%u ", id);
-        printf("\n  Fixed: ");
-        for (unsigned id : fixed) printf("%u ", id);
-        printf("\n");
-
-        bool buggySkipsFolded = (std::find(buggy.begin(), buggy.end(),20u) == buggy.end());
-        bool fixedSkipsFolded = (std::find(fixed.begin(), fixed.end(),20u) == fixed.end());
-        bool fixedIncludesActive = (fixed.size() == 2);
-
-        printf("  Buggy skips folded: %s\n", buggySkipsFolded ? "PASS" : "FAIL");
-        printf("  Fixed skips folded: %s\n", fixedSkipsFolded ? "PASS" : "FAIL");
-        printf("  Fixed includes both active: %s\n", fixedIncludesActive ? "PASS" : "FAIL");
-
-        if (!buggySkipsFolded || !fixedSkipsFolded || !fixedIncludesActive) {
-            printf("  FAILED!\n");
-            failures++;
-        }
-    }
-
-    // --- Scenario: all-in condition path shows everyone (unchanged by fix) ---
-    // This is the separate allInCondition branch; our fix only touches the
-    // non-all-in iteration, so behavior there is preserved. Here we just check
-    // the non-all-in iteration doesn't break with equal values.
+    // --- Scenario 2: folded players skipped; lower hand with same bet hidden ---
     {
         std::list<MockPlayer> players;
         players.push_back(MockPlayer(10, 100, 100, 0, PLAYER_ACTION_CALL));
-        players.push_back(MockPlayer(20, 100, 100, 0, PLAYER_ACTION_CALL)); // equal value
-        players.push_back(MockPlayer(30, 100, 100, 0, PLAYER_ACTION_CALL)); // equal value
+        players.push_back(MockPlayer(20, 90, 100, 0, PLAYER_ACTION_FOLD));
+        players.push_back(MockPlayer(30, 80, 100, 0, PLAYER_ACTION_CALL));
 
-        std::list<unsigned> buggy, fixed;
-        determinePlayerNeedToShowCards(players, buggy, false);
-        determinePlayerNeedToShowCards(players, fixed, true);
+        std::list<unsigned> showList;
+        determinePlayerNeedToShowCards(players, showList);
 
-        printf("\nScenario (equal values):\n");
-        printf("  Buggy count: %zu  Fixed count: %zu\n", buggy.size(), fixed.size());
-        bool fixedIncludesAll = (fixed.size() == players.size());
-        printf("  Fixed includes all active: %s\n", fixedIncludesAll ? "PASS" : "FAIL");
-        if (!fixedIncludesAll) { failures++; printf("  FAILED!\n"); }
+        printf("Scenario 2 (folded/lower hand excluded): count=%zu\n", showList.size());
+        bool ok = showList.size() == 1 && contains(showList, 10);
+        printf("  %s\n", ok ? "PASS" : "FAIL");
+        if (!ok) failures++;
+    }
+
+    // --- Scenario 3: equal hand values are all shown ---
+    {
+        std::list<MockPlayer> players;
+        players.push_back(MockPlayer(10, 100, 100, 0, PLAYER_ACTION_CALL));
+        players.push_back(MockPlayer(20, 100, 100, 0, PLAYER_ACTION_CALL));
+        players.push_back(MockPlayer(30, 100, 100, 0, PLAYER_ACTION_CALL));
+
+        std::list<unsigned> showList;
+        determinePlayerNeedToShowCards(players, showList);
+
+        printf("Scenario 3 (equal values): count=%zu\n", showList.size());
+        bool ok = showList.size() == 3;
+        printf("  %s\n", ok ? "PASS" : "FAIL");
+        if (!ok) failures++;
+    }
+
+    // --- Scenario 4: lower value but greater contribution wins a side pot ---
+    // P10 (last action): value 100, contributed 10
+    // P20: value 50, contributed 100 -> in the level loop, pbet > level.second,
+    // so the player is inserted into the show list.
+    {
+        std::list<MockPlayer> players;
+        players.push_back(MockPlayer(10, 100, 100, 90, PLAYER_ACTION_CALL));
+        players.push_back(MockPlayer(20, 50, 100, 0, PLAYER_ACTION_CALL));
+
+        std::list<unsigned> showList;
+        determinePlayerNeedToShowCards(players, showList);
+
+        printf("Scenario 4 (higher contribution side pot): count=%zu\n", showList.size());
+        bool ok = showList.size() == 2 && contains(showList, 10) && contains(showList, 20);
+        printf("  %s\n", ok ? "PASS" : "FAIL");
+        if (!ok) failures++;
     }
 
     if (failures > 0) {
@@ -234,6 +200,6 @@ int main() {
         return 1;
     }
 
-    printf("\nTEST PASSED: determinePlayerNeedToShowCards bug confirmed and fix verified\n");
+    printf("\nTEST PASSED: determinePlayerNeedToShowCards selects the correct show list\n");
     return 0;
 }

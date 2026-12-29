@@ -138,7 +138,7 @@ All first-party source files under `src/` (excluding `src/third_party/`) and the
 - **Callbacks**: Prefix with `Signal` (e.g., `SignalNetClientConnect()`)
 
 ### File Organization
-- Source lives under `src/`: top-level files (`session.*`, `pokerth.cpp`, `pokerth_server.cpp`, `load.cpp`) and modules (`engine/`, `engine/local_engine/`, `engine/network_engine/`, `gui/`, `gui/generic/`, `gui/qt/`, `net/`, `config/`, `core/`, `db/`, `dbofficial/`, `chatcleaner/`). Implementations sit next to their headers.
+- Source lives under `src/`: top-level files (`session.*`, `pokerth.cpp`, `pokerth_server.cpp`) and modules (`engine/`, `engine/local_engine/`, `engine/network_engine/`, `gui/`, `gui/generic/`, `gui/qt/`, `net/`, `config/`, `core/`, `db/`, `dbofficial/`, `chatcleaner/`). Implementations sit next to their headers.
 - Third-party and generated code lives under `src/third_party/`; do not edit generated protobuf files.
 - Include order: project headers first, then third-party/Boost, then standard library headers.
 - Use forward declarations where possible to reduce includes.

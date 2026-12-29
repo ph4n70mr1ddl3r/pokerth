@@ -44,11 +44,13 @@
 #include <net/socket_msg.h>
 
 #include <boost/asio.hpp>
+#include <QCoreApplication>
+#include <QEventLoop>
+#include <QThread>
 
 #include <sstream>
 #include <memory>
 
-#define NET_CLIENT_TERMINATE_TIMEOUT_MSEC	2000
 #define NET_IRC_TERMINATE_TIMEOUT_MSEC		2000
 
 #define NET_DEFAULT_GAME					"default"
@@ -269,8 +271,14 @@ void Session::terminateNetworkClient()
 	if (!myNetClient)
 		return; // already terminated
 	myNetClient->SignalTermination();
-	if (!myNetClient->Join(NET_CLIENT_TERMINATE_TIMEOUT_MSEC))
-		myNetClient->Join(THREAD_WAIT_INFINITE);
+	// Join in slices and pump queued GUI events in between when called from the
+	// GUI thread: the network thread may be blocked in
+	// GuiInterface::waitForGuiUpdateDone(), which is released by a queued GUI
+	// slot. A blocking join on the GUI thread would deadlock that wait.
+	while (!myNetClient->Join(50)) {
+		if (QCoreApplication::instance() && QThread::currentThread() == QCoreApplication::instance()->thread())
+			QCoreApplication::processEvents(QEventLoop::ExcludeUserInputEvents);
+	}
 	myNetClient.reset();
 	myGameType = GAME_TYPE_NONE;
 }
@@ -357,7 +365,9 @@ void Session::terminateNetworkServer()
 	if (!myNetServer)
 		return; // already terminated
 	myNetServer->SignalTerminationAll();
-	myNetServer->JoinAll(true);
+	if (!myNetServer->JoinAll(true)) {
+		LOG_ERROR("Server lobby thread did not terminate within timeout");
+	}
 	myNetServer.reset();
 #endif
 }

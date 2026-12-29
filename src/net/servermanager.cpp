@@ -63,7 +63,9 @@ ServerManager::~ServerManager() noexcept
 		// Signal the lobby thread to terminate before draining io_service.
 		if (m_lobbyThread) {
 			m_lobbyThread->SignalTermination();
-			m_lobbyThread->Join(NET_LOBBY_THREAD_TERMINATE_TIMEOUT_MSEC);
+			if (!m_lobbyThread->Join(NET_LOBBY_THREAD_TERMINATE_TIMEOUT_MSEC)) {
+				LOG_ERROR("Server lobby thread did not terminate within timeout in destructor");
+			}
 		}
 	} catch (...) {
 		LOG_ERROR("Exception caught in ServerManager destructor during lobby thread cleanup");
@@ -86,7 +88,9 @@ ServerManager::Init(unsigned serverPort, unsigned websocketPort, bool ipv6, bool
 
 	if (proto & TRANSPORT_PROTOCOL_TCP) {
 		auto tcpAcceptHelper = boost::make_shared<ServerAcceptHelper<boost::asio::ip::tcp>>(GetGui(), m_ioService, serverTls);
-		tcpAcceptHelper->Listen(serverPort, ipv6, logDir, m_lobbyThread);
+		if (!tcpAcceptHelper->Listen(serverPort, ipv6, logDir, m_lobbyThread)) {
+			throw ServerException(__FILE__, __LINE__, ERR_SOCK_BIND_FAILED, 0);
+		}
 		m_acceptHelperPool.push_back(tcpAcceptHelper);
 	}
 	/*	if (proto & TRANSPORT_PROTOCOL_SCTP)
@@ -97,7 +101,9 @@ ServerManager::Init(unsigned serverPort, unsigned websocketPort, bool ipv6, bool
 		}*/
 	if (proto & TRANSPORT_PROTOCOL_WEBSOCKET) {
 		auto webAcceptHelper = boost::make_shared<ServerAcceptWebHelper>(GetGui(), m_ioService, webSocketResource, webSocketOrigin, websocketTls);
-		webAcceptHelper->Listen(websocketPort, ipv6, logDir, m_lobbyThread);
+		if (!webAcceptHelper->Listen(websocketPort, ipv6, logDir, m_lobbyThread)) {
+			throw ServerException(__FILE__, __LINE__, ERR_SOCK_BIND_FAILED, 0);
+		}
 		m_acceptHelperPool.push_back(webAcceptHelper);
 	}
 }

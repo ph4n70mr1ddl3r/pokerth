@@ -1884,12 +1884,12 @@ int gameTableImpl::getMyBetAmount() const
 
 	int betValue = getBetRaisePushButtonValue();
 	const int minimum = currentHand->getCurrentBeRo()->getHighestSet() - humanPlayer->getMySet() + currentHand->getCurrentBeRo()->getMinimumRaise();
-	const int maxTotal = humanPlayer->getMyCash() + humanPlayer->getMySet();
+	const int maxAmount = humanPlayer->getMyCash();
 
 	if(betValue < minimum) {
-		return min(minimum, maxTotal);
+		return min(minimum, maxAmount);
 	}
-	return min(betValue, maxTotal);
+	return min(betValue, maxAmount);
 }
 
 void gameTableImpl::myCall()
@@ -1939,11 +1939,11 @@ void gameTableImpl::mySet()
 		const int tempCash = humanPlayer->getMyCash();
 		const int betValue = getBetRaisePushButtonValue();
 
-		if (betValue >= tempCash + humanPlayer->getMySet()) {
+		if (betValue >= tempCash) {
 			humanPlayer->setMySet(tempCash);
 			humanPlayer->setMyAction(PLAYER_ACTION_ALLIN,true);
 		} else {
-			humanPlayer->setMySet(betValue - humanPlayer->getMySet());
+			humanPlayer->setMySet(betValue);
 		}
 
 		if(myActionIsRaise) {

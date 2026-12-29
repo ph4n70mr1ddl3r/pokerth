@@ -44,7 +44,7 @@ public:
 };
 
 // Helper to create a mock field
-static MockRepeatedField makeField(int size, uint32_t* values) {
+[[maybe_unused]] static MockRepeatedField makeField(int size, uint32_t* values) {
     return MockRepeatedField(size, values);
 }
 

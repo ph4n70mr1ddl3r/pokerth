@@ -339,7 +339,7 @@ add_executable(pokerth_test_calc_odds_flop_enum test_calc_odds_flop_enum.cpp)
 target_compile_options(pokerth_test_calc_odds_flop_enum PRIVATE -Wall -Wextra)
 add_test(NAME calc_odds_flop_enum COMMAND pokerth_test_calc_odds_flop_enum)
 
-# Test: LocalBoard::determinePlayerNeedToShowCards() show-list completeness bug
+# Test: LocalBoard::determinePlayerNeedToShowCards() show-list selection
 add_executable(pokerth_test_showcards test_showcards.cpp)
 target_compile_options(pokerth_test_showcards PRIVATE -Wall -Wextra)
 add_test(NAME showcards COMMAND pokerth_test_showcards)

@@ -871,6 +871,12 @@ ServerLobbyThread::Main()
 	} catch (const PokerTHException &e) {
 		GetCallback().SignalNetServerError(e.GetErrorId(), e.GetOsErrorCode());
 		LOG_ERROR("Lobby exception: " << e.what());
+	} catch (const std::exception &e) {
+		GetCallback().SignalNetServerError(ERR_SOCK_INTERNAL, 0);
+		LOG_ERROR("Unexpected exception in lobby thread: " << e.what());
+	} catch (...) {
+		GetCallback().SignalNetServerError(ERR_SOCK_INTERNAL, 0);
+		LOG_ERROR("Unknown exception in lobby thread");
 	}
 	CancelTimers();
 	m_sessionManager.Clear();
@@ -1075,7 +1081,7 @@ ServerLobbyThread::HandleNetPacketInit(boost::shared_ptr<SessionData> session, c
 	string serverPassword;
 	if (initMessage.has_authserverpassword()) {
 		serverPassword = initMessage.authserverpassword();
-		if (serverPassword.size() > 128) {
+		if (serverPassword.size() > MAX_SERVER_PASSWORD_SIZE) {
 			LOG_ERROR("Server password too long from " << session->GetClientAddr());
 			CryptHelper::SecureClearMemory(&serverPassword[0], serverPassword.size());
 			SessionError(session, ERR_NET_INVALID_PASSWORD);
@@ -2632,6 +2638,12 @@ ServerLobbyThread::GetSenderCallback()
 	return *m_internalServerCallback;
 }
 
+InternalServerCallback &
+ServerLobbyThread::GetInternalServerCallback()
+{
+	return GetSenderCallback();
+}
+
 GuiInterface &
 ServerLobbyThread::GetGui()
 {
@@ -2737,6 +2749,12 @@ boost::asio::io_context &
 ServerLobbyThread::GetIOService()
 {
 	return *m_ioService;
+}
+
+boost::shared_ptr<boost::asio::io_context>
+ServerLobbyThread::GetIOServicePtr() const
+{
+	return m_ioService;
 }
 
 void

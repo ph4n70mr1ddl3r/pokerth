@@ -78,7 +78,7 @@ struct MockServerGame {
 };
 
 // Old (buggy) database initialization: always ServerDBNoAction for non-ranking
-static std::shared_ptr<MockServerDBInterface> initDatabaseBuggy(MockServerGame::GameType gameType, unsigned creatorPlayerDBId) {
+static std::shared_ptr<MockServerDBInterface> initDatabaseBuggy(MockServerGame::GameType gameType, unsigned /*creatorPlayerDBId*/) {
     if (gameType == MockServerGame::GAME_TYPE_RANKING) {
         return std::make_shared<MockServerDBInterface>(); // ranking uses lobby DB
     }
@@ -97,22 +97,22 @@ static std::shared_ptr<MockServerDBInterface> initDatabaseFixed(MockServerGame::
         // Create mock callback and io_service for ServerDBGeneric
         struct MockCallback : public MockDBCallback {
             void ConnectSuccess() override {}
-            void ConnectFailed(std::string error) override {}
-            void QueryError(std::string error) override {}
-            void PlayerLoginSuccess(unsigned requestId, DBPlayerData* dbPlayerData) override {}
-            void PlayerLoginFailed(unsigned requestId) override {}
-            void PlayerLoginBlocked(unsigned requestId) override {}
-            void AvatarIsBlacklisted(unsigned requestId) override {}
-            void AvatarIsOK(unsigned requestId) override {}
-            void CreateGameSuccess(unsigned requestId) override {}
-            void CreateGameFailed(unsigned requestId) override {}
-            void ReportAvatarSuccess(unsigned requestId, unsigned replyId) override {}
-            void ReportAvatarFailed(unsigned requestId, unsigned replyId) override {}
-            void ReportGameSuccess(unsigned requestId, unsigned replyId) override {}
-            void ReportGameFailed(unsigned requestId, unsigned replyId) override {}
-            void PlayerAdminList(unsigned requestId, std::list<DB_id> adminList) override {}
-            void BlockPlayerSuccess(unsigned requestId, unsigned replyId) override {}
-            void BlockPlayerFailed(unsigned requestId, unsigned replyId) override {}
+            void ConnectFailed(std::string /*error*/) override {}
+            void QueryError(std::string /*error*/) override {}
+            void PlayerLoginSuccess(unsigned /*requestId*/, DBPlayerData* /*dbPlayerData*/) override {}
+            void PlayerLoginFailed(unsigned /*requestId*/) override {}
+            void PlayerLoginBlocked(unsigned /*requestId*/) override {}
+            void AvatarIsBlacklisted(unsigned /*requestId*/) override {}
+            void AvatarIsOK(unsigned /*requestId*/) override {}
+            void CreateGameSuccess(unsigned /*requestId*/) override {}
+            void CreateGameFailed(unsigned /*requestId*/) override {}
+            void ReportAvatarSuccess(unsigned /*requestId*/, unsigned /*replyId*/) override {}
+            void ReportAvatarFailed(unsigned /*requestId*/, unsigned /*replyId*/) override {}
+            void ReportGameSuccess(unsigned /*requestId*/, unsigned /*replyId*/) override {}
+            void ReportGameFailed(unsigned /*requestId*/, unsigned /*replyId*/) override {}
+            void PlayerAdminList(unsigned /*requestId*/, std::list<DB_id> /*adminList*/) override {}
+            void BlockPlayerSuccess(unsigned /*requestId*/, unsigned /*replyId*/) override {}
+            void BlockPlayerFailed(unsigned /*requestId*/, unsigned /*replyId*/) override {}
         };
         struct MockIOContext {}; // simplified
         static std::shared_ptr<MockIOContext> ioSvc = std::make_shared<MockIOContext>();

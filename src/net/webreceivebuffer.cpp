@@ -57,6 +57,7 @@ WebReceiveBuffer::HandleMessage(boost::shared_ptr<SessionData> session, const st
 {
 	if (msg.size() > MAX_PACKET_SIZE) {
 		LOG_ERROR("Session " << session->GetId() << " - WebSocket message too large: " << msg.size());
+		session->Close();
 		return;
 	}
 	boost::shared_ptr<NetPacket> tmpPacket;
@@ -65,6 +66,8 @@ WebReceiveBuffer::HandleMessage(boost::shared_ptr<SessionData> session, const st
 		if (tmpPacket && !validator.IsValidPacket(*tmpPacket)) {
 			LOG_ERROR("Session " << session->GetId() << " - Invalid packet: " << tmpPacket->GetMsg()->messagetype());
 			tmpPacket.reset();
+			session->Close();
+			return;
 		}
 	} catch (const exception &e) {
 		LOG_ERROR("Session " << session->GetId() << " - " << e.what());

@@ -43,7 +43,7 @@ static int processBetFixed(MockLocalPlayer& p) {
 }
 
 // Same as fixed - correct behavior
-static int processBetCorrect(MockLocalPlayer& p) {
+[[maybe_unused]] static int processBetCorrect(MockLocalPlayer& p) {
     p.myCash -= p.mySet;
     p.mySet = p.oldMySet + p.mySet;
     return 0;

@@ -113,7 +113,6 @@ int main()
     printf("\nTest 3: PLAYER_ACTION_CALL mySet == 50, highestSet == 50, myCash > 0, targetBet == 0\n");
     MockPlayer p3(50, 1000);
     int highestSet3 = 50;
-    int result_buggy3 = checkMyActionCallBuggy(p3, highestSet3);
     int result_fixed3 = checkMyActionCallFixed(p3, highestSet3);
     
     if (result_fixed3 == 0) {
