@@ -92,7 +92,7 @@ CleanerConfig::CleanerConfig()
 	}
 	// define app-dir
 	configFileName += "\\pokerth\\";
-	////define log-dir
+	//define log-dir
 	// 	logDir = configFileName;
 	// 	logDir += "log-files\\";
 
@@ -111,7 +111,7 @@ CleanerConfig::CleanerConfig()
 	{
 		configFileName = homePath;
 		configFileName += "/.pokerth/";
-		////define log-dir
+		//define log-dir
 		// 		logDir = configFileName;
 		// 		logDir += "log-files/";
 		// create directories on first start of app

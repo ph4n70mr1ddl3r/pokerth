@@ -206,6 +206,24 @@ sources compile with `g++ -std=c++23 -Wall -Wextra` and pass.
 - Full CMake build unavailable in this environment (Boost/Qt dev headers
   absent).
 
+## Revision 48 Changes
+
+Consistency pass: replaced Doxygen-only `///` doc comments with `//` in
+first-party sources, fixed four-slash comment typos (`////define ...` →
+`//define ...`, `//// GAME LOOP` → `// GAME LOOP`), re-indented the
+version-migration hack block in `ConfigFile::updateConfig()` to tabs,
+corrected the indentation of the list-default statements in the
+`writeBuffer()` and else-branch blocks of the same function, and aligned
+space-indented continuation comment lines in `startWindowImpl.cpp`.
+
+## Verification (Rev 48)
+- No `///` doc comments remain in first-party sources.
+- Comment/string-aware brace balance is unchanged for all modified
+  first-party sources (0/0/0, except the pre-existing `configfile.cpp`
+  false positive).
+- Full CMake build unavailable in this environment (Boost/Qt dev headers
+  absent).
+
 ## Known Residual Issues
 - `ClientThread` io_context handlers capture `shared_from_this()` while the
   thread owns the io_context (ownership cycle on disconnect).
@@ -218,6 +236,8 @@ sources compile with `g++ -std=c++23 -Wall -Wextra` and pass.
 Revision 47 fixed two compile-breaking errors, a client shutdown deadlock,
 critical LocalBeRo turn-order/`allHighestSet` bugs, overly permissive action
 validation, GUI bet sizing, show-card leakage, protocol validator gaps,
-startup error handling, and test-suite warning/effectiveness issues. Residual
-architectural limitations are listed above; the working tree is otherwise
-ready for continued development.
+startup error handling, and test-suite warning/effectiveness issues. Revision
+48 normalized comment syntax (`///` → `//`, `////` typos → `//`) and
+re-indented the blocks that had been inserted with space indentation.
+Residual architectural limitations are listed above; the working tree is
+otherwise ready for continued development.

@@ -353,25 +353,25 @@ void LocalPlayer::action()
 
 }
 
-/// @brief Check if a player's action (call/bet/raise) is valid given their current state.
-///        Validates the action against the player's available cash (myCash), chips already set (mySet),
-///        and the current highest bet (highestSet).
-///
-/// @param targetAction The action to validate (PLAYER_ACTION_CALL, PLAYER_ACTION_BET, PLAYER_ACTION_RAISE, etc.)
-/// @param targetBet    The bet amount for the action
-/// @param highestSet   The current highest bet in the hand
-/// @param minimumRaise The minimum raise amount required
-/// @param smallBlind   The small blind amount (used for bet validation)
-/// @return 0 if the action is valid, 1 if invalid
-/// @note Validation rules:
-///       - CALL requires the exact call amount, or a zero-amount call when
-///         mySet >= highestSet; a positive amount with mySet >= highestSet
-///         would be an unvalidated raise and is rejected.
-///       - BET is only valid when highestSet == 0, affordable, and at least
-///         2 * smallBlind.
-///       - RAISE must be affordable, meet minimumRaise, and exceed highestSet.
-///       - ALLIN must commit all remaining cash (or be a no-op when myCash is
-///         zero and mySet already covers highestSet).
+// @brief Check if a player's action (call/bet/raise) is valid given their current state.
+//        Validates the action against the player's available cash (myCash), chips already set (mySet),
+//        and the current highest bet (highestSet).
+//
+// @param targetAction The action to validate (PLAYER_ACTION_CALL, PLAYER_ACTION_BET, PLAYER_ACTION_RAISE, etc.)
+// @param targetBet    The bet amount for the action
+// @param highestSet   The current highest bet in the hand
+// @param minimumRaise The minimum raise amount required
+// @param smallBlind   The small blind amount (used for bet validation)
+// @return 0 if the action is valid, 1 if invalid
+// @note Validation rules:
+//       - CALL requires the exact call amount, or a zero-amount call when
+//         mySet >= highestSet; a positive amount with mySet >= highestSet
+//         would be an unvalidated raise and is rejected.
+//       - BET is only valid when highestSet == 0, affordable, and at least
+//         2 * smallBlind.
+//       - RAISE must be affordable, meet minimumRaise, and exceed highestSet.
+//       - ALLIN must commit all remaining cash (or be a no-op when myCash is
+//         zero and mySet already covers highestSet).
 int LocalPlayer::checkMyAction(int targetAction, int targetBet, int highestSet, int minimumRaise, int smallBlind)
 {
 
@@ -1409,13 +1409,13 @@ raise = ((static_cast<int>(myOdds)-myNiveau[2])/2)*2*currentHand->getSmallBlind(
 }
 
 
-/// @brief Apply the player's chosen betting action to mySet/myCash and update the
-///        current BeRo's highest set.
-///
-/// @param bet  The bet amount placed by the player
-/// @param raise The raise amount (if applicable)
-/// @note Converts all-in calls/bets/raises to PLAYER_ACTION_ALLIN and records
-///       minimum raise / last action player state for the hand.
+// @brief Apply the player's chosen betting action to mySet/myCash and update the
+//        current BeRo's highest set.
+//
+// @param bet  The bet amount placed by the player
+// @param raise The raise amount (if applicable)
+// @note Converts all-in calls/bets/raises to PLAYER_ACTION_ALLIN and records
+//       minimum raise / last action player state for the hand.
 void LocalPlayer::evaluation(int bet, int raise)
 {
 
@@ -2129,14 +2129,14 @@ void LocalPlayer::flopEngine3()
 	myCash = std::max(0, myCash);
 	myLastRelativeSet = mySet - oldMySet;
 }
-/// @brief Execute the turn round engine for the local player.
-///        Handles player actions (check, bet, call, raise, fold) during the turn phase.
-///        Updates mySet, myCash, and myAction based on the player's AI decisions.
-///
-/// @note This is the main game logic function for turn street betting.
-///       Handles both the betting phase and the transition to river state.
-///       myCash and mySet are updated based on the chosen action.
-/// myLastRelativeSet is calculated at the end of the function.
+// @brief Execute the turn round engine for the local player.
+//        Handles player actions (check, bet, call, raise, fold) during the turn phase.
+//        Updates mySet, myCash, and myAction based on the player's AI decisions.
+//
+// @note This is the main game logic function for turn street betting.
+//       Handles both the betting phase and the transition to river state.
+//       myCash and mySet are updated based on the chosen action.
+// myLastRelativeSet is calculated at the end of the function.
 void LocalPlayer::turnEngine3()
 {
 
@@ -2326,14 +2326,14 @@ void LocalPlayer::turnEngine3()
 
 }
 
-/// @brief Execute the river round engine for the local player.
-///        Handles player actions (check, bet, call, raise, fold) during the river phase.
-///        Updates mySet, myCash, and myAction based on the player's AI decisions.
-///
-/// @note This is the main game logic function for river street betting.
-///       This is the final betting round before showdown.
-///       myCash and mySet are updated based on the chosen action.
-///       myLastRelativeSet is calculated at the end of the function.
+// @brief Execute the river round engine for the local player.
+//        Handles player actions (check, bet, call, raise, fold) during the river phase.
+//        Updates mySet, myCash, and myAction based on the player's AI decisions.
+//
+// @note This is the main game logic function for river street betting.
+//       This is the final betting round before showdown.
+//       myCash and mySet are updated based on the chosen action.
+//       myLastRelativeSet is calculated at the end of the function.
 void LocalPlayer::riverEngine3()
 {
 

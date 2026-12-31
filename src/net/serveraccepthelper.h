@@ -132,7 +132,7 @@ protected:
         if (serverPort < 1024 || serverPort > 65535)
             throw ServerException(__FILE__, __LINE__, ERR_SOCK_INVALID_PORT, 0);
 
-        /// Prepare Listen.
+        // Prepare Listen.
         // Note: SCTP (Stream Control Transmission Protocol) could be considered
         // for future improvements for multi-homing and failover support,
         // but the current TCP implementation is functional.

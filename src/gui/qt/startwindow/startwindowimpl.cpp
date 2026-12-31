@@ -114,8 +114,8 @@ startWindowImpl::startWindowImpl(ConfigFile *c, Log *l)
 	}
 	this->showFullScreen();
 
-	/// @todo: Consider QSystemScreenSaver::setScreenSaverInhibited(true)
-        /// to prevent screen saver during fullscreen gameplay on mobile.
+	// @todo: Consider QSystemScreenSaver::setScreenSaverInhibited(true)
+	// to prevent screen saver during fullscreen gameplay on mobile.
 #else
 //		Maemo
 	this->menubar->hide();
@@ -258,8 +258,8 @@ void startWindowImpl::joinGameLobby()
 	// Clear Lobby dialog.
 	myGameLobbyDialog->clearDialog();
 
-	/// Start internet client with configured user credentials.
-        // Note: Login credentials are read from configuration settings.
+	// Start internet client with configured user credentials.
+	// Note: Login credentials are read from configuration settings.
 	mySession->startInternetClient();
 
 	//Dialog mit Statusbalken
@@ -277,8 +277,8 @@ void startWindowImpl::callInternetGameLoginDialog()
 
 	//login
 
-	/// Show outdated version warning if available.
-        // Note: Version check is performed to inform users about available updates.
+	// Show outdated version warning if available.
+	// Note: Version check is performed to inform users about available updates.
 	if(msgBoxOutdatedVersionActive) {
 		msgBoxOutdatedVersionActive = false;
 		msgBoxOutdatedVersion.exec();
@@ -924,10 +924,10 @@ QStringList startWindowImpl::getPlayerNicksList() const
 	return list;
 }
 
-/// @brief Check if this is the first start after a configuration update.
-/// Note: Version-specific handling for old config migration.
-/// Version 0.8 had distributed styles paths that caused error messages;
-/// this prepares the settings dialog with fallback to correct the issue.
+// @brief Check if this is the first start after a configuration update.
+// Note: Version-specific handling for old config migration.
+// Version 0.8 had distributed styles paths that caused error messages;
+// this prepares the settings dialog with fallback to correct the issue.
 QString startWindowImpl::checkForFirstStartAfterUpdated()
 {
 	if(myConfig->getConfigState() == OLD) {

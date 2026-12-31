@@ -145,7 +145,7 @@ void Session::startLocalGame(const GameData &gameData, const StartData &startDat
 
 	myCurrentGame = boost::make_shared<Game>(myGui, factory, playerDataList, gameData, startData, myCurrentGameNum, myLog);
 
-	//// GAME LOOP
+	// GAME LOOP
 	myCurrentGame->initHand();
 	myCurrentGame->startHand();
 	// GAME LOOP

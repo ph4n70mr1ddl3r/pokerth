@@ -1757,8 +1757,51 @@ These dead declarations add visual noise and could mislead maintainers about the
 - **Verification:** All 214 standalone `test_*.cpp` programs compile with `g++ -std=c++23 -O2 -Wall -Wextra` with zero warnings and pass; comment/string-aware brace balance is 0/min-0 for all modified first-party sources (except the pre-existing false positive in `configfile.cpp`); CMake test/target registration remains 214/214 consistent. A full CMake build could not be run because Boost/Qt development headers are unavailable in this environment.
 - **Known residual issues (not changed):** `ClientThread` io_context handlers capture `shared_from_this()` and can keep a disconnected `ClientThread` alive (ownership cycle); GUI-thread `SendPlayerAction()` reads game state concurrently with network-thread mutations; the server manager's worst-case join-timeout path still cannot safely destroy the io_service while the lobby thread is stuck. These need a broader ownership/synchronization refactor.
 
+## Revision 48 Changes
+
+### 152. Invalid Doxygen `///` Comments Replaced with `//`; Slash-Typo and Indentation Fixes (Consistency/Unambiguity) - NEW
+
+**Files:** 9 source files under `src/` (not `third_party`)
+
+**Severity:** Low
+
+**Issue:** First-party sources mix `//` comments with Doxygen-only `///`
+doc comments, contain four-slash typos (`////define ...`), and have blocks
+that were inserted with space indentation mixed with the surrounding tab
+indentation. Concretely: `ConfigFile::updateConfig()` contained a
+space-indented version-migration hack block, the list-default statements in
+the `writeBuffer()` and else-branch blocks of the same function were
+under-indented, and `startWindowImpl` had space-indented continuation comment
+lines.
+
+**Fix:** Replaced all remaining `///` doc comments with `//` in first-party
+sources (also fixing the `////` typos to `//`), re-indented the
+version-migration hack block in `ConfigFile::updateConfig()` to tabs,
+corrected the indentation of the list-default statements, and aligned the
+space-indented continuation comment lines in `startWindowImpl.cpp`.
+
+**Files Modified This Revision**
+
+| File | Change | Revision |
+|------|--------|-----------|
+| `src/chatcleaner/cleanerconfig.cpp` | `////define ...` typos fixed | **NEW (Rev 48)** |
+| `src/config/configfile.cpp` | `////define ...` typos fixed; migration hack block re-indented to tabs; list-default block indentation corrected | **NEW (Rev 48)** |
+| `src/engine/local_engine/localplayer.cpp` | `///` doc comments replaced with `//` | **NEW (Rev 48)** |
+| `src/gui/qt/gamelobbydialog/gamelobbydialogimpl.cpp` | `///` doc comments replaced with `//` | **NEW (Rev 48)** |
+| `src/gui/qt/sound/soundevents.cpp` | `///` doc comment replaced with `//` | **NEW (Rev 48)** |
+| `src/gui/qt/startwindow/startwindowimpl.cpp` | `///` doc comments replaced with `//`; space-indented continuation comment lines aligned to tabs | **NEW (Rev 48)** |
+| `src/net/serveraccepthelper.h` | `///` doc comment replaced with `//` | **NEW (Rev 48)** |
+| `src/net/serverlobbythread.h` | `///` doc comments replaced with `//`; continuation comment lines aligned to tabs | **NEW (Rev 48)** |
+| `src/session.cpp` | `//// GAME LOOP` typo fixed | **NEW (Rev 48)** |
+
+### Review Notes (Rev 48)
+
+- **Dimensions reviewed:** consistency (comment syntax, indentation), unambiguity (typo'd `////` comments and mixed indentation), correctness (comment/whitespace-only changes; brace/paren balance preserved for every modified first-party source), completeness (no behavior or test changes), efficiency (comment-only changes), effectiveness (documentation updated to record the cycle).
+- **Verification:** no `///` doc comments remain in first-party sources; comment/string-aware brace balance is unchanged for all modified first-party sources (0/0/0, except the pre-existing `configfile.cpp` false positive); brace/paren/bracket balance identical before and after.
+- **Build environment:** a full CMake build could not be run because Boost/Qt development headers are unavailable in this environment.
+
 ## Conclusion
 
-Revision 47 fixed two compile-breaking errors (`cleanerconfig.cpp`/`ircthread.cpp` missing loghelper include and the `ServerGame::InternalStartGame()` `ServerDBGeneric` construction), a client shutdown deadlock, critical LocalBeRo turn-order/`allHighestSet` bugs, overly permissive action validation, GUI bet sizing, show-card leakage, protocol validator gaps, and test-suite warning/effectiveness issues. Remaining known architectural residuals are documented above.
+Revision 47 fixed two compile-breaking errors (`cleanerconfig.cpp`/`ircthread.cpp` missing loghelper include and the `ServerGame::InternalStartGame()` `ServerDBGeneric` construction), a client shutdown deadlock, critical LocalBeRo turn-order/`allHighestSet` bugs, overly permissive action validation, GUI bet sizing, show-card leakage, protocol validator gaps, and test-suite warning/effectiveness issues. Revision 48 normalized comment syntax (`///` → `//`, `////` typos → `//`) and re-indented the blocks that had been inserted with space indentation.
 
 The repository is ready for continued development.
