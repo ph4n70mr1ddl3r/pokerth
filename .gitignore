@@ -1,2 +1,17 @@
 .commandcode/
 build/
+# Other generated files
+*.log
+*.tmp
+*.jsonl
+
+# Protocol buffer generated files
+src/third_party/protobuf/*.pb.*
+
+# Build artifacts
+build/
+# Compiled Python
+__pycache__/
+# Cached copper
+*.pb.h
+*.pb.cc
