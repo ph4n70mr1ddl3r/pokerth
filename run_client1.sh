@@ -20,6 +20,13 @@ mkdir -p "${XDG_CACHE_HOME}/.pokerth"
 mkdir -p "${TMPDIR}"
 
 # Copy/symlink data files
+if [ ! -d "${BUILD_DIR}/share/pokerth/data/gfx" ]; then
+    echo "Error: ${BUILD_DIR}/share/pokerth/data/gfx not found."
+    echo "The graphics data must be copied into the build directory first"
+    echo "(see AGENTS.md / BUILD_GUIDE.md, section 'Data Setup'):"
+    echo "  mkdir -p ./build/share/pokerth && cp -r data ./build/share/pokerth/"
+    exit 1
+fi
 mkdir -p "${XDG_CONFIG_HOME}/.pokerth/data"
 if [ ! -e "${XDG_CONFIG_HOME}/.pokerth/data/gfx" ]; then
     ln -s "${BUILD_DIR}/share/pokerth/data/gfx" "${XDG_CONFIG_HOME}/.pokerth/data/gfx"
