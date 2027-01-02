@@ -20,6 +20,9 @@ rm -rf ./build/deploy
 
 # Copy TLS certs into build root (server expects tls/server.crt relative to cwd)
 mkdir -p ./build/share/pokerth
+if [ ! -f tls/server.key ] || [ ! -f tls/server.crt ]; then
+    ./tls/generate-certs.sh
+fi
 cp -r tls/ ./build/
 cp -r data ./build/share/pokerth/
 

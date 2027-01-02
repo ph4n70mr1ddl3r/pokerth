@@ -5,6 +5,10 @@ build/
 *.tmp
 *.jsonl
 
+# TLS private material (generate locally with tls/generate-certs.sh)
+tls/server.key
+tls/server.crt
+
 # Protocol buffer generated files
 src/third_party/protobuf/*.pb.*
 
